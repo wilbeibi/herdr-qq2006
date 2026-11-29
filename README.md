@@ -1,5 +1,7 @@
 # herdr-qq2000 — Early-2000s Tencent QQ Layout for Herdr
 
+**English** | [简体中文](README.zh-CN.md)
+
 A nostalgic **Tencent QQ 2000 / QQ 2003 / QQ 2006** desktop skin for [Herdr](https://herdr.dev): metallic blue-silver 3D beveled buddy panel, 40×40 classic pixel avatars (grayscale when idle, bouncing when an agent needs you), `与 xxx 聊天中` chat-window pane frames, bundled 12px CJK pixel fonts, and classic QQ notification sounds (`滴滴滴滴`, `咳咳`, `咚咚咚`).
 
 ![QQ 2000 / QQ 2006 Herdr Layout](preview.png)
