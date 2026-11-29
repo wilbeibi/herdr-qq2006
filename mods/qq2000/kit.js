@@ -1,0 +1,349 @@
+// QQ 2000 / QQ 2003 / QQ 2006 drawing kit: authentic classic QQ sprites,
+// 40x40 original QQ avatars (color + offline grayscale), classic metallic
+// blue-silver bevels, real QQ sound effects, and brief reading.
+
+import { div, svg, image, PathBuilder, Background } from "gpui-kit";
+import { h_flex } from "gpui-base";
+import { settings, shared, setShared, playSound, openOverlay, closeOverlay, home } from "herdr";
+
+export const ASSETS = "mods/qq2000";
+export const UI_FONT = "Fusion Pixel 12px Prop zh-Hans";
+export const MONO_FONT = "Fusion Pixel 12px Mono zh-Hans";
+
+// Classic early-2000s Tencent QQ blue-silver metallic palette
+export const C = {
+  frameOuter: "#1c4a82",
+  frameMid: "#4d82be",
+  frameFace: "#cde0f5",
+  frameLight: "#eef6ff",
+  frameHi: "#ffffff",
+  frameShadow: "#7da2cc",
+  frameDark: "#365f91",
+
+  titleTop: "#6ab5ff",
+  titleMid: "#1e6dd0",
+  titleBot: "#0f4da3",
+  titleOffTop: "#9ab7d9",
+  titleOffBot: "#6b8db8",
+
+  drawerTop: "#eff7ff",
+  drawerBot: "#c2dbf5",
+  drawerHoverTop: "#fff8db",
+  drawerHoverBot: "#ffe49e",
+  drawerBorder: "#6a95c4",
+
+  listBg: "#f5faff",
+  listHover: "#d8ecff",
+  listSelBg: "#2874d4",
+  listSelText: "#ffffff",
+
+  noticeBg: "#fffbe6",
+  noticeBorder: "#e2c46d",
+  noticeText: "#664900",
+
+  flashBg: "#ffeb99",
+  flashBorder: "#e08e00",
+  flashText: "#9e3800",
+
+  text: "#0b2545",
+  sub: "#3c5f87",
+  dim: "#7390b0",
+  white: "#ffffff",
+  online: "#16a34a",
+  busy: "#e11d48",
+  done: "#ea580c",
+  offline: "#94a3b8",
+};
+
+// ---- Brief helper (compatible with ~/.config/bin/herdr-titles)
+
+export function briefOf(term) {
+  if (!term?.status) return null;
+  try {
+    const b = JSON.parse(term.labels?.brief ?? "");
+    if (!b || !b.goal || b.pid !== term.foreground?.pid) return null;
+    return { ...b, stale: term.status !== "working" && (b.turn !== term.turn || b.st === "working") };
+  } catch (_e) {
+    return null;
+  }
+}
+
+export function openNeed(term) {
+  if (term?.status === "working") return "";
+  const b = briefOf(term);
+  return (b && !b.stale && b.need) || "";
+}
+
+export const needsYou = (status, term) => status === "blocked" || Boolean(openNeed(term));
+
+const clean = (s) =>
+  (s ?? "")
+    .replace(/^(?:\[ [!.] \] |[✋⏳]\uFE0F?(?=\s)|(?!(?:\p{Emoji}\uFE0F|[#*]\u20E3))[^\p{L}\p{N}\p{Ps}\p{Pi}\p{Emoji_Presentation}])+/u, "")
+    .trim();
+
+export function sessionLabel(tab, pane) {
+  if (!tab) return pane?.title || "聊天窗口";
+  const prog = pane?.program?.name;
+  const live = clean(pane?.title);
+  const path = /^[~/]|^[A-Za-z]:\\/.test((pane?.title ?? "").replace(/^[^\p{L}\p{N}~/]+/u, ""));
+  const telling =
+    live &&
+    live !== (pane?.terminal ?? pane?.address) &&
+    live !== prog &&
+    !path &&
+    !live.includes("@") &&
+    live.toLowerCase() !== pane?.program?.key;
+  return (tab.name === prog || !tab.named) && telling ? live : tab.name;
+}
+
+export function shortCwd(p) {
+  if (!p) return "";
+  const h = home() ?? "";
+  if (h && p.startsWith(h)) return "~" + p.slice(h.length);
+  return p;
+}
+
+export function userNick() {
+  const h = home() ?? "";
+  return h.split(/[\\/]/).filter(Boolean).pop() ?? "QQ用户";
+}
+
+// ---- Sounds (real classic QQ MP3s!)
+
+export function isMuted() {
+  return shared("qq2000.mute") === true || settings()?.sounds?.enabled === false;
+}
+
+export function toggleMute() {
+  setShared("qq2000.mute", shared("qq2000.mute") !== true);
+}
+
+export function sfx(name, force = false) {
+  if (!force && isMuted()) return;
+  try {
+    playSound(`${ASSETS}/sounds/${name}.mp3`);
+  } catch (_e) {}
+}
+
+// ---- Gradients & Bevels
+
+const RECT = () =>
+  PathBuilder.fill()
+    .move_to("0%", "0%")
+    .line_to("100%", "0%")
+    .line_to("100%", "100%")
+    .line_to("0%", "100%")
+    .close()
+    .build();
+
+export function gradLayer(from, to, angle = 180) {
+  return window
+    .paint_path(RECT(), Background.linear_gradient(angle, from, to))
+    .absolute()
+    .top(0)
+    .left(0)
+    .size_full();
+}
+
+export function qqRoot(el) {
+  return el.font_family(UI_FONT).text_size(12).line_height("16px").text_color(C.text);
+}
+
+const BEVELS = {
+  raised: [
+    [C.frameDark, C.frameHi],
+    [C.frameShadow, C.frameLight],
+  ],
+  pressed: [
+    [C.frameHi, C.frameDark],
+    [C.frameLight, C.frameShadow],
+  ],
+  thinRaised: [[C.frameShadow, C.frameHi]],
+  well: [[C.frameHi, C.frameShadow]],
+  frame: [
+    [C.frameOuter, C.frameOuter],
+    [C.frameShadow, C.frameHi],
+  ],
+};
+
+export function bevel(kind, content, o = {}) {
+  const layers = BEVELS[kind] ?? [];
+  const pad = Array.isArray(o.pad) ? o.pad : [o.pad ?? 0, o.pad ?? 0];
+  let inner = div()
+    .flex()
+    .flex_col()
+    .flex_1()
+    .min_w(0)
+    .min_h(0)
+    .pt(pad[0])
+    .pb(pad[0])
+    .pl(pad[1])
+    .pr(pad[1]);
+  if (o.bg) inner = inner.bg(o.bg);
+  if (o.center) inner = inner.items_center().justify_center();
+  inner = inner.child(content);
+  let el = inner;
+  for (let i = layers.length - 1; i >= 0; i--) {
+    const [rb, tl] = layers[i];
+    const a = div().flex().flex_col().flex_1().min_w(0).min_h(0).border_t(1).border_l(1).border_color(tl);
+    const b = div().flex().flex_col().min_w(0).min_h(0).border_r(1).border_b(1).border_color(rb);
+    el = b.child(a.child(el));
+    if (i > 0) el = el.flex_1();
+  }
+  return el;
+}
+
+export function qqButton(id, content, onClick, o = {}) {
+  const active = Boolean(o.active);
+  const bg = o.bg ?? (active ? C.drawerHoverBot : C.frameFace);
+  const face = h_flex()
+    .flex_1()
+    .items_center()
+    .justify_center()
+    .gap(4)
+    .relative()
+    .overflow_hidden()
+    .when(!o.bg && !active, (el) => el.child(gradLayer(C.drawerTop, C.drawerBot, 180)))
+    .when(active, (el) => el.child(gradLayer(C.drawerHoverTop, C.drawerHoverBot, 180)))
+    .child(
+      h_flex()
+        .relative()
+        .items_center()
+        .justify_center()
+        .gap(4)
+        .px(o.px ?? 6)
+        .child(typeof content === "string" ? div().text_color(o.color ?? C.text).child(content) : content),
+    );
+  let b = bevel(active ? "pressed" : "thinRaised", face, { bg })
+    .id(id)
+    .rounded(2)
+    .cursor_pointer()
+    .hover((s) => s.bg(C.drawerHoverTop))
+    .on_mouse_down("left", (_e, cx) => cx.stop_propagation());
+  if (o.w) b = b.w(o.w);
+  if (o.h) b = b.h(o.h);
+  if (o.tooltip) b = b.tooltip(o.tooltip);
+  if (onClick) b = b.on_click((e, cx) => onClick(e, cx));
+  return b;
+}
+
+// Authentic QQ glossy titlebar control buttons (16x16 / 17x16 PNG sprites!)
+const CTRL_SPRITE = {
+  min: ["btn-min.png", 16, 16],
+  max: ["btn-max.png", 17, 16],
+  restore: ["btn-restore.png", 17, 16],
+  close: ["btn-close.png", 17, 16],
+};
+
+export function winCtrl(id, kind, onClick, tip) {
+  const [file, w, h] = CTRL_SPRITE[kind] ?? CTRL_SPRITE.close;
+  let el = div()
+    .id(id)
+    .w(w)
+    .h(h)
+    .flex_none()
+    .cursor_pointer()
+    .hover((s) => s.opacity(0.85))
+    .on_mouse_down("left", (_e, cx) => cx.stop_propagation())
+    .on_click((e, cx) => {
+      sfx("folder");
+      onClick?.(e, cx);
+    })
+    .child(image(`${ASSETS}/img/${file}`).w(w).h(h));
+  return tip ? el.tooltip(tip) : el;
+}
+
+// ---- Authentic QQ PNG Sprites & SVG Icons
+
+export function qqImg(file, w = 16, h = w) {
+  return image(`${ASSETS}/img/${file}`).flex_none().w(w).h(h);
+}
+
+export function qqIcon(name, size = 16) {
+  return image(`${ASSETS}/icons/${name}.svg`).flex_none().w(size).h(size);
+}
+
+// 24 curated original QQ 2000/2006 40x40 classic avatars!
+const AV_POOL = [54, 79, 36, 52, 17, 57, 11, 19, 26, 33, 41, 44, 46, 60, 100, 12, 28, 66, 80, 93, 96, 2, 3, 1];
+
+export function avatarIdFor(program, seed = "") {
+  const k = (program?.key ?? "").toLowerCase();
+  if (k === "shell" || program?.shell) return 1; // Classic QQ penguin
+  // Hash seed so multiple Claude/Codex/Antigravity agents each get their own iconic QQ avatar!
+  let h = 0;
+  const key = `${k}:${seed}`;
+  for (let i = 0; i < key.length; i++) h = (h * 33 + key.charCodeAt(i)) | 0;
+  return AV_POOL[Math.abs(h) % (AV_POOL.length - 1)];
+}
+
+export function qqAvatarImg(program, seed, { size = 16, offline = false } = {}) {
+  const id = avatarIdFor(program, seed);
+  const file = offline ? `${id}-off.png` : `${id}.png`;
+  return image(`${ASSETS}/avatars/${file}`).flex_none().w(size).h(size);
+}
+
+/** Authentic 40x40 QQ avatar in classic square frame; grayscale when offline, bounces when flashing! */
+export function qqAvatar(program, seed, { size = 26, offline = false, flash = false, status = null } = {}) {
+  const img = qqAvatarImg(program, seed, { size, offline });
+  const dotColor =
+    status === "blocked" ? C.busy : status === "done" ? C.done : status === "working" ? C.online : null;
+
+  let frame = div()
+    .relative()
+    .flex_none()
+    .w(size + 2)
+    .h(size + 2)
+    .border(1)
+    .border_color(flash ? C.flashBorder : offline ? "#9bb2cc" : "#4b7cb5")
+    .bg(C.white)
+    .child(img)
+    .when(Boolean(dotColor), (el) =>
+      el.child(
+        div()
+          .absolute()
+          .right(-1)
+          .bottom(-1)
+          .w(7)
+          .h(7)
+          .rounded(3.5)
+          .bg(dotColor)
+          .border(1)
+          .border_color(C.white),
+      ),
+    );
+
+  if (flash) {
+    frame = div()
+      .relative()
+      .flex_none()
+      .w(size + 4)
+      .h(size + 4)
+      .child(
+        div()
+          .absolute()
+          .top(1)
+          .left(1)
+          .loop("top", { from: 0, to: 3, period: 420 })
+          .child(frame),
+      );
+  }
+  return frame;
+}
+
+// ---- Popup Menu helper
+
+export function openQQMenu(kind, at, extra = {}) {
+  const prev = shared("qq2000.menuOverlay");
+  if (prev) closeOverlay(prev);
+  const id = openOverlay({
+    mod: "qq2000",
+    kind: "popup",
+    frame: "none",
+    at,
+    width: extra.width ?? 250,
+    height: extra.height ?? 360,
+    props: { role: "menu", kind, ...extra },
+  });
+  setShared("qq2000.menuOverlay", id);
+  return id;
+}

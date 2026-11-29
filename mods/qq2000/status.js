@@ -1,0 +1,148 @@
+// Classic QQ bottom status bar with sunken 3D bevel wells & authentic sprites.
+
+import { div } from "gpui-kit";
+import { h_flex } from "gpui-base";
+import { spaces, agents, terminals, run, checking, window as appWindow } from "herdr";
+import { C, qqRoot, bevel, gradLayer, qqImg, qqIcon, needsYou, isMuted, toggleMute, sfx } from "./kit.js";
+
+function clockText(d) {
+  const h = String(d.getHours()).padStart(2, "0");
+  const m = String(d.getMinutes()).padStart(2, "0");
+  return `${h}:${m}`;
+}
+
+export default class QQStatus {
+  init(_p, cx) {
+    this.now = new Date();
+    if (checking()) return;
+    cx.timer.every(30000, (c) => {
+      if (appWindow()?.visible === false) return;
+      this.now = new Date();
+      c.notify();
+    });
+  }
+
+  well(el, flex = false) {
+    const w = bevel("well", el, { bg: C.frameLight, pad: [0, 6] }).h(20);
+    return flex ? w.flex_1().min_w(0) : w.flex_none();
+  }
+
+  render(cx) {
+    const allAgents = agents() ?? [];
+    const termByAddr = new Map((terminals() ?? []).map((t) => [t.address, t]));
+    const activeSpace = (spaces() ?? []).find((s) => s.active);
+
+    let waitCount = 0;
+    let workCount = 0;
+    for (const a of allAgents) {
+      const term = termByAddr.get(a.address);
+      if (needsYou(a.status, term)) waitCount++;
+      else if (a.status === "working") workCount++;
+    }
+
+    const muted = isMuted();
+
+    const alertWell = this.well(
+      h_flex()
+        .id("qq-st-alert")
+        .h_full()
+        .gap(5)
+        .items_center()
+        .cursor_pointer()
+        .on_click(() => {
+          if (waitCount > 0) {
+            sfx("msg");
+            run("agent.next", {});
+          } else {
+            sfx("folder");
+          }
+        })
+        .child(qqImg(waitCount > 0 ? "horn.png" : "qq.png", 14))
+        .child(
+          div()
+            .text_size(11)
+            .text_color(waitCount > 0 ? C.busy : workCount > 0 ? C.online : C.text)
+            .when(waitCount > 0, (el) => el.loop("opacity", { from: 0.45, to: 1, period: 700 }))
+            .child(
+              waitCount > 0
+                ? `${waitCount} 位好友等你回复!`
+                : workCount > 0
+                  ? `${workCount} 位好友正在输入...`
+                  : "在线 · 暂无未读消息",
+            ),
+        ),
+      false,
+    );
+
+    const midWell = this.well(
+      h_flex()
+        .h_full()
+        .w_full()
+        .items_center()
+        .gap(6)
+        .child(
+          div()
+            .flex_1()
+            .min_w(0)
+            .truncate()
+            .text_size(11)
+            .text_color(C.sub)
+            .child(
+              activeSpace
+                ? `当前群: ${activeSpace.name}${activeSpace.branch ? ` (${activeSpace.branch})` : ""}  ·  Ctrl+Shift+L 切换布局`
+                : "欢迎使用 QQ 2006 for Herdr · 按 Ctrl+Shift+L 可随时切换回原布局",
+            ),
+        ),
+      true,
+    );
+
+    const rightWell = this.well(
+      h_flex()
+        .h_full()
+        .gap(6)
+        .items_center()
+        .child(
+          div()
+            .id("qq-st-snd")
+            .flex()
+            .items_center()
+            .cursor_pointer()
+            .tooltip(muted ? "点击开启音效" : "点击静音")
+            .on_click(() => {
+              toggleMute();
+              if (!isMuted()) sfx("folder");
+              cx.notify();
+            })
+            .child(qqIcon(muted ? "sound-off" : "sound-on", 13)),
+        )
+        .child(
+          div()
+            .text_size(11)
+            .text_color(C.text)
+            .child(clockText(this.now ?? new Date())),
+        ),
+      false,
+    );
+
+    return qqRoot(
+      h_flex()
+        .size_full()
+        .relative()
+        .overflow_hidden()
+        .border_t(1)
+        .border_color(C.frameDark)
+        .child(gradLayer("#dcebfa", "#bad4f0", 180))
+        .child(
+          h_flex()
+            .relative()
+            .size_full()
+            .px(4)
+            .gap(4)
+            .items_center()
+            .child(alertWell)
+            .child(midWell)
+            .child(rightWell),
+        ),
+    );
+  }
+}

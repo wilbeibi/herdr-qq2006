@@ -1,0 +1,262 @@
+// Classic QQ Chat Window Header (pane header) with authentic QQ sprites:
+// - Glossy blue title bar with real QQ penguin & glossy min/max/close PNG buttons
+// - Cream-yellow QQ notice strip (live agent brief) with real 40x40 QQ avatar
+// - Classic QQ chat mini-toolbar (表情 / 窗口抖动 / 向右分屏 / 向下分屏)!
+
+import { div } from "gpui-kit";
+import { h_flex, v_flex } from "gpui-base";
+import { panes, terminals, spaces, props, run, notify } from "herdr";
+import {
+  C,
+  qqRoot,
+  gradLayer,
+  winCtrl,
+  qqImg,
+  qqAvatar,
+  briefOf,
+  openNeed,
+  needsYou,
+  sessionLabel,
+  shortCwd,
+  sfx,
+} from "./kit.js";
+
+export default class QQChatHeader {
+  init() {}
+
+  toolBtn(id, imgFile, tip, onClick) {
+    return div()
+      .id(id)
+      .w(22)
+      .h(22)
+      .flex_none()
+      .flex()
+      .items_center()
+      .justify_center()
+      .rounded(2)
+      .border(1)
+      .border_color("#00000000")
+      .cursor_pointer()
+      .hover((s) => s.bg("#e2f0ff").border_color(C.drawerBorder))
+      .tooltip(tip)
+      .on_mouse_down("left", (_e, cx) => cx.stop_propagation())
+      .on_click(() => onClick?.())
+      .child(qqImg(imgFile, 16));
+  }
+
+  render(_cx) {
+    const id = props()?.pane;
+    const p = (panes() ?? []).find((x) => x.pane === id);
+    const term = p?.terminal ? (terminals() ?? []).find((t) => t.address === p.terminal) : null;
+    const sp = (spaces() ?? []).find((s) => s.tabs?.some((t) => t.id === p?.tab));
+    const tab = sp?.tabs?.find((t) => t.id === p?.tab);
+
+    const active = Boolean(p?.focused);
+    const zoomed = Boolean(p?.zoomed);
+    const brief = briefOf(term);
+    const need = openNeed(term);
+    const rawStatus = term?.status ?? null;
+    const effStatus = rawStatus ? (needsYou(rawStatus, term) ? "blocked" : rawStatus) : null;
+
+    const peer = sessionLabel(tab, p);
+    const prog = p?.program?.name ?? "";
+    const titleStr = prog && peer !== prog ? `与 ${peer} (${prog}) 聊天中` : `与 ${peer} 聊天中`;
+    const avatarSeed = p?.terminal ?? id ?? "";
+
+    const statusBadge =
+      effStatus === "blocked"
+        ? "等待你回复!"
+        : effStatus === "done"
+          ? "已回复"
+          : effStatus === "working"
+            ? "对方正在输入..."
+            : shortCwd(p?.cwd);
+
+    // 1. Glossy QQ Chat Window Title Bar (24px) with real QQ sprites
+    const titleBar = h_flex()
+      .id(`qq-ch-tb-${id}`)
+      .w_full()
+      .h(24)
+      .flex_none()
+      .relative()
+      .overflow_hidden()
+      .border_b(1)
+      .border_color(C.frameOuter)
+      .on_click((e) => {
+        if (e?.click_count === 2) {
+          sfx("folder");
+          run("pane.zoom", { pane: id });
+        } else {
+          run("pane.focus", { pane: id });
+        }
+      })
+      .child(
+        gradLayer(
+          active ? C.titleTop : C.titleOffTop,
+          active ? C.titleBot : C.titleOffBot,
+          180,
+        ),
+      )
+      .child(
+        h_flex()
+          .relative()
+          .size_full()
+          .px(6)
+          .gap(6)
+          .items_center()
+          .child(qqImg("qq.png", 16))
+          .child(
+            div()
+              .flex_1()
+              .min_w(0)
+              .truncate()
+              .text_size(12)
+              .text_color(C.white)
+              .child(titleStr),
+          )
+          .when(Boolean(statusBadge), (el) =>
+            el.child(
+              div()
+                .flex_none()
+                .px(5)
+                .py(1)
+                .rounded(2)
+                .bg(effStatus === "blocked" ? "#ffeb99" : "#11468a")
+                .text_size(10)
+                .text_color(effStatus === "blocked" ? C.flashText : "#d6ecff")
+                .child(statusBadge),
+            ),
+          )
+          .child(
+            h_flex()
+              .flex_none()
+              .gap(2)
+              .items_center()
+              .child(winCtrl(`qq-min-${id}`, "min", () => run("tab.settle", { id: p?.tab }), "最小化 (收起标签)"))
+              .child(
+                winCtrl(
+                  `qq-max-${id}`,
+                  zoomed ? "restore" : "max",
+                  () => run("pane.zoom", { pane: id }),
+                  zoomed ? "还原窗口" : "最大化窗口",
+                ),
+              )
+              .child(winCtrl(`qq-cls-${id}`, "close", () => run("pane.close", { pane: id }), "关闭会话")),
+          ),
+      );
+
+    // 2. Classic QQ Avatar + Cream-Yellow Security/Brief Strip + Real QQ Chat Mini-Toolbar
+    const leadLine = need
+      ? `【等你回复】${need}`
+      : brief?.goal
+        ? brief.goal
+        : p?.branch
+          ? `目录: ${shortCwd(p?.cwd)}  [${p.branch}]`
+          : `目录: ${shortCwd(p?.cwd) || "~"}`;
+
+    const detailLine = need
+      ? brief?.goal || ""
+      : brief && !brief.stale
+        ? brief.did || brief.next || ""
+        : brief?.did
+          ? `上次进展: ${brief.did}`
+          : "QQ 安全提示: 交谈中请勿轻信汇款、中奖信息，谨防 Agent 删库跑路";
+
+    const noticeBar = h_flex()
+      .w_full()
+      .flex_1()
+      .min_h(0)
+      .px(6)
+      .py(3)
+      .gap(6)
+      .items_center()
+      .bg(C.frameFace)
+      .border_b(1)
+      .border_color(C.frameShadow)
+      .child(
+        qqAvatar(p?.program, avatarSeed, {
+          size: 32,
+          offline: effStatus === "idle",
+          flash: effStatus === "blocked",
+          status: effStatus,
+        }),
+      )
+      .child(
+        v_flex()
+          .flex_1()
+          .min_w(0)
+          .h_full()
+          .px(7)
+          .py(2)
+          .justify_center()
+          .bg(need ? "#fff3cc" : C.noticeBg)
+          .border(1)
+          .border_color(need ? C.flashBorder : C.noticeBorder)
+          .rounded(2)
+          .tooltip(`${leadLine}\n${detailLine}`)
+          .child(
+            h_flex()
+              .w_full()
+              .gap(4)
+              .items_center()
+              .child(qqImg("security.png", 12))
+              .child(
+                div()
+                  .flex_1()
+                  .min_w(0)
+                  .truncate()
+                  .text_size(11)
+                  .text_color(need ? C.flashText : C.text)
+                  .child(leadLine),
+              ),
+          )
+          .when(Boolean(detailLine), (el) =>
+            el.child(
+              div()
+                .w_full()
+                .truncate()
+                .text_size(10)
+                .text_color(C.noticeText)
+                .child(detailLine),
+            ),
+          ),
+      )
+      .child(
+        h_flex()
+          .flex_none()
+          .gap(2)
+          .items_center()
+          .child(
+            this.toolBtn(`qq-face-${id}`, "tb-face.png", "发送经典表情 (试听滴滴滴滴)", () => {
+              sfx("msg", true);
+            }),
+          )
+          .child(
+            this.toolBtn(`qq-nudge-${id}`, "tb-nudge.png", "发送窗口抖动!", () => {
+              sfx("security", true);
+              notify({ title: "窗口抖动", body: `你向「${peer}」发送了一个窗口抖动!`, level: "warning" });
+            }),
+          )
+          .child(
+            this.toolBtn(`qq-sr-${id}`, "tb-catch.png", "向右分屏 (Split Right)", () => {
+              sfx("folder");
+              run("pane.split", { direction: "right", pane: id });
+            }),
+          )
+          .child(
+            this.toolBtn(`qq-sd-${id}`, "tb-pic.png", "向下分屏 (Split Down)", () => {
+              sfx("folder");
+              run("pane.split", { direction: "down", pane: id });
+            }),
+          ),
+      );
+
+    return qqRoot(
+      v_flex()
+        .size_full()
+        .bg(C.frameFace)
+        .child(titleBar)
+        .child(noticeBar),
+    );
+  }
+}

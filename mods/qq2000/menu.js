@@ -1,0 +1,178 @@
+// Classic QQ Popup Menu with the iconic vertical blue left banner + classic QQ sounds & layout switcher.
+// Keeps all state inside Herdr shared state (never reads or writes files outside mods/qq2000).
+
+import { div } from "gpui-kit";
+import { h_flex, v_flex } from "gpui-base";
+import { props, closeOverlay, run, layouts, shared, setShared, knownAgents, checking, notify } from "herdr";
+import { C, qqRoot, bevel, gradLayer, qqImg, qqAvatarImg, sfx } from "./kit.js";
+
+const PRESETS = [
+  { id: "classic", label: "经典: 完成=滴滴 / 阻塞=咳咳 / 上线=敲门", test: "msg" },
+  { id: "knock", label: "敲门: 完成=咚咚咚 / 阻塞=咳咳", test: "knock" },
+  { id: "quiet", label: "极简: 仅等待回复时咳咳", test: "cough" },
+];
+
+export default class QQMenu {
+  init(p, cx) {
+    this.agentsList = [];
+    if ((p?.kind ?? props()?.kind) === "new" && !checking()) {
+      cx.spawn(async (c) => {
+        try {
+          const all = await knownAgents({});
+          this.agentsList = (all ?? []).filter((a) => a.installed).slice(0, 8);
+        } catch (_e) {
+          this.agentsList = [];
+        }
+        c.notify();
+      });
+    }
+  }
+
+  close() {
+    const ov = props()?.overlay;
+    if (ov) closeOverlay(ov);
+  }
+
+  sep() {
+    return div().w_full().h(1).my(3).bg(C.drawerBorder);
+  }
+
+  secTitle(text) {
+    return div().px(8).py(2).text_size(10).text_color(C.dim).child(text);
+  }
+
+  item(id, iconEl, text, onClick, keepOpen = false) {
+    return h_flex()
+      .id(`qq-mi-${id}`)
+      .w_full()
+      .h(22)
+      .px(8)
+      .gap(7)
+      .items_center()
+      .cursor_pointer()
+      .hover((s) => s.bg(C.listSelBg).text_color(C.white))
+      .on_click((e, cx) => {
+        onClick?.(e, cx);
+        if (!keepOpen) this.close();
+      })
+      .when(Boolean(iconEl), (el) => el.child(iconEl))
+      .child(div().flex_1().min_w(0).truncate().text_size(12).child(text));
+  }
+
+  render(_cx) {
+    const p = props() ?? {};
+    const kind = p.kind ?? "main";
+    const curLayout = shared("layout") ?? "qq2000";
+    const curPreset = shared("qq2000.preset") ?? "classic";
+
+    const items = [];
+    if (kind === "new") {
+      items.push(this.secTitle("发起新对话 (Agent / 终端)"));
+      items.push(
+        this.item("shell", qqAvatarImg({ key: "shell", shell: true }, "shell", { size: 16 }), "命令行终端 (Shell)", () => {
+          sfx("knock");
+          run("tab.new", {});
+        }),
+      );
+      for (let i = 0; i < this.agentsList.length; i++) {
+        const ag = this.agentsList[i];
+        items.push(
+          this.item(`ag-${i}`, qqAvatarImg(ag, ag.key ?? String(i), { size: 16 }), `与 ${ag.name} 聊天`, () => {
+            sfx("knock");
+            run("tab.new", { name: ag.name, argv: ag.run });
+          }),
+        );
+      }
+      items.push(this.sep());
+      items.push(
+        this.item("new-sp", qqImg("tb-group.png", 16), "新建 QQ群 (工作空间)", () => {
+          sfx("global");
+          run("space.new", {});
+        }),
+      );
+    } else {
+      items.push(this.secTitle("经典 QQ 音效试听 (点按不关闭)"));
+      items.push(this.item("sfx-msg", qqImg("horn.png", 15), "滴滴滴滴 (收到消息)", () => sfx("msg", true), true));
+      items.push(this.item("sfx-cough", qqImg("horn.png", 15), "咳咳 (系统消息/等你回复)", () => sfx("cough", true), true));
+      items.push(this.item("sfx-knock", qqImg("friend.png", 15), "咚咚咚 (敲门/敲桌子上线)", () => sfx("knock", true), true));
+      items.push(this.item("sfx-call", qqImg("music.png", 15), "呼叫声 (语音邀请)", () => sfx("call", true), true));
+      items.push(this.item("sfx-global", qqImg("music.png", 15), "铃声 (系统广播)", () => sfx("global", true), true));
+      items.push(this.item("sfx-sec", qqImg("security.png", 15), "安全提示 / 窗口抖动", () => sfx("security", true), true));
+      items.push(this.sep());
+      items.push(this.secTitle("提示音方案"));
+      for (const pr of PRESETS) {
+        const on = curPreset === pr.id;
+        items.push(
+          this.item(`preset-${pr.id}`, qqImg(on ? "qq.png" : "qzone.png", 15), `${on ? "● " : ""}${pr.label}`, () => {
+            setShared("qq2000.preset", pr.id);
+            sfx(pr.test, true);
+            notify({ title: "QQ 音效方案已切换", body: pr.label, level: "success" });
+          }),
+        );
+      }
+      items.push(this.sep());
+      items.push(this.secTitle("切换皮肤 / 布局"));
+      for (const name of layouts() ?? []) {
+        const active = name === curLayout;
+        items.push(
+          this.item(
+            `lay-${name}`,
+            qqImg(active ? "qq.png" : "qzone.png", 15),
+            `${active ? "● " : ""}${name}`,
+            () => {
+              sfx("folder");
+              run("layout.switch", { name });
+            },
+          ),
+        );
+      }
+    }
+
+    const sidebar = v_flex()
+      .w(24)
+      .h_full()
+      .flex_none()
+      .relative()
+      .overflow_hidden()
+      .border_r(1)
+      .border_color(C.frameOuter)
+      .child(gradLayer(C.titleBot, C.titleTop, 180))
+      .child(
+        v_flex()
+          .relative()
+          .size_full()
+          .py(8)
+          .items_center()
+          .justify_between()
+          .child(qqImg("qq.png", 18))
+          .child(
+            v_flex()
+              .items_center()
+              .gap(1)
+              .child(div().text_size(11).text_color(C.white).child("Q"))
+              .child(div().text_size(11).text_color(C.white).child("Q"))
+              .child(div().text_size(10).text_color("#cbe4ff").child("0"))
+              .child(div().text_size(10).text_color("#cbe4ff").child("6")),
+          ),
+      );
+
+    const body = v_flex()
+      .flex_1()
+      .min_w(0)
+      .h_full()
+      .py(4)
+      .bg(C.listBg)
+      .overflow_y_scrollbar()
+      .children(items);
+
+    const panel = h_flex().size_full().child(sidebar).child(body);
+
+    return qqRoot(
+      div()
+        .size_full()
+        .bg(C.frameMid)
+        .p(1)
+        .child(bevel("frame", panel, { bg: C.listBg }).size_full()),
+    );
+  }
+}

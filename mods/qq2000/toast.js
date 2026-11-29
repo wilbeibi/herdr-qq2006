@@ -1,0 +1,83 @@
+// Classic QQ bottom-right popup notification ("QQ 系统消息") with real QQ sprites!
+
+import { div } from "gpui-kit";
+import { h_flex, v_flex } from "gpui-base";
+import { props, closeOverlay, run } from "herdr";
+import { C, qqRoot, bevel, gradLayer, qqImg, winCtrl, sfx } from "./kit.js";
+
+export default class QQToast {
+  init() {}
+
+  render(_cx) {
+    const p = props() ?? {};
+    const isErr = p.level === "error";
+    const titleBar = h_flex()
+      .w_full()
+      .h(22)
+      .flex_none()
+      .relative()
+      .overflow_hidden()
+      .border_b(1)
+      .border_color(C.frameOuter)
+      .child(gradLayer(C.titleTop, C.titleBot, 180))
+      .child(
+        h_flex()
+          .relative()
+          .size_full()
+          .px(6)
+          .gap(5)
+          .items_center()
+          .child(qqImg("qq.png", 14))
+          .child(div().flex_1().min_w(0).truncate().text_size(11).text_color(C.white).child("QQ 系统消息"))
+          .child(
+            winCtrl(
+              "qq-toast-close",
+              "close",
+              () => {
+                if (p.overlay) closeOverlay(p.overlay);
+              },
+              "关闭",
+            ),
+          ),
+      );
+
+    const content = h_flex()
+      .id("qq-toast-body")
+      .flex_1()
+      .w_full()
+      .px(10)
+      .py(8)
+      .gap(8)
+      .items_center()
+      .bg(isErr ? "#fff2f2" : C.noticeBg)
+      .cursor_pointer()
+      .hover((s) => s.bg("#fff3cc"))
+      .on_click(() => {
+        sfx("folder");
+        if (p.action?.name) run(p.action.name, p.action.args ?? {});
+        if (p.overlay) closeOverlay(p.overlay);
+      })
+      .child(qqImg(isErr ? "security.png" : "horn.png", 20))
+      .child(
+        v_flex()
+          .flex_1()
+          .min_w(0)
+          .gap(2)
+          .child(div().w_full().truncate().text_size(12).text_color(C.text).child(p.title ?? "新消息"))
+          .when(Boolean(p.body), (el) =>
+            el.child(div().w_full().truncate().text_size(11).text_color(C.sub).child(String(p.body))),
+          ),
+      );
+
+    const card = v_flex().size_full().child(titleBar).child(content);
+
+    return qqRoot(
+      div()
+        .when(p.fitHeight, (el) => el.w_full().min_h(72).flex_none())
+        .when(!p.fitHeight, (el) => el.size_full())
+        .bg(C.frameMid)
+        .p(1)
+        .child(bevel("frame", card, { bg: C.noticeBg }).size_full()),
+    );
+  }
+}

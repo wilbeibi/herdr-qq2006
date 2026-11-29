@@ -1,0 +1,711 @@
+// Classic Tencent QQ 2000 / QQ 2006 Main Buddy Panel (left sidebar)
+// powered by authentic original QQ sprites, 40x40 avatars, and classic sound effects!
+
+import { div, image } from "gpui-kit";
+import { h_flex, v_flex } from "gpui-base";
+import {
+  spaces,
+  agents,
+  terminals,
+  panes,
+  run,
+  shared,
+  setShared,
+  setAgentOrder,
+  notify,
+  layouts,
+  settings,
+  window as appWindow,
+  checking,
+} from "herdr";
+import {
+  C,
+  ASSETS,
+  qqRoot,
+  bevel,
+  gradLayer,
+  qqButton,
+  qqImg,
+  qqIcon,
+  qqAvatar,
+  briefOf,
+  openNeed,
+  needsYou,
+  sessionLabel,
+  userNick,
+  isMuted,
+  toggleMute,
+  sfx,
+  openQQMenu,
+} from "./kit.js";
+
+const RANK = { blocked: 4, done: 3, working: 2, idle: 1 };
+
+function statusTag(st) {
+  if (st === "blocked") return { text: "[等你回复]", color: C.busy };
+  if (st === "done") return { text: "[新消息!]", color: C.done };
+  if (st === "working") return { text: "[输入中...]", color: C.online };
+  return { text: "[离开]", color: C.dim };
+}
+
+export default class QQPanel {
+  init(_p, _cx) {
+    this.open = {
+      needs: true,
+      friends: true,
+      spaces: true,
+      settled: false,
+    };
+    this.prev = null;
+    if (!checking()) {
+      const now = Date.now();
+      const last = Number(shared("qq2000.bootAt")) || 0;
+      if (now - last > 15000) {
+        setShared("qq2000.bootAt", now);
+        sfx("knock");
+      }
+    }
+  }
+
+  checkSounds(items) {
+    if (checking()) return;
+    const next = new Map();
+    for (const it of items) {
+      next.set(it.agent.address, { raw: it.agent.status, eff: it.effStatus, need: Boolean(it.need) });
+    }
+    if (this.prev === null) {
+      this.prev = next;
+      return;
+    }
+    const preset = shared("qq2000.preset") ?? "classic";
+    const nativeSnd = settings()?.sounds ?? {};
+    const nativeDoneQQ = typeof nativeSnd.done === "string" && nativeSnd.done.includes("qq2000");
+    const nativeBlockedQQ = typeof nativeSnd.blocked === "string" && nativeSnd.blocked.includes("qq2000");
+
+    let play = null;
+    for (const [addr, cur] of next.entries()) {
+      const old = this.prev.get(addr);
+      if (old && old.raw === cur.raw && old.eff === cur.eff) continue;
+      if (cur.eff === "blocked" && old?.eff !== "blocked") {
+        // Avoid double-playing if user also wired settings.json sounds.blocked to qq2000
+        if (!(cur.raw === "blocked" && nativeBlockedQQ)) {
+          play = "cough";
+          break;
+        }
+      }
+      if (preset === "quiet") continue;
+      if (cur.raw === "done" && old?.raw !== "done") {
+        if (!nativeDoneQQ) {
+          play = play ?? (preset === "knock" ? "knock" : "msg");
+        }
+      } else if (cur.raw === "working" && (!old || old.raw === "idle" || old.raw === "done")) {
+        play = play ?? (preset === "knock" ? "input" : "knock");
+      }
+    }
+    this.prev = next;
+    if (play) sfx(play);
+  }
+
+  drawerHeader(id, label, countText, open, alert, onToggle, cx) {
+    return h_flex()
+      .id(`qq-grp-${id}`)
+      .w_full()
+      .h(23)
+      .flex_none()
+      .relative()
+      .overflow_hidden()
+      .border_t(1)
+      .border_b(1)
+      .border_color(alert ? C.flashBorder : C.drawerBorder)
+      .cursor_pointer()
+      .on_mouse_down("left", (_e, c) => c.stop_propagation())
+      .on_click(() => {
+        sfx("folder");
+        onToggle();
+        cx.notify();
+      })
+      .child(
+        gradLayer(
+          alert ? C.drawerHoverTop : C.drawerTop,
+          alert ? C.drawerHoverBot : C.drawerBot,
+          180,
+        ),
+      )
+      .child(
+        h_flex()
+          .relative()
+          .w_full()
+          .h_full()
+          .px(6)
+          .gap(5)
+          .items_center()
+          .child(qqImg(open ? "group-open.png" : "group-close.png", 13))
+          .child(
+            div()
+              .flex_1()
+              .min_w(0)
+              .truncate()
+              .text_color(alert ? C.flashText : C.text)
+              .child(label),
+          )
+          .child(
+            div()
+              .flex_none()
+              .text_size(11)
+              .text_color(alert ? C.flashText : C.sub)
+              .child(countText),
+          ),
+      );
+  }
+
+  renderAgentRow(it, idx) {
+    const { agent, effStatus, need, brief, tab, space, pane } = it;
+    const isSel = Boolean(agent.focused);
+    const offline = effStatus === "idle";
+    const flash = effStatus === "blocked" || effStatus === "done";
+    const name = sessionLabel(tab, pane) || agent.program?.name || agent.app || "好友";
+    const subText = need || (brief && !brief.stale ? brief.did : "") || space?.name || "";
+    const tag = statusTag(effStatus);
+
+    return h_flex()
+      .id(`qq-ag-${idx}-${agent.address}`)
+      .w_full()
+      .px(8)
+      .py(5)
+      .gap(8)
+      .items_center()
+      .bg(isSel ? C.listSelBg : flash ? "#fff9e0" : C.listBg)
+      .border_b(1)
+      .border_color("#e4effa")
+      .cursor_pointer()
+      .hover((s) => s.bg(isSel ? C.listSelBg : C.listHover))
+      .on_click(() => {
+        sfx("folder");
+        run("agent.focus", { terminal: agent.address });
+      })
+      .child(
+        qqAvatar(agent.program, agent.address, {
+          size: 28,
+          offline,
+          flash,
+          status: effStatus,
+        }),
+      )
+      .child(
+        v_flex()
+          .flex_1()
+          .min_w(0)
+          .gap(1)
+          .child(
+            h_flex()
+              .w_full()
+              .gap(4)
+              .items_center()
+              .child(
+                div()
+                  .flex_1()
+                  .min_w(0)
+                  .truncate()
+                  .text_color(isSel ? C.listSelText : offline ? C.dim : C.text)
+                  .child(name),
+              )
+              .child(
+                div()
+                  .flex_none()
+                  .text_size(10)
+                  .text_color(isSel ? "#ffe58f" : tag.color)
+                  .child(tag.text),
+              ),
+          )
+          .when(Boolean(subText), (el) =>
+            el.child(
+              div()
+                .w_full()
+                .truncate()
+                .text_size(11)
+                .text_color(isSel ? "#dceeff" : need ? C.flashText : C.sub)
+                .child(subText),
+            ),
+          ),
+      );
+  }
+
+  renderSpaceRow(sp, idx) {
+    const active = Boolean(sp.active);
+    const alert = sp.status === "blocked" || sp.status === "done";
+    const openTabs = (sp.tabs ?? []).filter((t) => !t.settled).length;
+    return h_flex()
+      .id(`qq-sp-${idx}-${sp.id}`)
+      .w_full()
+      .px(8)
+      .py(4)
+      .gap(7)
+      .items_center()
+      .bg(active ? C.listSelBg : C.listBg)
+      .border_b(1)
+      .border_color("#e6f0fa")
+      .cursor_pointer()
+      .hover((s) => s.bg(active ? C.listSelBg : C.listHover))
+      .on_click(() => {
+        sfx("folder");
+        run("space.select", { id: sp.id });
+      })
+      .child(sp.machine ? qqImg("tb-group.png", 16) : qqIcon(active ? "folder-open" : "folder", 16))
+      .child(
+        v_flex()
+          .flex_1()
+          .min_w(0)
+          .child(
+            h_flex()
+              .w_full()
+              .gap(4)
+              .items_center()
+              .child(
+                div()
+                  .flex_1()
+                  .min_w(0)
+                  .truncate()
+                  .text_color(active ? C.listSelText : C.text)
+                  .child(sp.name),
+              )
+              .when(alert, (el) =>
+                el.child(
+                  div()
+                    .flex_none()
+                    .w(7)
+                    .h(7)
+                    .rounded(3.5)
+                    .bg(sp.status === "blocked" ? C.busy : C.done),
+                ),
+              )
+              .child(
+                div()
+                  .flex_none()
+                  .text_size(10)
+                  .text_color(active ? "#d0e7ff" : C.dim)
+                  .child(`(${openTabs})`),
+              ),
+          )
+          .when(Boolean(sp.branch || sp.machine), (el) =>
+            el.child(
+              div()
+                .w_full()
+                .truncate()
+                .text_size(10)
+                .text_color(active ? "#cde4ff" : C.dim)
+                .child([sp.machine, sp.branch].filter(Boolean).join(" · ")),
+            ),
+          ),
+      );
+  }
+
+  serviceBtn(id, imgFile, tip, onClick) {
+    return div()
+      .id(id)
+      .w(20)
+      .h(20)
+      .flex()
+      .items_center()
+      .justify_center()
+      .rounded(2)
+      .cursor_pointer()
+      .hover((s) => s.bg("#b7d6f5"))
+      .tooltip(tip)
+      .on_mouse_down("left", (_e, cx) => cx.stop_propagation())
+      .on_click(() => onClick?.())
+      .child(qqImg(imgFile, 16));
+  }
+
+  render(cx) {
+    const allSpaces = spaces() ?? [];
+    const allAgents = agents() ?? [];
+    const allTerms = terminals() ?? [];
+    const allPanes = panes() ?? [];
+    const termByAddr = new Map(allTerms.map((t) => [t.address, t]));
+    const paneById = new Map(allPanes.map((p) => [p.pane, p]));
+    const spaceById = new Map(allSpaces.map((s) => [s.id, s]));
+    const tabById = new Map();
+    for (const s of allSpaces) for (const t of s.tabs ?? []) tabById.set(t.id, t);
+
+    const items = allAgents.map((a) => {
+      const term = termByAddr.get(a.address);
+      const brief = briefOf(term);
+      const need = openNeed(term);
+      const effStatus = needsYou(a.status, term) ? "blocked" : a.status;
+      return {
+        agent: a,
+        term,
+        brief,
+        need,
+        effStatus,
+        space: spaceById.get(a.space),
+        tab: tabById.get(a.tab),
+        pane: paneById.get(a.pane),
+      };
+    });
+
+    items.sort((a, b) => (RANK[b.effStatus] ?? 0) - (RANK[a.effStatus] ?? 0));
+    setAgentOrder(items.map((x) => x.agent.address));
+    this.checkSounds(items);
+
+    const waiting = items.filter((x) => x.effStatus === "blocked");
+    const onlineCount = items.filter((x) => x.effStatus !== "idle").length;
+    const activeSpace = allSpaces.find((s) => s.active);
+    const settledTabs = [];
+    for (const s of allSpaces) {
+      for (const t of s.tabs ?? []) {
+        if (t.settled) settledTabs.push({ space: s, tab: t });
+      }
+    }
+
+    const mac = appWindow()?.platform === "macos";
+    const muted = isMuted();
+
+    // 1. Classic Glossy QQ Title Bar
+    const header = h_flex()
+      .w_full()
+      .h(28)
+      .flex_none()
+      .relative()
+      .overflow_hidden()
+      .border_b(1)
+      .border_color(C.frameOuter)
+      .child(gradLayer(C.titleTop, C.titleBot, 180))
+      .child(
+        h_flex()
+          .relative()
+          .w_full()
+          .h_full()
+          .pl(mac ? 72 : 8)
+          .pr(8)
+          .gap(5)
+          .items_center()
+          .child(qqImg("qq.png", 18))
+          .child(
+            div()
+              .flex_1()
+              .min_w(0)
+              .truncate()
+              .text_size(12)
+              .text_color(C.white)
+              .child("QQ 2006"),
+          )
+          .child(
+            div()
+              .flex_none()
+              .text_size(10)
+              .text_color("#d7ecff")
+              .child("在线"),
+          ),
+      );
+
+    // 2. Classic User Card + Original QQ Mini Service Icons (空间/邮箱/宠物/音乐/游戏)
+    const profile = v_flex()
+      .w_full()
+      .flex_none()
+      .relative()
+      .overflow_hidden()
+      .border_b(1)
+      .border_color(C.drawerBorder)
+      .child(gradLayer("#eaf4ff", "#c4dcf5", 180))
+      .child(
+        h_flex()
+          .relative()
+          .w_full()
+          .px(8)
+          .pt(7)
+          .pb(4)
+          .gap(8)
+          .items_center()
+          .child(
+            div()
+              .relative()
+              .flex_none()
+              .w(40)
+              .h(40)
+              .border(1)
+              .border_color(C.frameDark)
+              .bg(C.white)
+              .p(1)
+              .child(image(`${ASSETS}/avatars/1.png`).w(36).h(36)),
+          )
+          .child(
+            v_flex()
+              .flex_1()
+              .min_w(0)
+              .gap(2)
+              .child(
+                h_flex()
+                  .w_full()
+                  .gap(4)
+                  .items_center()
+                  .child(div().flex_none().text_size(12).text_color(C.text).child(userNick()))
+                  .child(qqIcon("level-sun", 11))
+                  .child(qqIcon("level-moon", 11))
+                  .child(qqIcon("level-star", 11)),
+              )
+              .child(
+                div()
+                  .w_full()
+                  .truncate()
+                  .text_size(11)
+                  .text_color(C.sub)
+                  .child(activeSpace ? `群: ${activeSpace.name}` : "今天你写代码了吗?"),
+              )
+              .child(
+                h_flex()
+                  .gap(3)
+                  .items_center()
+                  .child(
+                    this.serviceBtn("qq-svc-qzone", "qzone.png", "QQ 空间 (踩踩空间)", () => {
+                      sfx("global");
+                      notify({ title: "QQ 空间", body: "你的空间今日人气 +1，记得去踩好友哦~", level: "info" });
+                    }),
+                  )
+                  .child(
+                    this.serviceBtn("qq-svc-mail", "mail.png", "QQ 邮箱 (查看未读消息)", () => {
+                      sfx("msg");
+                      if (waiting.length > 0) run("agent.next", {});
+                      else notify({ title: "QQ 邮箱", body: "收件箱空空如也，没有待回复 Agent", level: "info" });
+                    }),
+                  )
+                  .child(
+                    this.serviceBtn("qq-svc-pet", "pet.png", "QQ 宠物 (喂企鹅)", () => {
+                      sfx("knock");
+                      notify({ title: "Q 宠宝贝", body: "主人好！我今天帮你盯着所有 Agent 干活啦~", level: "success" });
+                    }),
+                  )
+                  .child(
+                    this.serviceBtn("qq-svc-music", "music.png", "QQ 音乐 (试听滴滴声)", () => {
+                      sfx("msg", true);
+                    }),
+                  )
+                  .child(
+                    this.serviceBtn("qq-svc-game", "game.png", "QQ 游戏大厅 (切换 Win98 玩扫雷)", () => {
+                      sfx("folder");
+                      if ((layouts() ?? []).includes("win98")) run("layout.switch", { name: "win98" });
+                      else run("app.palette", {});
+                    }),
+                  ),
+              ),
+          ),
+      );
+
+    // 3. Scrollable Buddy List
+    const listArea = v_flex()
+      .id("qq-buddy-list")
+      .flex_1()
+      .min_h(0)
+      .w_full()
+      .bg(C.listBg)
+      .overflow_y_scrollbar()
+      .when(waiting.length > 0, (el) =>
+        el
+          .child(
+            this.drawerHeader(
+              "needs",
+              "等待回复",
+              `[${waiting.length}条新消息]`,
+              this.open.needs,
+              true,
+              () => (this.open.needs = !this.open.needs),
+              cx,
+            ),
+          )
+          .when(this.open.needs, (e2) => e2.children(waiting.map((it, i) => this.renderAgentRow(it, i)))),
+      )
+      .child(
+        this.drawerHeader(
+          "friends",
+          "我的好友 (Agents)",
+          `[${onlineCount}/${items.length}]`,
+          this.open.friends,
+          false,
+          () => (this.open.friends = !this.open.friends),
+          cx,
+        ),
+      )
+      .when(this.open.friends, (el) =>
+        items.length
+          ? el.children(items.map((it, i) => this.renderAgentRow(it, 100 + i)))
+          : el.child(
+              div()
+                .px(12)
+                .py(10)
+                .text_size(11)
+                .text_color(C.dim)
+                .child("暂无在线 Agent，点下方[菜单]新建"),
+            ),
+      )
+      .child(
+        this.drawerHeader(
+          "spaces",
+          "QQ群 / 空间",
+          `[${allSpaces.length}]`,
+          this.open.spaces,
+          false,
+          () => (this.open.spaces = !this.open.spaces),
+          cx,
+        ),
+      )
+      .when(this.open.spaces, (el) =>
+        el.children(allSpaces.map((sp, i) => this.renderSpaceRow(sp, i))),
+      )
+      .when(settledTabs.length > 0, (el) =>
+        el
+          .child(
+            this.drawerHeader(
+              "settled",
+              "已收起会话",
+              `[${settledTabs.length}]`,
+              this.open.settled,
+              false,
+              () => (this.open.settled = !this.open.settled),
+              cx,
+            ),
+          )
+          .when(this.open.settled, (e2) =>
+            e2.children(
+              settledTabs.map(({ space, tab }, i) =>
+                h_flex()
+                  .id(`qq-set-${i}-${tab.id}`)
+                  .w_full()
+                  .px(10)
+                  .py(4)
+                  .gap(6)
+                  .items_center()
+                  .bg(C.listBg)
+                  .border_b(1)
+                  .border_color("#e6f0fa")
+                  .cursor_pointer()
+                  .hover((s) => s.bg(C.listHover))
+                  .on_click(() => {
+                    sfx("folder");
+                    run("space.select", { id: space.id });
+                    run("tab.select", { id: tab.id });
+                  })
+                  .child(qqImg("qq-off.png", 14))
+                  .child(
+                    div()
+                      .flex_1()
+                      .min_w(0)
+                      .truncate()
+                      .text_size(11)
+                      .text_color(C.dim)
+                      .child(`${tab.name} · ${space.name}`),
+                  ),
+              ),
+            ),
+          ),
+      );
+
+    // 4. Classic Bottom QQ Control Strip with REAL green glossy 菜单 button!
+    const footer = h_flex()
+      .w_full()
+      .h(34)
+      .flex_none()
+      .px(5)
+      .gap(4)
+      .items_center()
+      .relative()
+      .overflow_hidden()
+      .border_t(1)
+      .border_color(C.drawerBorder)
+      .child(gradLayer("#deecfa", "#b4d0ee", 180))
+      .child(
+        div()
+          .id("qq-btn-menu")
+          .w(65)
+          .h(24)
+          .flex_none()
+          .cursor_pointer()
+          .hover((s) => s.opacity(0.9))
+          .tooltip("QQ 主菜单 (原版音效试听 / 切换皮肤 / 新建)")
+          .on_mouse_down("left", (_e, c) => c.stop_propagation())
+          .on_click((e) => {
+            sfx("folder");
+            const pos = e?.position ?? { x: 10, y: 420 };
+            openQQMenu("main", { x: 8, y: Math.max(40, pos.y - 420) }, { width: 266, height: 416 });
+          })
+          .child(qqImg("menu-btn.png", 65, 24)),
+      )
+      .child(
+        qqButton(
+          "qq-btn-find",
+          h_flex()
+            .items_center()
+            .gap(3)
+            .child(qqImg("search.png", 14))
+            .child(div().text_color(C.text).child("查找")),
+          () => {
+            sfx("folder");
+            run("app.palette", {});
+          },
+          { h: 24, px: 6, tooltip: "查找命令 / 会话 (Command Palette)" },
+        ),
+      )
+      .child(div().flex_1())
+      .child(
+        qqButton(
+          "qq-btn-horn",
+          h_flex()
+            .items_center()
+            .gap(2)
+            .child(qqImg("horn.png", 15))
+            .when(waiting.length > 0, (el) =>
+              el.child(div().text_size(11).text_color(C.busy).child(String(waiting.length))),
+            ),
+          () => {
+            if (waiting.length > 0) {
+              sfx("msg");
+              run("agent.next", {});
+            } else {
+              sfx("msg", true);
+            }
+          },
+          {
+            h: 24,
+            px: 5,
+            active: waiting.length > 0,
+            tooltip: waiting.length > 0 ? "跳转到下一条待回复消息" : "试听原版滴滴滴滴声",
+          },
+        ),
+      )
+      .child(
+        qqButton(
+          "qq-btn-snd",
+          qqIcon(muted ? "sound-off" : "sound-on", 14),
+          () => {
+            toggleMute();
+            if (!isMuted()) sfx("folder");
+            cx.notify();
+          },
+          { h: 24, px: 5, tooltip: muted ? "开启 QQ 经典音效" : "静音 QQ 音效" },
+        ),
+      );
+
+    const shell = v_flex()
+      .size_full()
+      .bg(C.frameFace)
+      .child(header)
+      .child(profile)
+      .child(
+        div()
+          .flex_1()
+          .min_h(0)
+          .w_full()
+          .p(4)
+          .bg(C.frameFace)
+          .child(bevel("well", listArea, { bg: C.listBg }).size_full()),
+      )
+      .child(footer);
+
+    return qqRoot(
+      div()
+        .size_full()
+        .p(2)
+        .bg(C.frameMid)
+        .child(bevel("frame", shell, { bg: C.frameFace }).size_full()),
+    );
+  }
+}

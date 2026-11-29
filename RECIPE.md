@@ -1,0 +1,70 @@
+# QQ 2000 / QQ 2006
+
+An early-2000s Tencent QQ (QQ 2000 / QQ 2003 / QQ 2006) retro messenger layout for Herdr: your coding agents live in a metallic blue-silver QQ buddy panel with 40×40 classic avatars and bouncing unread notifications, each terminal pane is framed as a classic QQ chat window (`与 xxx 聊天中`), and agent state transitions trigger classic QQ sound effects (`滴滴滴滴` pager beeps, `咳咳` system cough, and `咚咚咚` door knocks).
+
+![QQ 2000 / QQ 2006](preview.png)
+
+## What you see
+
+- **Window canvas:** Solid retro sky-blue `#8eb6e3`, frameless (`titlebar: "none"`), macOS traffic lights placed at `[12, 9]`.
+- **Fonts:** Bundled `Fusion Pixel 12px Prop zh-Hans` for UI (`ui_font`) and `Fusion Pixel 12px Mono zh-Hans` at `14px` for terminals (`font`), loaded automatically from `mods/qq2000/fonts/`.
+- **Left sidebar (`258px`, resizable `210..420px`) — QQ Main Buddy Panel (`role: "panel"`):**
+  - Metallic blue-silver 3D beveled frame (`#1c4a82` outer, `#4d82be` mid, `#cde0f5` face, `#ffffff` / `#7da2cc` bevels).
+  - Top `28px` glossy blue title bar (`#6ab5ff` → `#0f4da3`) with `72px` left padding on macOS for traffic lights, QQ penguin sprite, `QQ 2006` label, and `在线` status.
+  - Profile card (`#eaf4ff` → `#c4dcf5`): framed `36×36` QQ penguin avatar, user home basename, pixel Sun/Moon/Star QQ level icons, active space name (`群: <space>`), and 5 nostalgic mini service buttons (QQ 空间, QQ 邮箱, Q 宠, QQ 音乐, QQ 游戏).
+  - Sunken scrollable buddy list (`#f5faff`) with collapsible accordion drawers (`23px` gradient `#eff7ff` → `#c2dbf5` with green circular open/close arrows):
+    - `等待回复` (warm gold `#fff8db` → `#ffe49e` banner, shown only when agents need you)
+    - `我的好友 (Agents)` (`[online/total]`)
+    - `QQ群 / 空间` (all Herdr spaces with branch/machine subtitles and unread dots)
+    - `已收起会话` (settled tabs, collapsed by default)
+  - Bottom `34px` control strip (`#deecfa` → `#b4d0ee`): original `65×24` green glossy `菜单` button, `查找` (Command Palette), blue horn (jumps to next waiting agent or auditions `msg.mp3`), and speaker mute toggle.
+- **Right column (`work`):**
+  - **Top tab bar (`34px`, `role: "tabs"`):** Gradient `#b8d4f2` → `#8bb6e6`. Each unsettled tab in the active space renders as a `26px`-tall rounded-top chat tab (`max_w: 204`) with its 16×16 classic avatar, truncated title, status dot, and `×` close button. Right side holds `+ 新聊天` (opens new-agent/shell popup) and `换肤` (cycles layouts).
+  - **Main pane area (`padding: 8`, `gap: 8`):** White `#ffffff` terminal canvas (`themes/qq2000.json`, high-contrast dark text `#102033` and readable ANSI palette) wrapped in `3px` blue borders (`#5b89bf` unfocused, `#1560bd` focused, `radius: 4`, `lone: true`).
+    - **Pane header (`68px`, `role: "chat"`):** Top `24px` glossy blue chat title bar (`与 <name> 聊天中`, `#6ab5ff` → `#0f4da3` when focused, `#9ab7d9` → `#6b8db8` unfocused) with status pill (`等待你回复!` / `已回复` / `对方正在输入...`) and glossy blue/red min/max/close sprites. Bottom `44px` band shows the `32×32` framed avatar, a cream-yellow QQ notice strip (`#fffbe6`, border `#e2c46d`, `#fff3cc` when waiting) showing the terminal's optional `brief` label or cwd/branch, and 4 QQ chat mini-toolbar icons (emoji sound test, window nudge toast, split right, split down).
+  - **Bottom status bar (`26px`, `role: "status"`):** Gradient `#dcebfa` → `#bad4f0` with 3 sunken `#eef6ff` bevel wells: clickable online/waiting counter, active space + branch + `Ctrl+Shift+L` hint, and sound toggle + `HH:MM` clock.
+- **Toast notifications (`toast: "qq2000"`):** Rendered as a classic QQ bottom-right popup (`QQ 系统消息` glossy blue header + `#fffbe6` notice body).
+
+## How it behaves
+
+- **Agent statuses & visuals:**
+  - `blocked` (or stopped on an open question in an optional `brief` label): avatar stays full color and bounces vertically via GPUI native `.loop("top", { from: 0, to: 3, period: 420 })`; row background turns `#fff9e0` with red `#e11d48` badge `[等你回复]`; tab glows warm gold with a pulsing status dot; status bar counter pulses.
+  - `done`: avatar bounces with `#fff9e0` row tint and orange `#ea580c` badge `[新消息!]`.
+  - `working`: full-color avatar with green `#16a34a` dot and `[输入中...]` badge; chat header shows `对方正在输入...`.
+  - `idle`: avatar switches to pre-rendered grayscale (`<id>-off.png`) with muted `#7390b0` text and `[离开]` badge.
+- **Sound transitions:** `QQPanel` tracks agent status transitions silently after initial mount (no burst on load) and plays MP3s from `mods/qq2000/sounds/` using `playSound()` according to `shared("qq2000.preset")` (`classic` default: `blocked` → `cough.mp3`, `done` → `msg.mp3`, `working` → `knock.mp3`; `knock` preset: `done` → `knock.mp3`, `blocked` → `cough.mp3`; `quiet`: `blocked` → `cough.mp3`). Avoids double-playing if the user also configures `settings.json`'s `sounds.done` / `sounds.blocked` to point at `mods/qq2000/sounds/`. Plays `knock.mp3` once on layout entry (15 s cooldown).
+- **Clicks & menus:**
+  - Clicking an agent row runs `agent.focus`; clicking a space row runs `space.select`; clicking a settled tab selects both its space and tab.
+  - Double-clicking a pane chat title bar runs `pane.zoom`; min settles the tab (`tab.settle`), max zooms (`pane.zoom`), close closes the pane (`pane.close`).
+  - Clicking `菜单` opens `role: "menu"` (`kind: "main"`) as a `266×416` frameless popup with a `24px` vertical blue left banner: audition 6 QQ sounds without closing the menu, switch sound presets (`shared("qq2000.preset")`), or switch any installed layout.
+  - Clicking `+ 新聊天` opens `role: "menu"` (`kind: "new"`), querying `knownAgents({})` for installed coding agents plus Shell and New Space.
+  - Clicking the chat toolbar nudge icon (`tb-nudge.png`) plays `security.mp3` and posts a QQ `notify()` toast.
+
+## Built from
+
+- **Layout:** `layouts/qq2000.json` (`row`: `sidebar` [`mod: "qq2000"`, `role: "panel"`] + `work` `column`: `tabs` [`role: "tabs"`], `main` [`tab: "active"`, pane header `role: "chat"`], `status` [`role: "status"`]). Preview thumbnail: `layouts/qq2000.svg`.
+- **Theme:** `themes/qq2000.json` (light white terminal theme with QQ blue-silver UI palette).
+- **Mod (`mods/qq2000/`):** Single multi-role mod (`main.js` dispatches `panel`, `tabs`, `chat`, `status`, `menu`, `toast`; defaults to `toast` when Herdr passes toast props without `role`).
+  - Uses only `herdr` APIs: `spaces`, `agents`, `terminals`, `panes`, `run`, `shared`, `setShared`, `setAgentOrder`, `knownAgents`, `layouts`, `settings`, `playSound`, `notify`, `openOverlay`, `closeOverlay`, `props`, `home`, `window`, `checking`.
+  - Makes **zero** network requests, **zero** `exec`/`hc` calls, and reads/writes **zero** files outside its own folder.
+- **Assets:**
+  - `mods/qq2000/fonts/`: `fusion-pixel-12px-proportional-zh_hans.ttf`, `fusion-pixel-12px-monospaced-zh_hans.ttf`, `OFL.txt` (SIL OFL 1.1).
+  - `mods/qq2000/avatars/`: 24 classic 40×40 PNG avatars (`<n>.png`) + pre-rendered grayscale offline variants (`<n>-off.png`).
+  - `mods/qq2000/img/`: 27 classic QQ UI PNG sprites (menu button, titlebar controls, toolbar icons, group arrows, penguin).
+  - `mods/qq2000/icons/`: monochrome SVG control glyphs and pixel level/folder/sound SVGs.
+  - `mods/qq2000/sounds/`: 8 classic QQ MP3 effects (`msg.mp3`, `cough.mp3`, `knock.mp3`, `folder.mp3`, `global.mp3`, `call.mp3`, `security.mp3`, `input.mp3`).
+
+## Watch out
+
+- **GPUI colors:** Never pass CSS `"transparent"` to `.border_color()` or `.bg()`; use `"#00000000"` or a theme color, otherwise the view fails to render.
+- **Tab truncation:** The inner `h_flex()` inside each tab needs `.w_full()` alongside `.flex_1().min_w(0).truncate()` on the title, or long tab titles clip the status dot and `×` close button.
+- **Optional `brief` labels:** Both `panel.js` and `chat.js` optionally read a terminal's JSON `brief` label (`{goal, did, need, next, pid, turn, st}`). Machines without a brief writer fall back cleanly to the space/cwd/branch and classic QQ safety tip.
+- **Global Herdr alerts:** Out of the box, QQ sounds fire while the `qq2000` layout is active without touching `settings.json`. Users who also want QQ alerts in Settings → Alerts or across other layouts can optionally set `"sounds": { "enabled": true, "done": "mods/qq2000/sounds/msg.mp3", "blocked": "mods/qq2000/sounds/cough.mp3" }` in `~/.config/herdr-app/settings.json`.
+- **Fonts size:** The two bundled CJK pixel TTFs are ~14 MB total so Chinese/English UI and terminals render pixel-crisp out of the box without system font setup.
+
+## Done when
+
+- `herdr-app check ~/.config/herdr-app/mods/qq2000` exits 0 with `check passed`.
+- `herdr-app do layout.switch '{"name":"qq2000"}'` switches cleanly and `herdr-app status` reports `"layout": "qq2000"` with `"errors": []`.
+- Clicking the green `菜单` button opens the vertical-banner QQ popup and auditioning `滴滴滴滴` / `咳咳` / `咚咚咚` plays audio without closing the menu.
+- Clicking `+ 新聊天` lists installed coding agents and opens a new tab; clicking `换肤` or pressing `Ctrl+Shift+L` cycles back to the user's previous layout.

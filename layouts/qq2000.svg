@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 150">
+  <rect width="240" height="150" fill="#8eb6e3"/>
+  <!-- Left QQ Main Buddy Panel -->
+  <rect x="4" y="4" width="66" height="142" fill="#cde0f5" stroke="#1c4a82" stroke-width="2"/>
+  <rect x="5" y="5" width="64" height="14" fill="#1e6dd0"/>
+  <circle cx="13" cy="12" r="4" fill="#141824"/>
+  <rect x="11" y="13" width="4" height="2" fill="#e62424"/>
+  <rect x="20" y="9" width="26" height="5" fill="#ffffff" rx="1"/>
+  <!-- User card -->
+  <rect x="8" y="22" width="14" height="14" fill="#ffffff" stroke="#365f91"/>
+  <rect x="25" y="24" width="38" height="4" fill="#0b2545"/>
+  <rect x="25" y="31" width="28" height="3" fill="#3c5f87"/>
+  <!-- Buddy list well -->
+  <rect x="8" y="40" width="58" height="86" fill="#f5faff" stroke="#7da2cc"/>
+  <rect x="9" y="41" width="56" height="9" fill="#ffe49e"/>
+  <rect x="11" y="53" width="10" height="10" fill="#cce8ff" stroke="#4b7cb5"/>
+  <rect x="24" y="55" width="36" height="4" fill="#0b2545"/>
+  <rect x="11" y="67" width="10" height="10" fill="#ffe6f0" stroke="#4b7cb5"/>
+  <rect x="24" y="69" width="30" height="4" fill="#0b2545"/>
+  <rect x="9" y="81" width="56" height="9" fill="#c2dbf5"/>
+  <rect x="11" y="94" width="10" height="8" fill="#ffd559" stroke="#2b5280"/>
+  <rect x="24" y="96" width="34" height="4" fill="#0b2545"/>
+  <!-- Footer menu bar -->
+  <rect x="8" y="130" width="26" height="12" fill="#eff7ff" stroke="#365f91" rx="1"/>
+  <rect x="38" y="130" width="28" height="12" fill="#eff7ff" stroke="#365f91" rx="1"/>
+  <!-- Right Chat Window Area -->
+  <rect x="74" y="4" width="162" height="16" fill="#a5c8ee"/>
+  <rect x="78" y="8" width="52" height="12" fill="#ffffff" stroke="#1c4a82" rx="2"/>
+  <rect x="133" y="9" width="46" height="11" fill="#dcebfa" stroke="#6a95c4" rx="2"/>
+  <!-- Chat Pane Frame -->
+  <rect x="78" y="24" width="154" height="106" fill="#ffffff" stroke="#1560bd" stroke-width="2" rx="2"/>
+  <rect x="79" y="25" width="152" height="13" fill="#1e6dd0"/>
+  <rect x="84" y="29" width="60" height="5" fill="#ffffff" rx="1"/>
+  <rect x="218" y="28" width="9" height="7" fill="#df5b4f" rx="1"/>
+  <!-- Classic yellow QQ notice strip -->
+  <rect x="82" y="41" width="146" height="14" fill="#fffbe6" stroke="#e2c46d"/>
+  <rect x="86" y="45" width="90" height="3" fill="#664900"/>
+  <rect x="86" y="50" width="64" height="2" fill="#9a7215"/>
+  <!-- Terminal chat lines -->
+  <rect x="86" y="63" width="76" height="4" fill="#1155cc"/>
+  <rect x="86" y="72" width="120" height="4" fill="#102033"/>
+  <rect x="86" y="81" width="102" height="4" fill="#102033"/>
+  <rect x="86" y="94" width="68" height="4" fill="#0e7a2b"/>
+  <rect x="86" y="103" width="114" height="4" fill="#102033"/>
+  <!-- Bottom Status Bar -->
+  <rect x="74" y="134" width="162" height="12" fill="#cde0f5" stroke="#365f91"/>
+  <rect x="78" y="137" width="48" height="6" fill="#eef6ff" stroke="#7da2cc"/>
+  <rect x="130" y="137" width="76" height="6" fill="#eef6ff" stroke="#7da2cc"/>
+  <rect x="210" y="137" width="22" height="6" fill="#eef6ff" stroke="#7da2cc"/>
+</svg>
