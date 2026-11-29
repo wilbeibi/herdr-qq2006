@@ -122,7 +122,7 @@ export default class QQChatHeader {
                 .py(1)
                 .rounded(2)
                 .bg(effStatus === "blocked" ? "#ffeb99" : "#11468a")
-                .text_size(10)
+                .text_size(12)
                 .text_color(effStatus === "blocked" ? C.flashText : "#d6ecff")
                 .child(statusBadge),
             ),
@@ -205,7 +205,7 @@ export default class QQChatHeader {
                   .flex_1()
                   .min_w(0)
                   .truncate()
-                  .text_size(11)
+                  .text_size(12)
                   .text_color(need ? C.flashText : C.text)
                   .child(leadLine),
               ),
@@ -215,7 +215,7 @@ export default class QQChatHeader {
               div()
                 .w_full()
                 .truncate()
-                .text_size(10)
+                .text_size(12)
                 .text_color(C.noticeText)
                 .child(detailLine),
             ),

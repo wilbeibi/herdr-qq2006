@@ -60,7 +60,7 @@ export default class QQStatus {
         .child(qqImg(waitCount > 0 ? "horn.png" : "qq.png", 14))
         .child(
           div()
-            .text_size(11)
+            .text_size(12)
             .text_color(waitCount > 0 ? C.busy : workCount > 0 ? C.online : C.text)
             .when(waitCount > 0, (el) => el.loop("opacity", { from: 0.45, to: 1, period: 700 }))
             .child(
@@ -85,7 +85,7 @@ export default class QQStatus {
             .flex_1()
             .min_w(0)
             .truncate()
-            .text_size(11)
+            .text_size(12)
             .text_color(C.sub)
             .child(
               activeSpace
@@ -117,7 +117,7 @@ export default class QQStatus {
         )
         .child(
           div()
-            .text_size(11)
+            .text_size(12)
             .text_color(C.text)
             .child(clockText(this.now ?? new Date())),
         ),

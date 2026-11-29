@@ -38,7 +38,7 @@ export default class QQMenu {
   }
 
   secTitle(text) {
-    return div().px(8).py(2).text_size(10).text_color(C.dim).child(text);
+    return div().px(8).py(2).text_size(12).text_color(C.dim).child(text);
   }
 
   item(id, iconEl, text, onClick, keepOpen = false) {
@@ -149,10 +149,10 @@ export default class QQMenu {
             v_flex()
               .items_center()
               .gap(1)
-              .child(div().text_size(11).text_color(C.white).child("Q"))
-              .child(div().text_size(11).text_color(C.white).child("Q"))
-              .child(div().text_size(10).text_color("#cbe4ff").child("0"))
-              .child(div().text_size(10).text_color("#cbe4ff").child("6")),
+              .child(div().text_size(12).text_color(C.white).child("Q"))
+              .child(div().text_size(12).text_color(C.white).child("Q"))
+              .child(div().text_size(12).text_color("#cbe4ff").child("0"))
+              .child(div().text_size(12).text_color("#cbe4ff").child("6")),
           ),
       );
 

@@ -124,7 +124,7 @@ export default class QQTabs {
         .items_center()
         .gap(3)
         .child(svg(`${ASSETS}/icons/ctl-plus.svg`).w(9).h(9).text_color(C.frameOuter))
-        .child(div().text_size(11).text_color(C.text).child("新聊天")),
+        .child(div().text_size(12).text_color(C.text).child("新聊天")),
       (e) => {
         sfx("folder");
         const pos = e?.position ?? { x: 340, y: 38 };
@@ -135,7 +135,7 @@ export default class QQTabs {
 
     const layoutBtn = qqButton(
       "qq-switch-layout",
-      div().text_size(11).text_color(C.sub).child("换肤"),
+      div().text_size(12).text_color(C.sub).child("换肤"),
       () => {
         sfx("folder");
         run("layout.switch", {});

@@ -89,7 +89,10 @@
   "background": "#8eb6e3",
   "theme": "qq2000",
   "font": "Fusion Pixel 12px Mono zh-Hans",
-  "font_size": 14,
+  "font_size": 12,
+  "font_weight": 400,
+  "font_weight_bold": 400,
+  "terminal_line_height": 1.35,
   "ui_font": "Fusion Pixel 12px Prop zh-Hans",
   "terminal_padding": [10, 8],
   "divider": {

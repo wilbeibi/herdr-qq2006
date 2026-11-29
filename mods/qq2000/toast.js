@@ -28,7 +28,7 @@ export default class QQToast {
           .gap(5)
           .items_center()
           .child(qqImg("qq.png", 14))
-          .child(div().flex_1().min_w(0).truncate().text_size(11).text_color(C.white).child("QQ 系统消息"))
+          .child(div().flex_1().min_w(0).truncate().text_size(12).text_color(C.white).child("QQ 系统消息"))
           .child(
             winCtrl(
               "qq-toast-close",
@@ -65,7 +65,7 @@ export default class QQToast {
           .gap(2)
           .child(div().w_full().truncate().text_size(12).text_color(C.text).child(p.title ?? "新消息"))
           .when(Boolean(p.body), (el) =>
-            el.child(div().w_full().truncate().text_size(11).text_color(C.sub).child(String(p.body))),
+            el.child(div().w_full().truncate().text_size(12).text_color(C.sub).child(String(p.body))),
           ),
       );
 

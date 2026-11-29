@@ -7,7 +7,7 @@ An early-2000s Tencent QQ (QQ 2000 / QQ 2003 / QQ 2006) retro messenger layout f
 ## What you see
 
 - **Window canvas:** Solid retro sky-blue `#8eb6e3`, frameless (`titlebar: "none"`), macOS traffic lights placed at `[12, 9]`.
-- **Fonts:** Bundled `Fusion Pixel 12px Prop zh-Hans` for UI (`ui_font`) and `Fusion Pixel 12px Mono zh-Hans` at `14px` for terminals (`font`), loaded automatically from `mods/qq2000/fonts/`.
+- **Fonts:** Bundled `Fusion Pixel 12px Prop zh-Hans` for UI (`ui_font`) and `Fusion Pixel 12px Mono zh-Hans` at `12px` (`font_weight: 400`, `font_weight_bold: 400`, `terminal_line_height: 1.35`) for terminals (`font`), loaded automatically from `mods/qq2000/fonts/`. Every UI label stays at exact `12px` so the 12px bitmap outline font snaps cleanly to physical pixels.
 - **Left sidebar (`258px`, resizable `210..420px`) — QQ Main Buddy Panel (`role: "panel"`):**
   - Metallic blue-silver 3D beveled frame (`#1c4a82` outer, `#4d82be` mid, `#cde0f5` face, `#ffffff` / `#7da2cc` bevels).
   - Top `28px` glossy blue title bar (`#6ab5ff` → `#0f4da3`) with `72px` left padding on macOS for traffic lights, QQ penguin sprite, `QQ 2006` label, and `在线` status.
@@ -57,6 +57,7 @@ An early-2000s Tencent QQ (QQ 2000 / QQ 2003 / QQ 2006) retro messenger layout f
 ## Watch out
 
 - **GPUI colors:** Never pass CSS `"transparent"` to `.border_color()` or `.bg()`; use `"#00000000"` or a theme color, otherwise the view fails to render.
+- **Pixel font integer grid:** `Fusion Pixel 12px` must be rendered at exact `12px` (or integer multiples) with `font_weight: 400` and `terminal_line_height: 1.35`. Using `10px`, `11px`, or `14px` causes blurry uneven stems on 1x displays.
 - **Tab truncation:** The inner `h_flex()` inside each tab needs `.w_full()` alongside `.flex_1().min_w(0).truncate()` on the title, or long tab titles clip the status dot and `×` close button.
 - **Optional `brief` labels:** Both `panel.js` and `chat.js` optionally read a terminal's JSON `brief` label (`{goal, did, need, next, pid, turn, st}`). Machines without a brief writer fall back cleanly to the space/cwd/branch and classic QQ safety tip.
 - **Global Herdr alerts:** Out of the box, QQ sounds fire while the `qq2000` layout is active without touching `settings.json`. Users who also want QQ alerts in Settings → Alerts or across other layouts can optionally set `"sounds": { "enabled": true, "done": "mods/qq2000/sounds/msg.mp3", "blocked": "mods/qq2000/sounds/cough.mp3" }` in `~/.config/herdr-app/settings.json`.

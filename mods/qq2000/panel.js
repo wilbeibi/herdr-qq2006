@@ -151,7 +151,7 @@ export default class QQPanel {
           .child(
             div()
               .flex_none()
-              .text_size(11)
+              .text_size(12)
               .text_color(alert ? C.flashText : C.sub)
               .child(countText),
           ),
@@ -212,7 +212,7 @@ export default class QQPanel {
               .child(
                 div()
                   .flex_none()
-                  .text_size(10)
+                  .text_size(12)
                   .text_color(isSel ? "#ffe58f" : tag.color)
                   .child(tag.text),
               ),
@@ -222,7 +222,7 @@ export default class QQPanel {
               div()
                 .w_full()
                 .truncate()
-                .text_size(11)
+                .text_size(12)
                 .text_color(isSel ? "#dceeff" : need ? C.flashText : C.sub)
                 .child(subText),
             ),
@@ -281,7 +281,7 @@ export default class QQPanel {
               .child(
                 div()
                   .flex_none()
-                  .text_size(10)
+                  .text_size(12)
                   .text_color(active ? "#d0e7ff" : C.dim)
                   .child(`(${openTabs})`),
               ),
@@ -291,7 +291,7 @@ export default class QQPanel {
               div()
                 .w_full()
                 .truncate()
-                .text_size(10)
+                .text_size(12)
                 .text_color(active ? "#cde4ff" : C.dim)
                 .child([sp.machine, sp.branch].filter(Boolean).join(" · ")),
             ),
@@ -393,7 +393,7 @@ export default class QQPanel {
           .child(
             div()
               .flex_none()
-              .text_size(10)
+              .text_size(12)
               .text_color("#d7ecff")
               .child("在线"),
           ),
@@ -448,7 +448,7 @@ export default class QQPanel {
                 div()
                   .w_full()
                   .truncate()
-                  .text_size(11)
+                  .text_size(12)
                   .text_color(C.sub)
                   .child(activeSpace ? `群: ${activeSpace.name}` : "今天你写代码了吗?"),
               )
@@ -532,7 +532,7 @@ export default class QQPanel {
               div()
                 .px(12)
                 .py(10)
-                .text_size(11)
+                .text_size(12)
                 .text_color(C.dim)
                 .child("暂无在线 Agent，点下方[菜单]新建"),
             ),
@@ -590,7 +590,7 @@ export default class QQPanel {
                       .flex_1()
                       .min_w(0)
                       .truncate()
-                      .text_size(11)
+                      .text_size(12)
                       .text_color(C.dim)
                       .child(`${tab.name} · ${space.name}`),
                   ),
@@ -653,7 +653,7 @@ export default class QQPanel {
             .gap(2)
             .child(qqImg("horn.png", 15))
             .when(waiting.length > 0, (el) =>
-              el.child(div().text_size(11).text_color(C.busy).child(String(waiting.length))),
+              el.child(div().text_size(12).text_color(C.busy).child(String(waiting.length))),
             ),
           () => {
             if (waiting.length > 0) {
