@@ -1,0 +1,21 @@
+mods/qq2000/menu.js
+  s_c9dc3ded636b8d::t_0fda634000169b 62-68,72-76,99,101
+mods/qq2000/panel.js
+  s_c9dc3ded636b8d::t_0fda634000169b 595-607
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "582c92e7c5da7307fe5b14be8921a9cd066f4c25",
+  "prompts": {},
+  "sessions": {
+    "s_c9dc3ded636b8d": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22dcb-9ab5-75f1-a85c-8c9113ae1093",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Hongyi Shen <wilbeibi@gmail.com>"
+    }
+  }
+}
