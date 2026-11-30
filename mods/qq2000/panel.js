@@ -27,6 +27,7 @@ import {
   qqButton,
   qqImg,
   qqIcon,
+  qunIcons,
   qqAvatar,
   briefOf,
   openNeed,
@@ -179,10 +180,7 @@ export default class QQPanel {
       .border_color("#e4effa")
       .cursor_pointer()
       .hover((s) => s.bg(isSel ? C.listSelBg : C.listHover))
-      .on_click(() => {
-        sfx("folder");
-        run("agent.focus", { terminal: agent.address });
-      })
+      .on_click(() => run("agent.focus", { terminal: agent.address }))
       .child(
         qqAvatar(agent.program, agent.address, {
           size: 28,
@@ -230,7 +228,7 @@ export default class QQPanel {
       );
   }
 
-  renderSpaceRow(sp, idx) {
+  renderSpaceRow(sp, idx, icon) {
     const active = Boolean(sp.active);
     const alert = sp.status === "blocked" || sp.status === "done";
     const openTabs = (sp.tabs ?? []).filter((t) => !t.settled).length;
@@ -246,11 +244,8 @@ export default class QQPanel {
       .border_color("#e6f0fa")
       .cursor_pointer()
       .hover((s) => s.bg(active ? C.listSelBg : C.listHover))
-      .on_click(() => {
-        sfx("folder");
-        run("space.select", { id: sp.id });
-      })
-      .child(sp.machine ? qqImg("tb-group.png", 16) : qqIcon(active ? "folder-open" : "folder", 16))
+      .on_click(() => run("space.select", { id: sp.id }))
+      .child(qqImg(icon, 16))
       .child(
         v_flex()
           .flex_1()
@@ -324,6 +319,7 @@ export default class QQPanel {
     const termByAddr = new Map(allTerms.map((t) => [t.address, t]));
     const paneById = new Map(allPanes.map((p) => [p.pane, p]));
     const spaceById = new Map(allSpaces.map((s) => [s.id, s]));
+    const qunById = qunIcons(allSpaces.map((s) => s.id));
     const tabById = new Map();
     for (const s of allSpaces) for (const t of s.tabs ?? []) tabById.set(t.id, t);
 
@@ -549,7 +545,7 @@ export default class QQPanel {
         ),
       )
       .when(this.open.spaces, (el) =>
-        el.children(allSpaces.map((sp, i) => this.renderSpaceRow(sp, i))),
+        el.children(allSpaces.map((sp, i) => this.renderSpaceRow(sp, i, qunById.get(sp.id)))),
       )
       .when(settledTabs.length > 0, (el) =>
         el
@@ -580,7 +576,6 @@ export default class QQPanel {
                   .cursor_pointer()
                   .hover((s) => s.bg(C.listHover))
                   .on_click(() => {
-                    sfx("folder");
                     run("space.select", { id: space.id });
                     run("tab.select", { id: tab.id });
                   })

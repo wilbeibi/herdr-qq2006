@@ -58,10 +58,7 @@ export default class QQTabs {
         .border_color(active ? C.frameOuter : wait ? C.flashBorder : C.drawerBorder)
         .cursor_pointer()
         .on_mouse_down("left", (_e, cx) => cx.stop_propagation())
-        .on_click(() => {
-          sfx("folder");
-          run("tab.select", { id: t.id });
-        })
+        .on_click(() => run("tab.select", { id: t.id }))
         .on_mouse_down("middle", (_e, cx) => {
           cx.stop_propagation();
           run("tab.close", { id: t.id });

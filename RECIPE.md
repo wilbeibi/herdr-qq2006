@@ -15,7 +15,7 @@ An early-2000s Tencent QQ (QQ 2000 / QQ 2003 / QQ 2006) retro messenger layout f
   - Sunken scrollable buddy list (`#f5faff`) with collapsible accordion drawers (`23px` gradient `#eff7ff` → `#c2dbf5` with green circular open/close arrows):
     - `等待回复` (warm gold `#fff8db` → `#ffe49e` banner, shown only when agents need you)
     - `我的好友 (Agents)` (`[online/total]`)
-    - `QQ群 / 空间` (all Herdr spaces with branch/machine subtitles and unread dots)
+    - `QQ群 / 空间` (all Herdr spaces: a `16×16` two-person group sprite per row, one of 8 recolors `qun-0..7.png` picked from the space id with no repeats up to 8 spaces, branch/machine subtitle, unread dot; the shown one has the blue selection background)
     - `已收起会话` (settled tabs, collapsed by default)
   - Bottom `34px` control strip (`#deecfa` → `#b4d0ee`): original `65×24` green glossy `菜单` button, `查找` (Command Palette), blue horn (jumps to next waiting agent or auditions `msg.mp3`), and speaker mute toggle.
 - **Right column (`work`):**
@@ -32,7 +32,7 @@ An early-2000s Tencent QQ (QQ 2000 / QQ 2003 / QQ 2006) retro messenger layout f
   - `done`: avatar bounces with `#fff9e0` row tint and orange `#ea580c` badge `[新消息!]`.
   - `working`: full-color avatar with green `#16a34a` dot and `[输入中...]` badge; chat header shows `对方正在输入...`.
   - `idle`: avatar switches to pre-rendered grayscale (`<id>-off.png`) with muted `#7390b0` text and `[离开]` badge.
-- **Sound transitions:** `QQPanel` tracks agent status transitions silently after initial mount (no burst on load) and plays MP3s from `mods/qq2000/sounds/` using `playSound()` according to `shared("qq2000.preset")` (`classic` default: `blocked` → `cough.mp3`, `done` → `msg.mp3`, `working` → `knock.mp3`; `knock` preset: `done` → `knock.mp3`, `blocked` → `cough.mp3`; `quiet`: `blocked` → `cough.mp3`). Avoids double-playing if the user also configures `settings.json`'s `sounds.done` / `sounds.blocked` to point at `mods/qq2000/sounds/`. Plays `knock.mp3` once on layout entry (15 s cooldown).
+- **Sound transitions:** `QQPanel` tracks agent status transitions silently after initial mount (no burst on load) and plays MP3s from `mods/qq2000/sounds/` using `playSound()` according to `shared("qq2000.preset")` (`classic` default: `blocked` → `cough.mp3`, `done` → `msg.mp3`, `working` → `knock.mp3`; `knock` preset: `done` → `knock.mp3`, `blocked` → `cough.mp3`; `quiet`: `blocked` → `cough.mp3`). Avoids double-playing if the user also configures `settings.json`'s `sounds.done` / `sounds.blocked` to point at `mods/qq2000/sounds/`. Plays `knock.mp3` once on layout entry (15 s cooldown). `sfx()` is silent unless `shared("layout")` is `qq2000` or `qq2000-*`. Switching agent, space or tab makes no sound.
 - **Clicks & menus:**
   - Clicking an agent row runs `agent.focus`; clicking a space row runs `space.select`; clicking a settled tab selects both its space and tab.
   - Double-clicking a pane chat title bar runs `pane.zoom`; min settles the tab (`tab.settle`), max zooms (`pane.zoom`), close closes the pane (`pane.close`).
@@ -50,7 +50,7 @@ An early-2000s Tencent QQ (QQ 2000 / QQ 2003 / QQ 2006) retro messenger layout f
 - **Assets:**
   - `mods/qq2000/fonts/`: `fusion-pixel-12px-proportional-zh_hans.ttf`, `fusion-pixel-12px-monospaced-zh_hans.ttf`, `OFL.txt` (SIL OFL 1.1).
   - `mods/qq2000/avatars/`: 24 classic 40×40 PNG avatars (`<n>.png`) + pre-rendered grayscale offline variants (`<n>-off.png`).
-  - `mods/qq2000/img/`: 27 classic QQ UI PNG sprites (menu button, titlebar controls, toolbar icons, group arrows, penguin).
+  - `mods/qq2000/img/`: 35 PNG sprites: 27 classic QQ UI ones (menu button, titlebar controls, toolbar icons, group arrows, penguin) and `qun-0..7.png`, recolors of `tb-group.png` (0 is the original).
   - `mods/qq2000/icons/`: monochrome SVG control glyphs and pixel level/folder/sound SVGs.
   - `mods/qq2000/sounds/`: 8 classic QQ MP3 effects (`msg.mp3`, `cough.mp3`, `knock.mp3`, `folder.mp3`, `global.mp3`, `call.mp3`, `security.mp3`, `input.mp3`).
 
@@ -61,6 +61,7 @@ An early-2000s Tencent QQ (QQ 2000 / QQ 2003 / QQ 2006) retro messenger layout f
 - **Tab truncation:** The inner `h_flex()` inside each tab needs `.w_full()` alongside `.flex_1().min_w(0).truncate()` on the title, or long tab titles clip the status dot and `×` close button.
 - **Optional `brief` labels:** Both `panel.js` and `chat.js` optionally read a terminal's JSON `brief` label (`{goal, did, need, next, pid, turn, st}`). Machines without a brief writer fall back cleanly to the space/cwd/branch and classic QQ safety tip.
 - **Global Herdr alerts:** Out of the box, QQ sounds fire while the `qq2000` layout is active without touching `settings.json`. Users who also want QQ alerts in Settings → Alerts or across other layouts can optionally set `"sounds": { "enabled": true, "done": "mods/qq2000/sounds/msg.mp3", "blocked": "mods/qq2000/sounds/cough.mp3" }` in `~/.config/herdr-app/settings.json`.
+- **Renaming the layout:** Keep the `qq2000` name or a `qq2000-` prefix. Under any other layout name `sfx()` stays silent, forced auditions from the menu included; change `inQQ` in `kit.js` to match.
 - **Fonts size:** The two bundled CJK pixel TTFs are ~14 MB total so Chinese/English UI and terminals render pixel-crisp out of the box without system font setup.
 
 ## Done when

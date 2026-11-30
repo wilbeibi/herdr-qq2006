@@ -118,7 +118,11 @@ export function toggleMute() {
   setShared("qq2000.mute", shared("qq2000.mute") !== true);
 }
 
+// Only the QQ layout (or a clone named qq2000-*) may make QQ sounds.
+const inQQ = () => /^qq2000(-|$)/.test(shared("layout") ?? "");
+
 export function sfx(name, force = false) {
+  if (!inQQ()) return;
   if (!force && isMuted()) return;
   try {
     playSound(`${ASSETS}/sounds/${name}.mp3`);
@@ -261,6 +265,25 @@ export function qqImg(file, w = 16, h = w) {
 
 export function qqIcon(name, size = 16) {
   return image(`${ASSETS}/icons/${name}.svg`).flex_none().w(size).h(size);
+}
+
+// tb-group.png recolored (img/qun-0..7.png, 0 is the original).
+const QUN_COUNT = 8;
+
+/** Group icon per space id: hashed, moved to the next free one on a clash. Ids are
+ *  sorted first, so reordering spaces changes no icon. Repeats only past QUN_COUNT. */
+export function qunIcons(ids) {
+  const out = new Map();
+  const taken = new Set();
+  for (const id of [...ids].sort()) {
+    let h = 0;
+    for (let i = 0; i < id.length; i++) h = (h * 33 + id.charCodeAt(i)) | 0;
+    let n = Math.abs(h) % QUN_COUNT;
+    if (taken.size < QUN_COUNT) while (taken.has(n)) n = (n + 1) % QUN_COUNT;
+    taken.add(n);
+    out.set(id, `qun-${n}.png`);
+  }
+  return out;
 }
 
 // 24 curated original QQ 2000/2006 40x40 classic avatars!
