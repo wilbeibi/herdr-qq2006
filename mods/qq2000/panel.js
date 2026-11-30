@@ -592,6 +592,19 @@ export default class QQPanel {
               ),
             ),
           ),
+      )
+      .when(this.open.spaces, (el) =>
+        el.child(
+          div()
+            .id("qq-spaces-blank")
+            .w_full()
+            .flex_1()
+            .min_h(24)
+            .on_mouse_down("right", (_e, c) => {
+              c.stop_propagation();
+              openQQMenu("space-context", "pointer", { width: 152, height: 30 });
+            }),
+        ),
       );
 
     // 4. Classic Bottom QQ Control Strip with REAL green glossy 菜单 button!

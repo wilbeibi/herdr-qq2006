@@ -59,9 +59,21 @@ export default class QQMenu {
       .child(div().flex_1().min_w(0).truncate().text_size(12).child(text));
   }
 
+  newSpaceItem(id, text = "新建 QQ群 (工作空间)") {
+    return this.item(id, qqImg("tb-group.png", 16), text, () => {
+      sfx("global");
+      run("space.new", {});
+    });
+  }
+
   render(_cx) {
     const p = props() ?? {};
     const kind = p.kind ?? "main";
+    if (kind === "space-context") {
+      const item = this.newSpaceItem("context-new-sp", "创建一个群");
+      return qqRoot(bevel("frame", item, { bg: C.listBg }).size_full());
+    }
+
     const curLayout = shared("layout") ?? "qq2000";
     const curPreset = shared("qq2000.preset") ?? "classic";
 
@@ -84,19 +96,9 @@ export default class QQMenu {
         );
       }
       items.push(this.sep());
-      items.push(
-        this.item("new-sp", qqImg("tb-group.png", 16), "新建 QQ群 (工作空间)", () => {
-          sfx("global");
-          run("space.new", {});
-        }),
-      );
+      items.push(this.newSpaceItem("new-sp"));
     } else {
-      items.push(
-        this.item("main-new-sp", qqImg("tb-group.png", 16), "新建 QQ群 (工作空间)", () => {
-          sfx("global");
-          run("space.new", {});
-        }),
-      );
+      items.push(this.newSpaceItem("main-new-sp"));
       items.push(this.sep());
       items.push(this.secTitle("经典 QQ 音效试听 (点按不关闭)"));
       items.push(this.item("sfx-msg", qqImg("horn.png", 15), "滴滴滴滴 (收到消息)", () => sfx("msg", true), true));
