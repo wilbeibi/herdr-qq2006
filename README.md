@@ -1,42 +1,46 @@
-# herdr-qq2000 — Early-2000s Tencent QQ Layout for Herdr
+# herdr-qq2000
 
 **English** | [简体中文](README.zh-CN.md)
 
-A nostalgic **Tencent QQ 2000 / QQ 2003 / QQ 2006** desktop skin for [Herdr](https://herdr.dev): metallic blue-silver 3D beveled buddy panel, 40×40 classic pixel avatars (grayscale when idle, bouncing when an agent needs you), `与 xxx 聊天中` chat-window pane frames, bundled 12px CJK pixel fonts, and classic QQ notification sounds (`滴滴滴滴`, `咳咳`, `咚咚咚`).
+See which agents need you in a QQ 2006-style buddy list. In Herdr Desktop, your terminals look like chat windows.
 
-![QQ 2000 / QQ 2006 Herdr Layout](preview.png)
-
-## Features
-
-- **Classic QQ Buddy Panel (Left Sidebar):** Spaces as `QQ群 / 空间`, Agents as `我的好友` with 24 classic 40×40 avatars (auto-grayscale when idle, bouncing animation when waiting for your reply), Sun/Moon/Star QQ level badges, and the iconic green glossy `菜单` button.
-- **QQ Chat Window Panes:** Metallic blue glossy title bar (`与 <Agent> 聊天中`) with original min/max/close sprites, cream-yellow notice strip, and chat mini-toolbar (including a working「窗口抖动」toast!).
-- **Classic QQ Sounds:** Built-in `msg.mp3` (滴滴滴滴), `cough.mp3` (咳咳), `knock.mp3` (敲门咚咚咚), `folder.mp3`, `call.mp3`, `global.mp3`, `security.mp3`, and `input.mp3` — audition them any time from the green `菜单` button, and switch between `经典` / `敲门` / `极简` sound presets.
-- **Bundled 12px CJK Pixel Fonts:** Ships with `Fusion Pixel 12px` (proportional for UI, monospaced for terminals, SIL OFL 1.1) — zero font installation needed.
-- **Zero Side Effects:** No network calls, no shell `exec`, no writes outside `mods/qq2000/`. Press `Ctrl+Shift+L` or click `换肤` at any time to switch back to your previous layout.
+![Herdr Desktop with a QQ buddy list on the left and a terminal in a chat window on the right](preview.png)
 
 ## Install
 
-### Option 1: Ask your coding agent
+[Release v0.1.0](https://github.com/wilbeibi/herdr-qq2000/releases/tag/v0.1.0). Tested with Herdr Desktop 0.1.18 on macOS.
 
-Tell Claude Code / Codex / Antigravity:
+Give your coding agent this instruction.
 
-> Install the Herdr layout from `https://github.com/wilbeibi/herdr-qq2000`
+> Install `v0.1.0` from `https://github.com/wilbeibi/herdr-qq2000` and switch Herdr Desktop to the `qq2000` layout.
 
-### Option 2: Manual copy
+<details>
+<summary>Install manually</summary>
+
+Open Herdr Desktop once to create its configuration folders. Then run these commands.
 
 ```sh
-git clone --depth 1 https://github.com/wilbeibi/herdr-qq2000.git /tmp/herdr-qq2000
-cp /tmp/herdr-qq2000/layouts/qq2000.json ~/.config/herdr-app/layouts/
-cp /tmp/herdr-qq2000/layouts/qq2000.svg ~/.config/herdr-app/layouts/
-cp /tmp/herdr-qq2000/themes/qq2000.json ~/.config/herdr-app/themes/
-cp -R /tmp/herdr-qq2000/mods/qq2000 ~/.config/herdr-app/mods/
+qq_checkout=$(mktemp -d "${TMPDIR:-/tmp}/herdr-qq2000.XXXXXX")
+git clone --depth 1 --branch v0.1.0 https://github.com/wilbeibi/herdr-qq2000.git "$qq_checkout"
+cp "$qq_checkout/layouts/qq2000.json" "$qq_checkout/layouts/qq2000.svg" ~/.config/herdr-app/layouts/
+cp "$qq_checkout/themes/qq2000.json" ~/.config/herdr-app/themes/
+cp -R "$qq_checkout/mods/qq2000" ~/.config/herdr-app/mods/
 herdr-app check ~/.config/herdr-app/mods/qq2000
 herdr-app do layout.switch '{"name":"qq2000"}'
 ```
 
-### Optional: Use QQ sounds as Herdr's global alert sounds
+</details>
 
-If you also want QQ sounds to play in `Settings → Alerts` and across other layouts, add this to `~/.config/herdr-app/settings.json`:
+## Use the layout
+
+- **Create a space.** Expand `QQ群 / 空间`, right-click the blank area below the list, and choose `创建一个群`.
+- **Try the QQ sounds.** Open `菜单` to preview sounds or pick a preset. Click the speaker button to mute them.
+- **Switch layouts.** Open `菜单` → `切换皮肤 / 布局` and select a layout by name.
+
+<details>
+<summary>Use QQ sounds in other Herdr layouts</summary>
+
+Set these `sounds` keys in `~/.config/herdr-app/settings.json`.
 
 ```json
 {
@@ -48,8 +52,12 @@ If you also want QQ sounds to play in `Settings → Alerts` and across other lay
 }
 ```
 
-## Credits & Notice
+</details>
 
-- Layout and mod code: MIT License.
-- Fonts: [TakWolf/fusion-pixel-font](https://github.com/TakWolf/fusion-pixel-font) (`Fusion Pixel 12px`, SIL Open Font License 1.1 — see `mods/qq2000/fonts/OFL.txt`).
-- Nostalgic QQ 2006 sprites, avatars, and classic sound effects preserved via community tribute projects ([mengkunsoft/QQ2006](https://github.com/mengkunsoft/QQ2006) / [LaplaceYoung/dsh-qq2006](https://github.com/LaplaceYoung/dsh-qq2006)), included strictly for non-commercial retro nostalgia; original copyrights belong to Tencent.
+See [RECIPE.md](RECIPE.md) for the full layout and sound behavior.
+
+## Credits
+
+- Layout and mod code use the [MIT License](LICENSE).
+- The bundled [Fusion Pixel 12px fonts](https://github.com/TakWolf/fusion-pixel-font) use the [SIL Open Font License](mods/qq2000/fonts/OFL.txt).
+- The QQ 2006 sprites, avatars, and sounds come from [mengkunsoft/QQ2006](https://github.com/mengkunsoft/QQ2006) and [LaplaceYoung/dsh-qq2006](https://github.com/LaplaceYoung/dsh-qq2006). This layout includes them for non-commercial display. Tencent holds the original copyrights.
