@@ -36,7 +36,7 @@ An early-2000s Tencent QQ (QQ 2000 / QQ 2003 / QQ 2006) retro messenger layout f
 - **Clicks & menus:**
   - Clicking an agent row runs `agent.focus`; clicking a space row runs `space.select`; clicking a settled tab selects both its space and tab.
   - Double-clicking a pane chat title bar runs `pane.zoom`; min settles the tab (`tab.settle`), max zooms (`pane.zoom`), close closes the pane (`pane.close`).
-  - Clicking `菜单` opens `role: "menu"` (`kind: "main"`) as a `266×416` frameless popup with a `24px` vertical blue left banner: audition 6 QQ sounds without closing the menu, switch sound presets (`shared("qq2000.preset")`), or switch any installed layout.
+  - Clicking `菜单` opens `role: "menu"` (`kind: "main"`) as a `266×416` frameless popup with a `24px` vertical blue left banner: create a new space (`space.new`), audition 6 QQ sounds without closing the menu, switch sound presets (`shared("qq2000.preset")`), or switch any installed layout.
   - Clicking `+ 新聊天` opens `role: "menu"` (`kind: "new"`), querying `knownAgents({})` for installed coding agents plus Shell and New Space.
   - Clicking the chat toolbar nudge icon (`tb-nudge.png`) plays `security.mp3` and posts a QQ `notify()` toast.
 

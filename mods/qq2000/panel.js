@@ -530,7 +530,7 @@ export default class QQPanel {
                 .py(10)
                 .text_size(12)
                 .text_color(C.dim)
-                .child("暂无在线 Agent，点下方[菜单]新建"),
+                .child("暂无在线 Agent，点右上角[+ 新聊天]新建"),
             ),
       )
       .child(

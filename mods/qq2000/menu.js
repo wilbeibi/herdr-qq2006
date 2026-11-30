@@ -91,6 +91,13 @@ export default class QQMenu {
         }),
       );
     } else {
+      items.push(
+        this.item("main-new-sp", qqImg("tb-group.png", 16), "新建 QQ群 (工作空间)", () => {
+          sfx("global");
+          run("space.new", {});
+        }),
+      );
+      items.push(this.sep());
       items.push(this.secTitle("经典 QQ 音效试听 (点按不关闭)"));
       items.push(this.item("sfx-msg", qqImg("horn.png", 15), "滴滴滴滴 (收到消息)", () => sfx("msg", true), true));
       items.push(this.item("sfx-cough", qqImg("horn.png", 15), "咳咳 (系统消息/等你回复)", () => sfx("cough", true), true));
