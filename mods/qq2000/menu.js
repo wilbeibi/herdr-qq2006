@@ -4,7 +4,22 @@
 import { div } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import { props, closeOverlay, run, layouts, shared, setShared, knownAgents, checking, notify } from "herdr";
-import { C, qqRoot, bevel, gradLayer, qqImg, qqAvatarImg, sfx } from "./kit.js";
+import {
+  C,
+  AV_IDS,
+  AV_PER_ROW,
+  qqRoot,
+  bevel,
+  gradLayer,
+  qqImg,
+  qqAvatarImg,
+  avatarImg,
+  avatarWho,
+  avatarOf,
+  avatarSetFor,
+  chooseAvatar,
+  sfx,
+} from "./kit.js";
 
 const PRESETS = [
   { id: "classic", label: "经典: 完成=滴滴 / 阻塞=咳咳 / 上线=敲门", test: "msg" },
@@ -66,6 +81,77 @@ export default class QQMenu {
     });
   }
 
+  // Right click on an agent's avatar: whose avatar to change, then the grid.
+  avatarItems(who) {
+    const now = avatarOf(who);
+    const scope = this.scope ?? now.scope ?? "term";
+    const set = avatarSetFor(who, scope);
+    const row = (id, text) =>
+      this.item(
+        `av-for-${id}`,
+        div()
+          .w(16)
+          .flex_none()
+          .text_size(12)
+          .child(id === scope ? "●" : "○"),
+        text,
+        (_e, c) => {
+          this.scope = id;
+          c.notify();
+        },
+        true,
+      );
+
+    const items = [this.secTitle("更换头像"), row("term", "只换这一个")];
+    if (who.role) items.push(row("role", `所有角色为 ${who.role} 的`));
+    if (who.model) items.push(row("model", `所有模型为 ${who.model} 的`));
+    if (who.key) items.push(row("kind", `所有 ${who.name || who.key}`));
+    items.push(this.sep());
+    for (let i = 0; i < AV_IDS.length; i += AV_PER_ROW) {
+      items.push(
+        h_flex()
+          .px(8)
+          .gap(2)
+          .pb(2)
+          .children(
+            AV_IDS.slice(i, i + AV_PER_ROW).map((id) =>
+              div()
+                .id(`qq-av-${id}`)
+                .w(36)
+                .h(36)
+                .flex_none()
+                .p(1)
+                .border(1)
+                .border_color(id === now.id ? C.frameOuter : C.listBg)
+                .bg(id === now.id ? C.listHover : C.listBg)
+                .cursor_pointer()
+                .hover((s) => s.border_color(C.flashBorder))
+                .on_click(() => {
+                  chooseAvatar(who, scope, id);
+                  sfx("folder");
+                  this.close();
+                })
+                .child(avatarImg(id, { size: 32 })),
+            ),
+          ),
+      );
+    }
+    items.push(this.sep());
+    if (set !== null) {
+      items.push(
+        this.item("av-reset", div().w(16).flex_none(), "恢复默认", () => {
+          chooseAvatar(who, scope, null);
+          sfx("folder");
+        }),
+      );
+    } else {
+      items.push(
+        h_flex().w_full().h(22).px(8).pl(31).items_center().text_size(12).text_color(C.dim).child("恢复默认"),
+      );
+    }
+    return items;
+  }
+
   render(_cx) {
     const p = props() ?? {};
     const kind = p.kind ?? "main";
@@ -78,18 +164,21 @@ export default class QQMenu {
     const curPreset = shared("qq2000.preset") ?? "classic";
 
     const items = [];
-    if (kind === "new") {
+    if (kind === "avatar") {
+      items.push(...this.avatarItems(p.who ?? avatarWho(null)));
+    } else if (kind === "new") {
       items.push(this.secTitle("发起新对话 (Agent / 终端)"));
       items.push(
-        this.item("shell", qqAvatarImg({ key: "shell", shell: true }, "shell", { size: 16 }), "命令行终端 (Shell)", () => {
+        this.item("shell", qqAvatarImg(avatarWho({ key: "shell", shell: true }), { size: 16 }), "命令行终端 (Shell)", () => {
           sfx("knock");
           run("tab.new", {});
         }),
       );
       for (let i = 0; i < this.agentsList.length; i++) {
         const ag = this.agentsList[i];
+        const who = avatarWho(ag, null, null, ag.key ?? String(i));
         items.push(
-          this.item(`ag-${i}`, qqAvatarImg(ag, ag.key ?? String(i), { size: 16 }), `与 ${ag.name} 聊天`, () => {
+          this.item(`ag-${i}`, qqAvatarImg(who, { size: 16 }), `与 ${ag.name} 聊天`, () => {
             sfx("knock");
             run("tab.new", { name: ag.name, argv: ag.run });
           }),

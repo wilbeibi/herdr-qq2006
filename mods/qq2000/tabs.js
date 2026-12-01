@@ -10,6 +10,8 @@ import {
   gradLayer,
   qqButton,
   qqAvatarImg,
+  avatarWho,
+  avatarPick,
   needsYou,
   sessionLabel,
   sfx,
@@ -38,7 +40,7 @@ export default class QQTabs {
       const working = !wait && !done && t.status === "working";
       const active = Boolean(t.active);
       const label = sessionLabel(t, lead);
-      const seed = lead?.terminal ?? t.id;
+      const who = avatarWho(lead?.program, lead?.terminal, term, t.id);
 
       const topGrad = active ? "#ffffff" : wait ? C.drawerHoverTop : C.drawerTop;
       const botGrad = active ? "#e8f3ff" : wait ? C.drawerHoverBot : C.drawerBot;
@@ -72,7 +74,7 @@ export default class QQTabs {
             .px(6)
             .gap(5)
             .items_center()
-            .child(qqAvatarImg(lead?.program, seed, { size: 16 }))
+            .child(avatarPick(who, qqAvatarImg(who, { size: 16 })))
             .child(
               div()
                 .flex_1()

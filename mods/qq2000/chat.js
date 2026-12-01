@@ -13,6 +13,8 @@ import {
   winCtrl,
   qqImg,
   qqAvatar,
+  avatarWho,
+  avatarPick,
   typingDots,
   safetyTip,
   briefOf,
@@ -64,7 +66,7 @@ export default class QQChatHeader {
     const peer = sessionLabel(tab, p);
     const prog = p?.program?.name ?? "";
     const titleStr = prog && peer !== prog ? `与 ${peer} (${prog}) 聊天中` : `与 ${peer} 聊天中`;
-    const avatarSeed = p?.terminal ?? id ?? "";
+    const who = avatarWho(p?.program, p?.terminal, term, id ?? "");
 
     const statusBadge =
       effStatus === "blocked"
@@ -164,7 +166,7 @@ export default class QQChatHeader {
         ? brief.did || brief.next || ""
         : brief?.did
           ? `上次进展: ${brief.did}`
-          : `QQ 安全提示: ${safetyTip(avatarSeed)}`;
+          : `QQ 安全提示: ${safetyTip(who.seed)}`;
 
     const noticeBar = h_flex()
       .w_full()
@@ -178,12 +180,15 @@ export default class QQChatHeader {
       .border_b(1)
       .border_color(C.frameShadow)
       .child(
-        qqAvatar(p?.program, avatarSeed, {
-          size: 32,
-          offline: effStatus === "idle",
-          flash: effStatus === "blocked",
-          status: effStatus,
-        }),
+        avatarPick(
+          who,
+          qqAvatar(who, {
+            size: 32,
+            offline: effStatus === "idle",
+            flash: effStatus === "blocked",
+            status: effStatus,
+          }),
+        ),
       )
       .child(
         v_flex()

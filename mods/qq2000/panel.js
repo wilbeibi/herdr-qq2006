@@ -30,6 +30,8 @@ import {
   qunIcons,
   qqAvatar,
   qqAvatarImg,
+  avatarWho,
+  avatarPick,
   briefOf,
   openNeed,
   needsYou,
@@ -203,7 +205,8 @@ export default class QQPanel {
   }
 
   renderAgentRow(it, idx) {
-    const { agent, effStatus, need, brief, tab, space, pane } = it;
+    const { agent, effStatus, need, brief, tab, space, pane, term } = it;
+    const who = avatarWho(agent.program, agent.address, term);
     const host = hostOf(agent.address);
     const isSel = Boolean(agent.focused);
     const offline = effStatus === "idle";
@@ -227,12 +230,15 @@ export default class QQPanel {
       .tooltip(this.agentTip(it))
       .on_click(() => run("agent.focus", { terminal: agent.address }))
       .child(
-        qqAvatar(agent.program, agent.address, {
-          size: 28,
-          offline,
-          flash,
-          status: effStatus,
-        }),
+        avatarPick(
+          who,
+          qqAvatar(who, {
+            size: 28,
+            offline,
+            flash,
+            status: effStatus,
+          }),
+        ),
       )
       .child(
         v_flex()
@@ -296,7 +302,8 @@ export default class QQPanel {
   }
 
   renderMemberRow(it, sp) {
-    const { agent, effStatus, tab, pane } = it;
+    const { agent, effStatus, tab, pane, term } = it;
+    const who = avatarWho(agent.program, agent.address, term);
     const isSel = Boolean(agent.focused);
     const offline = effStatus === "idle";
     const flash = effStatus === "blocked" || effStatus === "done";
@@ -317,7 +324,7 @@ export default class QQPanel {
       .hover((s) => s.bg(isSel ? C.listSelBg : C.listHover))
       .tooltip(this.agentTip(it))
       .on_click(() => run("agent.focus", { terminal: agent.address }))
-      .child(qqAvatarImg(agent.program, agent.address, { size: 16, offline }))
+      .child(avatarPick(who, qqAvatarImg(who, { size: 16, offline })))
       .child(
         div()
           .flex_1()

@@ -35,6 +35,7 @@ herdr-app do layout.switch '{"name":"qq2000"}'
 
 - **Create a space.** Click `+` on the `QQ群 / 空间` header, or right-click the blank area below the expanded list and choose `创建一个群`.
 - **See who is in a group.** Click a space to open it and list its agents; click it again to fold the list. The arrow folds or unfolds without switching.
+- **Change an avatar.** Right-click an agent's avatar, choose whose avatar to change, then pick one. `恢复默认` undoes it.
 - **Try the QQ sounds.** Open `菜单` to preview sounds or pick a preset. Click the speaker button to mute them.
 - **Switch layouts.** Open `菜单` → `切换皮肤 / 布局` and select a layout by name.
 

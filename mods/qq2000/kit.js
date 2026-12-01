@@ -357,25 +357,106 @@ export function qunIcons(ids) {
 // 24 curated original QQ 2000/2006 40x40 classic avatars!
 const AV_POOL = [54, 79, 36, 52, 17, 57, 11, 19, 26, 33, 41, 44, 46, 60, 100, 12, 28, 66, 80, 93, 96, 2, 3, 1];
 
-export function avatarIdFor(program, seed = "") {
-  const k = (program?.key ?? "").toLowerCase();
-  if (k === "shell" || program?.shell) return 1; // Classic QQ penguin
+/** Every avatar the picker offers. */
+export const AV_IDS = [...AV_POOL];
+export const AV_PER_ROW = 8;
+const AV_MENU_W = 350;
+const avatarMenuHeight = (scopes) => 72 + scopes * 22 + Math.ceil(AV_IDS.length / AV_PER_ROW) * 38;
+
+// Chosen avatars (persisted): { term: {<address>: {id, born}}, role, model, kind: {<name>: id} }.
+// Only the picker writes it. A different shape needs a new key.
+const AV_CHOICES = "qq2000.avatars.v1";
+
+const labelName = (v) => String(v ?? "").trim().toLowerCase();
+
+/** What an avatar depends on. `seed` stands in for the address where there is no terminal. */
+export function avatarWho(program, address, term, seed = "") {
+  return {
+    address: address ?? null,
+    born: term?.created_ms ?? null,
+    key: (program?.key ?? "").toLowerCase(),
+    name: program?.name ?? "",
+    agent: Boolean(program?.agent),
+    shell: Boolean(program?.shell),
+    role: labelName(term?.labels?.role),
+    model: labelName(term?.labels?.model),
+    seed: address ?? seed,
+  };
+}
+
+function hashedAvatar({ key, shell, seed }) {
+  if (key === "shell" || shell) return 1; // Classic QQ penguin
   // Hash seed so multiple Claude/Codex/Antigravity agents each get their own iconic QQ avatar!
   let h = 0;
-  const key = `${k}:${seed}`;
-  for (let i = 0; i < key.length; i++) h = (h * 33 + key.charCodeAt(i)) | 0;
+  const str = `${key}:${seed}`;
+  for (let i = 0; i < str.length; i++) h = (h * 33 + str.charCodeAt(i)) | 0;
   return AV_POOL[Math.abs(h) % (AV_POOL.length - 1)];
 }
 
-export function qqAvatarImg(program, seed, { size = 16, offline = false } = {}) {
-  const id = avatarIdFor(program, seed);
+/** The avatar set for one scope ("term", "role", "model" or "kind"), or null. */
+export function avatarSetFor(who, scope) {
+  const at = { term: who.address, role: who.role, model: who.model, kind: who.key }[scope];
+  if (!at) return null;
+  let v = shared(AV_CHOICES)?.[scope]?.[at];
+  if (scope === "term") {
+    // A reused address is another terminal: its choice doesn't carry over.
+    if (v?.born != null && who.born != null && v.born !== who.born) return null;
+    v = v?.id;
+  }
+  return AV_IDS.includes(v) ? v : null;
+}
+
+/** Which avatar, and the scope that decided it (null: the hash). */
+export function avatarOf(who) {
+  for (const scope of ["term", "role", "model", "kind"]) {
+    const id = avatarSetFor(who, scope);
+    if (id !== null) return { id, scope };
+  }
+  return { id: hashedAvatar(who), scope: null };
+}
+
+/** Sets (or with id null, clears) one scope. A wider one also drops this terminal's own
+ *  choice, which would hide what was just picked. */
+export function chooseAvatar(who, scope, id) {
+  const all = shared(AV_CHOICES) ?? {};
+  const at = { term: who.address, role: who.role, model: who.model, kind: who.key }[scope];
+  if (!at) return;
+  const part = { ...all[scope] };
+  if (id === null) delete part[at];
+  else part[at] = scope === "term" ? { id, born: who.born } : id;
+  const next = { ...all, [scope]: part };
+  if (scope !== "term" && id !== null && who.address) {
+    next.term = { ...all.term };
+    delete next.term[who.address];
+  }
+  setShared(AV_CHOICES, next);
+}
+
+export function avatarImg(id, { size = 16, offline = false } = {}) {
   const file = offline ? `${id}-off.png` : `${id}.png`;
   return image(`${ASSETS}/avatars/${file}`).flex_none().w(size).h(size);
 }
 
+export function qqAvatarImg(who, opts) {
+  return avatarImg(avatarOf(who).id, opts);
+}
+
+/** Right click on an agent's avatar opens the picker. */
+export function avatarPick(who, el) {
+  if (!who.address || !who.agent) return el;
+  return div()
+    .flex_none()
+    .on_mouse_down("right", (_e, cx) => {
+      cx.stop_propagation();
+      const scopes = 2 + Boolean(who.role) + Boolean(who.model);
+      openQQMenu("avatar", "pointer", { width: AV_MENU_W, height: avatarMenuHeight(scopes), who });
+    })
+    .child(el);
+}
+
 /** Authentic 40x40 QQ avatar in classic square frame; grayscale when offline, bounces when flashing! */
-export function qqAvatar(program, seed, { size = 26, offline = false, flash = false, status = null } = {}) {
-  const img = qqAvatarImg(program, seed, { size, offline });
+export function qqAvatar(who, { size = 26, offline = false, flash = false, status = null } = {}) {
+  const img = qqAvatarImg(who, { size, offline });
   const dotColor =
     status === "blocked" ? C.busy : status === "done" ? C.done : status === "working" ? C.online : null;
 
