@@ -107,7 +107,7 @@ export default class QQPanel {
     if (play) sfx(play);
   }
 
-  drawerHeader(id, label, countText, open, alert, onToggle, cx) {
+  drawerHeader(id, label, countText, open, alert, onToggle) {
     return h_flex()
       .id(`qq-grp-${id}`)
       .w_full()
@@ -120,7 +120,7 @@ export default class QQPanel {
       .border_color(alert ? C.flashBorder : C.drawerBorder)
       .cursor_pointer()
       .on_mouse_down("left", (_e, c) => c.stop_propagation())
-      .on_click(() => {
+      .on_click((_e, cx) => {
         sfx("folder");
         onToggle();
         cx.notify();
@@ -311,7 +311,7 @@ export default class QQPanel {
       .child(qqImg(imgFile, 16));
   }
 
-  render(cx) {
+  render(_cx) {
     const allSpaces = spaces() ?? [];
     const allAgents = agents() ?? [];
     const allTerms = terminals() ?? [];
@@ -505,7 +505,6 @@ export default class QQPanel {
               this.open.needs,
               true,
               () => (this.open.needs = !this.open.needs),
-              cx,
             ),
           )
           .when(this.open.needs, (e2) => e2.children(waiting.map((it, i) => this.renderAgentRow(it, i)))),
@@ -518,7 +517,6 @@ export default class QQPanel {
           this.open.friends,
           false,
           () => (this.open.friends = !this.open.friends),
-          cx,
         ),
       )
       .when(this.open.friends, (el) =>
@@ -541,7 +539,6 @@ export default class QQPanel {
           this.open.spaces,
           false,
           () => (this.open.spaces = !this.open.spaces),
-          cx,
         ),
       )
       .when(this.open.spaces, (el) =>
@@ -557,7 +554,6 @@ export default class QQPanel {
               this.open.settled,
               false,
               () => (this.open.settled = !this.open.settled),
-              cx,
             ),
           )
           .when(this.open.settled, (e2) =>
@@ -683,7 +679,7 @@ export default class QQPanel {
         qqButton(
           "qq-btn-snd",
           qqIcon(muted ? "sound-off" : "sound-on", 14),
-          () => {
+          (_e, cx) => {
             toggleMute();
             if (!isMuted()) sfx("folder");
             cx.notify();

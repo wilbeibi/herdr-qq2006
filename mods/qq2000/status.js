@@ -27,7 +27,7 @@ export default class QQStatus {
     return flex ? w.flex_1().min_w(0) : w.flex_none();
   }
 
-  render(cx) {
+  render(_cx) {
     const allAgents = agents() ?? [];
     const termByAddr = new Map((terminals() ?? []).map((t) => [t.address, t]));
     const activeSpace = (spaces() ?? []).find((s) => s.active);
@@ -108,7 +108,7 @@ export default class QQStatus {
             .items_center()
             .cursor_pointer()
             .tooltip(muted ? "点击开启音效" : "点击静音")
-            .on_click(() => {
+            .on_click((_e, cx) => {
               toggleMute();
               if (!isMuted()) sfx("folder");
               cx.notify();
