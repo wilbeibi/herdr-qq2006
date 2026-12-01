@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://herdr-qq2000.pages.dev/sitemap.xml

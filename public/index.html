@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>herdr-qq2000: QQ 2006 layout for Herdr Desktop</title>
+  <meta name="description" content="See which coding agents need you in a QQ 2006-style buddy list. Every Herdr Desktop terminal becomes a classic QQ chat window with bouncing avatars, multi-machine status, and authentic pager alerts.">
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+  <meta name="theme-color" content="#1c4a82">
+  <link rel="canonical" href="https://herdr-qq2000.pages.dev/">
+  <link rel="icon" type="image/png" href="/assets/img/qq.png">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="herdr-qq2000: QQ 2006 layout for Herdr Desktop">
+  <meta property="og:description" content="See which coding agents need you in a QQ 2006 buddy list. Terminals live inside classic QQ chat windows with bouncing avatars and real QQ sound alerts.">
+  <meta property="og:url" content="https://herdr-qq2000.pages.dev/">
+  <meta property="og:image" content="https://herdr-qq2000.pages.dev/preview.png">
+  <meta property="og:image:alt" content="Herdr Desktop running the qq2000 layout: metallic blue-silver QQ buddy list on the left and a terminal inside a classic QQ chat window on the right.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="herdr-qq2000: QQ 2006 layout for Herdr Desktop">
+  <meta name="twitter:description" content="See which coding agents need you in a QQ 2006 buddy list. Terminals live inside classic QQ chat windows with authentic QQ sounds.">
+  <meta name="twitter:image" content="https://herdr-qq2000.pages.dev/preview.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "herdr-qq2000",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "macOS",
+    "softwareVersion": "0.1.0",
+    "license": "https://opensource.org/licenses/MIT",
+    "url": "https://herdr-qq2000.pages.dev/",
+    "codeRepository": "https://github.com/wilbeibi/herdr-qq2000",
+    "description": "A QQ 2006-style buddy list and chat-window layout, theme, and sound pack for Herdr Desktop.",
+    "author": {
+      "@type": "Person",
+      "name": "wilbeibi",
+      "url": "https://github.com/wilbeibi"
+    }
+  }
+  </script>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#demo-stage" data-i18n="skip">Skip to interactive demo</a>
+
+  <!-- Top Utility Bar -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="#top" id="top">
+        <img src="/assets/img/qq.png" alt="" width="20" height="20" class="pixel-art">
+        <span class="brand-name">herdr-qq2000</span>
+        <span class="version-pill">v0.1.0</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="#demo-stage" data-i18n="nav_demo">Live Demo</a>
+        <a href="#sounds" data-i18n="nav_sounds">Sounds</a>
+        <a href="#install" data-i18n="nav_install">Install</a>
+        <a href="#details" data-i18n="nav_inside">Inside</a>
+        <a class="nav-github" href="https://github.com/wilbeibi/herdr-qq2000" target="_blank" rel="noopener">GitHub ↗</a>
+      </nav>
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button type="button" class="lang-btn" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" class="lang-btn" data-lang="zh" aria-pressed="false">简体中文</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero + Interactive QQ 2006 Desktop Showcase -->
+    <section class="hero-stage" id="demo-stage">
+      <div class="container">
+        <div class="hero-head">
+          <div class="hero-copy">
+            <h1 data-i18n="hero_title">Your coding agents, back in QQ 2006.</h1>
+            <p class="hero-lead" data-i18n="hero_lead">
+              See which agents need you in a metallic blue-silver QQ buddy list. In Herdr Desktop, every terminal lives inside a classic chat window with bouncing avatars and real pager alerts.
+            </p>
+          </div>
+          <div class="hero-actions">
+            <a class="btn-primary" href="#install">
+              <img src="/assets/img/horn.png" alt="" width="15" height="15" class="pixel-art">
+              <span data-i18n="hero_cta_install">Install for Herdr</span>
+            </a>
+            <button type="button" class="btn-secondary" id="hero-play-msg">
+              <img src="/assets/img/music.png" alt="" width="15" height="15" class="pixel-art">
+              <span data-i18n="hero_cta_sound">Play 滴滴滴滴</span>
+            </button>
+            <a class="btn-ghost" href="https://github.com/wilbeibi/herdr-qq2000/releases/tag/v0.1.0" target="_blank" rel="noopener">
+              <span data-i18n="hero_cta_release">Release v0.1.0</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Mobile panel switcher for the interactive desktop -->
+        <div class="mobile-demo-tabs" role="tablist" aria-label="Demo view">
+          <button type="button" class="mobile-tab is-active" data-view="panel" role="tab" aria-selected="true" data-i18n="mob_panel">Buddy List (QQ 2006)</button>
+          <button type="button" class="mobile-tab" data-view="chat" role="tab" aria-selected="false" data-i18n="mob_chat">Chat Terminal</button>
+        </div>
+
+        <!-- Interactive Herdr Desktop Window -->
+        <div class="qq-desktop-shell" id="qq-desktop" data-mobile-view="panel">
+          <!-- Left Sidebar: QQ 2006 Main Buddy Panel -->
+          <aside class="qq-panel" aria-label="QQ 2006 Buddy Panel">
+            <div class="qq-panel-titlebar">
+              <div class="mac-lights" aria-hidden="true">
+                <span class="light light-red"></span>
+                <span class="light light-yellow"></span>
+                <span class="light light-green"></span>
+              </div>
+              <div class="qq-titlebar-brand">
+                <img src="/assets/img/qq.png" alt="" width="16" height="16" class="pixel-art">
+                <span class="qq-title-text">QQ 2006</span>
+              </div>
+              <span class="qq-online-tag" id="qq-online-status">在线</span>
+            </div>
+
+            <!-- Profile Card -->
+            <div class="qq-profile">
+              <div class="qq-avatar-box qq-avatar-36">
+                <img src="/assets/avatars/1.png" alt="dev-qq" width="34" height="34" class="pixel-art">
+              </div>
+              <div class="qq-profile-meta">
+                <div class="qq-profile-top">
+                  <span class="qq-nick">dev-qq</span>
+                  <span class="qq-levels" title="QQ 等级: 1太阳 1月亮 1星星">
+                    <img src="/assets/icons/level-sun.svg" alt="" width="13" height="13">
+                    <img src="/assets/icons/level-moon.svg" alt="" width="13" height="13">
+                    <img src="/assets/icons/level-star.svg" alt="" width="13" height="13">
+                  </span>
+                </div>
+                <div class="qq-profile-space" id="profile-active-space">群: my-app</div>
+                <div class="qq-mini-services" role="toolbar" aria-label="Classic QQ services">
+                  <button type="button" class="qq-svc-btn" data-service="qzone" title="QQ 空间">
+                    <img src="/assets/img/qzone.png" alt="QQ 空间" width="15" height="15" class="pixel-art">
+                  </button>
+                  <button type="button" class="qq-svc-btn" data-service="mail" title="QQ 邮箱">
+                    <img src="/assets/img/mail.png" alt="QQ 邮箱" width="15" height="15" class="pixel-art">
+                  </button>
+                  <button type="button" class="qq-svc-btn" data-service="pet" title="Q 宠">
+                    <img src="/assets/img/pet.png" alt="Q 宠" width="15" height="15" class="pixel-art">
+                  </button>
+                  <button type="button" class="qq-svc-btn" data-service="music" title="QQ 音乐">
+                    <img src="/assets/img/music.png" alt="QQ 音乐" width="15" height="15" class="pixel-art">
+                  </button>
+                  <button type="button" class="qq-svc-btn" data-service="game" title="QQ 游戏">
+                    <img src="/assets/img/game.png" alt="QQ 游戏" width="15" height="15" class="pixel-art">
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Sunken Scrollable Buddy List -->
+            <div class="qq-list-well" id="qq-buddy-list">
+              <!-- Populated dynamically by app.js -->
+            </div>
+
+            <!-- Bottom Control Strip -->
+            <div class="qq-panel-footer">
+              <button type="button" class="qq-menu-trigger" id="qq-menu-btn" aria-expanded="false" aria-controls="qq-popup-menu" title="打开 QQ 菜单与音效试听">
+                <span class="sr-only">菜单</span>
+              </button>
+              <button type="button" class="qq-bevel-btn qq-find-btn" id="qq-find-btn" title="查找 (Command Palette)">
+                <img src="/assets/img/search.png" alt="" width="14" height="14" class="pixel-art">
+                <span>查找</span>
+              </button>
+              <div class="qq-footer-spacer"></div>
+              <button type="button" class="qq-icon-btn" id="qq-horn-btn" title="跳转到下一个等待回复的 Agent / 试听滴滴滴滴">
+                <img src="/assets/img/horn.png" alt="消息提示" width="15" height="15" class="pixel-art">
+              </button>
+              <button type="button" class="qq-icon-btn" id="qq-mute-btn" aria-pressed="false" title="静音 / 开启 QQ 音效">
+                <img src="/assets/icons/sound-on.svg" alt="音效开关" width="15" height="15" id="qq-mute-icon">
+              </button>
+            </div>
+
+            <!-- Authentic Vertical-Banner QQ Popup Menu -->
+            <div class="qq-popup-menu" id="qq-popup-menu" role="menu" hidden>
+              <div class="qq-popup-banner" aria-hidden="true">
+                <span>QQ 2006</span>
+              </div>
+              <div class="qq-popup-body">
+                <button type="button" class="qq-menu-item" data-menu-action="new-space" role="menuitem">
+                  <img src="/assets/img/tb-group.png" alt="" width="15" height="15" class="pixel-art">
+                  <span>新建 QQ群 (工作空间)</span>
+                </button>
+                <div class="qq-menu-sep"></div>
+                <div class="qq-menu-sec">经典 QQ 音效试听 (点按不关闭)</div>
+                <button type="button" class="qq-menu-item" data-menu-sfx="msg" role="menuitem">
+                  <img src="/assets/img/horn.png" alt="" width="14" height="14" class="pixel-art">
+                  <span>滴滴滴滴 (收到消息)</span>
+                </button>
+                <button type="button" class="qq-menu-item" data-menu-sfx="cough" role="menuitem">
+                  <img src="/assets/img/horn.png" alt="" width="14" height="14" class="pixel-art">
+                  <span>咳咳 (系统消息/等你回复)</span>
+                </button>
+                <button type="button" class="qq-menu-item" data-menu-sfx="knock" role="menuitem">
+                  <img src="/assets/img/friend.png" alt="" width="14" height="14" class="pixel-art">
+                  <span>咚咚咚 (敲门/上线)</span>
+                </button>
+                <button type="button" class="qq-menu-item" data-menu-sfx="call" role="menuitem">
+                  <img src="/assets/img/music.png" alt="" width="14" height="14" class="pixel-art">
+                  <span>呼叫声 (语音邀请)</span>
+                </button>
+                <button type="button" class="qq-menu-item" data-menu-sfx="global" role="menuitem">
+                  <img src="/assets/img/music.png" alt="" width="14" height="14" class="pixel-art">
+                  <span>铃声 (系统广播)</span>
+                </button>
+                <button type="button" class="qq-menu-item" data-menu-sfx="security" role="menuitem">
+                  <img src="/assets/img/security.png" alt="" width="14" height="14" class="pixel-art">
+                  <span>安全提示 / 窗口抖动</span>
+                </button>
+                <div class="qq-menu-sep"></div>
+                <div class="qq-menu-sec">提示音方案</div>
+                <button type="button" class="qq-menu-item" data-menu-preset="classic" role="menuitem">
+                  <img src="/assets/img/qq.png" alt="" width="14" height="14" class="pixel-art">
+                  <span data-preset-label="classic">● 经典: 完成=滴滴 / 阻塞=咳咳</span>
+                </button>
+                <button type="button" class="qq-menu-item" data-menu-preset="knock" role="menuitem">
+                  <img src="/assets/img/qzone.png" alt="" width="14" height="14" class="pixel-art">
+                  <span data-preset-label="knock">敲门: 完成=咚咚咚 / 阻塞=咳咳</span>
+                </button>
+                <button type="button" class="qq-menu-item" data-menu-preset="quiet" role="menuitem">
+                  <img src="/assets/img/qzone.png" alt="" width="14" height="14" class="pixel-art">
+                  <span data-preset-label="quiet">极简: 仅等待回复时咳咳</span>
+                </button>
+              </div>
+            </div>
+          </aside>
+
+          <!-- Right Column: Tabs + Active QQ Chat Window + Status Bar -->
+          <div class="qq-work">
+            <!-- Top Tab Bar -->
+            <div class="qq-tabbar">
+              <div class="qq-tabs-list" id="qq-tabs-list" role="tablist" aria-label="Open agent chats">
+                <!-- Populated dynamically by app.js -->
+              </div>
+              <div class="qq-tabbar-actions">
+                <button type="button" class="qq-bevel-btn" id="qq-new-chat-btn" title="发起新对话 (Agent / 终端)">+ 新聊天</button>
+                <button type="button" class="qq-bevel-btn" id="qq-reset-btn" title="重置互动演示状态">重置演示</button>
+              </div>
+            </div>
+
+            <!-- Main Pane Area -->
+            <div class="qq-pane-stage">
+              <div class="qq-chat-window" id="qq-chat-window">
+                <!-- Glossy Chat Titlebar -->
+                <div class="qq-chat-titlebar">
+                  <img src="/assets/img/qq.png" alt="" width="16" height="16" class="pixel-art">
+                  <span class="qq-chat-title" id="qq-chat-title">与 Claude · 重构缓存层 (Claude Code) 聊天中</span>
+                  <span class="qq-chat-pill" id="qq-chat-pill">对方正在输入...</span>
+                  <div class="qq-win-ctrls">
+                    <button type="button" class="qq-win-ctrl" data-winctrl="min" title="收起标签页">
+                      <img src="/assets/img/btn-min.png" alt="最小化" width="16" height="16" class="pixel-art">
+                    </button>
+                    <button type="button" class="qq-win-ctrl" data-winctrl="max" title="最大化 / 还原">
+                      <img src="/assets/img/btn-max.png" alt="最大化" width="17" height="16" class="pixel-art">
+                    </button>
+                    <button type="button" class="qq-win-ctrl" data-winctrl="close" title="关闭窗口">
+                      <img src="/assets/img/btn-close.png" alt="关闭" width="17" height="16" class="pixel-art">
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Notice Band (Avatar + Brief / Safety Tip + Mini Toolbar) -->
+                <div class="qq-chat-notice-band">
+                  <div class="qq-avatar-box qq-avatar-34" id="qq-chat-avatar-wrap">
+                    <img src="/assets/avatars/54.png" alt="" width="32" height="32" class="pixel-art" id="qq-chat-avatar">
+                  </div>
+                  <button type="button" class="qq-notice-strip" id="qq-notice-strip" title="点击切换经典 QQ 防骗安全提示">
+                    <div class="qq-notice-goal" id="qq-notice-goal"></div>
+                    <div class="qq-notice-sub" id="qq-notice-sub"></div>
+                  </button>
+                  <div class="qq-chat-toolbar" role="toolbar" aria-label="Chat window tools">
+                    <button type="button" class="qq-tool-btn" data-tool="face" title="经典提示音 (滴滴滴滴)">
+                      <img src="/assets/img/tb-face.png" alt="表情" width="16" height="16" class="pixel-art">
+                    </button>
+                    <button type="button" class="qq-tool-btn" data-tool="nudge" title="发送窗口抖动 (叮咚 + 震动)">
+                      <img src="/assets/img/tb-nudge.png" alt="窗口抖动" width="16" height="16" class="pixel-art">
+                    </button>
+                    <button type="button" class="qq-tool-btn" data-tool="split-r" title="向右分屏">
+                      <img src="/assets/icons/ctl-split-r.svg" alt="向右分屏" width="15" height="15">
+                    </button>
+                    <button type="button" class="qq-tool-btn" data-tool="split-d" title="向下分屏">
+                      <img src="/assets/icons/ctl-split-d.svg" alt="向下分屏" width="15" height="15">
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Live Terminal Body -->
+                <div class="qq-terminal-body" id="qq-terminal-body" aria-live="polite">
+                  <!-- Populated dynamically by app.js -->
+                </div>
+              </div>
+            </div>
+
+            <!-- Bottom Status Bar -->
+            <div class="qq-statusbar">
+              <button type="button" class="qq-well qq-well-counter" id="qq-status-counter" title="点击跳转到等待回复的 Agent">
+                <img src="/assets/img/qq.png" alt="" width="13" height="13" class="pixel-art">
+                <span id="qq-status-count-text">1 位等待回复 · 1 位输入中</span>
+              </button>
+              <div class="qq-well qq-well-place" id="qq-status-place">
+                当前群: my-app · ~/src/my-app [main]
+              </div>
+              <div class="qq-well qq-well-clock">
+                <button type="button" class="qq-status-snd" id="qq-status-snd" title="静音 / 开启声音">
+                  <img src="/assets/icons/sound-on.svg" alt="声音" width="13" height="13" id="qq-status-snd-icon">
+                </button>
+                <span id="qq-clock">15:40</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Floating Tooltip (follows hovered buddy row) -->
+          <div class="qq-tooltip" id="qq-tooltip" role="tooltip" hidden></div>
+
+          <!-- Classic QQ Bottom-Right System Toast -->
+          <div class="qq-toast" id="qq-toast" role="status" aria-live="polite" hidden>
+            <div class="qq-toast-bar">
+              <img src="/assets/img/qq.png" alt="" width="14" height="14" class="pixel-art">
+              <span id="qq-toast-title">QQ 系统消息</span>
+              <button type="button" class="qq-toast-close" id="qq-toast-close" aria-label="Close">×</button>
+            </div>
+            <div class="qq-toast-body" id="qq-toast-body"></div>
+          </div>
+        </div>
+
+        <!-- Subtle interaction hint bar under the interactive window -->
+        <p class="demo-hint" data-i18n="demo_hint">
+          Try clicking agents in the buddy list, unfolding QQ groups, pressing the green 菜单 button, clicking the yellow notice bar for safety tips, or hitting the nudge icon.
+        </p>
+      </div>
+    </section>
+
+    <!-- Soundboard & Alert Presets -->
+    <section class="section-band section-sounds" id="sounds">
+      <div class="container">
+        <div class="section-header">
+          <h2 data-i18n="sounds_title">Sounds you recognize before you look up</h2>
+          <p class="section-desc" data-i18n="sounds_desc">
+            Every sound below is bundled directly in <code>mods/qq2000/sounds/</code>. State transitions trigger the right chime automatically while the layout is active, with zero edits to Herdr settings.
+          </p>
+        </div>
+
+        <div class="sound-console">
+          <div class="sound-console-bar">
+            <img src="/assets/img/horn.png" alt="" width="16" height="16" class="pixel-art">
+            <span data-i18n="sounds_bar">QQ 2006 Audio Check: click any row to audition</span>
+          </div>
+          <div class="sound-console-body">
+            <div class="sound-grid" id="soundboard-grid">
+              <button type="button" class="sound-pad" data-sfx="msg">
+                <img src="/assets/img/horn.png" alt="" width="18" height="18" class="pixel-art">
+                <span class="sound-pad-main">
+                  <strong data-i18n="sfx_msg_name">滴滴滴滴 · Message</strong>
+                  <span class="sound-pad-sub" data-i18n="sfx_msg_sub">Agent finished a turn (classic preset)</span>
+                </span>
+                <code class="sound-file">msg.mp3</code>
+              </button>
+              <button type="button" class="sound-pad" data-sfx="cough">
+                <img src="/assets/img/horn.png" alt="" width="18" height="18" class="pixel-art">
+                <span class="sound-pad-main">
+                  <strong data-i18n="sfx_cough_name">咳咳 · System Cough</strong>
+                  <span class="sound-pad-sub" data-i18n="sfx_cough_sub">Agent is blocked or asking a question</span>
+                </span>
+                <code class="sound-file">cough.mp3</code>
+              </button>
+              <button type="button" class="sound-pad" data-sfx="knock">
+                <img src="/assets/img/friend.png" alt="" width="18" height="18" class="pixel-art">
+                <span class="sound-pad-main">
+                  <strong data-i18n="sfx_knock_name">咚咚咚 · Door Knock</strong>
+                  <span class="sound-pad-sub" data-i18n="sfx_knock_sub">Agent comes online or resumes work</span>
+                </span>
+                <code class="sound-file">knock.mp3</code>
+              </button>
+              <button type="button" class="sound-pad" data-sfx="security">
+                <img src="/assets/img/security.png" alt="" width="18" height="18" class="pixel-art">
+                <span class="sound-pad-main">
+                  <strong data-i18n="sfx_sec_name">安全提示 · Window Nudge</strong>
+                  <span class="sound-pad-sub" data-i18n="sfx_sec_sub">Triggered by the chat toolbar nudge icon</span>
+                </span>
+                <code class="sound-file">security.mp3</code>
+              </button>
+              <button type="button" class="sound-pad" data-sfx="call">
+                <img src="/assets/img/music.png" alt="" width="18" height="18" class="pixel-art">
+                <span class="sound-pad-main">
+                  <strong data-i18n="sfx_call_name">语音呼叫 · Voice Call</strong>
+                  <span class="sound-pad-sub" data-i18n="sfx_call_sub">Classic invitation ringtone in the menu</span>
+                </span>
+                <code class="sound-file">call.mp3</code>
+              </button>
+              <button type="button" class="sound-pad" data-sfx="global">
+                <img src="/assets/img/tb-group.png" alt="" width="18" height="18" class="pixel-art">
+                <span class="sound-pad-main">
+                  <strong data-i18n="sfx_global_name">系统广播 · System Bell</strong>
+                  <span class="sound-pad-sub" data-i18n="sfx_global_sub">Played when creating a new QQ group / space</span>
+                </span>
+                <code class="sound-file">global.mp3</code>
+              </button>
+            </div>
+
+            <div class="preset-strip">
+              <div class="preset-strip-label" data-i18n="preset_heading">Built-in presets (switch inside 菜单):</div>
+              <div class="preset-options" role="radiogroup" aria-label="Sound preset">
+                <button type="button" class="preset-chip is-selected" data-preset="classic" aria-checked="true" role="radio">
+                  <strong>classic</strong>
+                  <span data-i18n="preset_classic">done → msg, blocked → cough, working → knock</span>
+                </button>
+                <button type="button" class="preset-chip" data-preset="knock" aria-checked="false" role="radio">
+                  <strong>knock</strong>
+                  <span data-i18n="preset_knock">done → knock, blocked → cough</span>
+                </button>
+                <button type="button" class="preset-chip" data-preset="quiet" aria-checked="false" role="radio">
+                  <strong>quiet</strong>
+                  <span data-i18n="preset_quiet">blocked → cough only</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Install Section -->
+    <section class="section-band section-install" id="install">
+      <div class="container">
+        <div class="section-header">
+          <h2 data-i18n="install_title">Install in one prompt or five commands</h2>
+          <p class="section-desc" data-i18n="install_meta">
+            Release v0.1.0 · Verified with Herdr Desktop 0.1.18 on macOS.
+          </p>
+        </div>
+
+        <div class="install-split">
+          <!-- Primary: Agent Prompt -->
+          <div class="install-box install-agent">
+            <div class="install-box-head">
+              <h3 data-i18n="install_agent_h">Give this instruction to your coding agent</h3>
+              <button type="button" class="copy-btn" data-copy-target="agent-prompt-text" data-i18n="copy_btn">Copy prompt</button>
+            </div>
+            <blockquote class="agent-prompt" id="agent-prompt-text" data-i18n="agent_prompt">Install `v0.1.0` from `https://github.com/wilbeibi/herdr-qq2000` and switch Herdr Desktop to the `qq2000` layout.</blockquote>
+            <p class="install-note" data-i18n="install_agent_note">
+              Open Herdr Desktop once first so its configuration directories exist. Switch back anytime from <code>菜单 → 切换皮肤 / 布局</code> or <code>Ctrl+Shift+L</code>.
+            </p>
+          </div>
+
+          <!-- Secondary: Manual Shell Install -->
+          <div class="install-box install-manual">
+            <div class="install-box-head">
+              <h3 data-i18n="install_manual_h">Or install manually</h3>
+              <button type="button" class="copy-btn" data-copy-target="manual-cmd-text" data-i18n="copy_cmd">Copy commands</button>
+            </div>
+            <pre class="code-block"><code id="manual-cmd-text">qq_checkout=$(mktemp -d "${TMPDIR:-/tmp}/herdr-qq2000.XXXXXX")
+git clone --depth 1 --branch v0.1.0 https://github.com/wilbeibi/herdr-qq2000.git "$qq_checkout"
+cp "$qq_checkout/layouts/qq2000.json" "$qq_checkout/layouts/qq2000.svg" ~/.config/herdr-app/layouts/
+cp "$qq_checkout/themes/qq2000.json" ~/.config/herdr-app/themes/
+cp -R "$qq_checkout/mods/qq2000" ~/.config/herdr-app/mods/
+herdr-app check ~/.config/herdr-app/mods/qq2000
+herdr-app do layout.switch '{"name":"qq2000"}'</code></pre>
+          </div>
+        </div>
+
+        <!-- Optional global sounds disclosure -->
+        <details class="global-sounds-disclosure">
+          <summary data-i18n="global_sounds_summary">Want the QQ sounds in other Herdr layouts too?</summary>
+          <div class="disclosure-body">
+            <p data-i18n="global_sounds_desc">
+              Add these keys to <code>~/.config/herdr-app/settings.json</code>. The qq2000 mod detects them automatically so sounds never play twice.
+            </p>
+            <div class="disclosure-code-wrap">
+              <button type="button" class="copy-btn copy-btn-inline" data-copy-target="settings-json-text" data-i18n="copy_json">Copy JSON</button>
+              <pre class="code-block"><code id="settings-json-text">{
+  "sounds": {
+    "enabled": true,
+    "done": "mods/qq2000/sounds/msg.mp3",
+    "blocked": "mods/qq2000/sounds/cough.mp3"
+  }
+}</code></pre>
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- Inside the Mod + Real Desktop Screenshot -->
+    <section class="section-band section-details" id="details">
+      <div class="container">
+        <div class="details-layout">
+          <div class="details-text">
+            <h2 data-i18n="details_title">Built for real multi-agent workflows</h2>
+            <p class="section-desc" data-i18n="details_lead">
+              Beneath the 2006 nostalgia sits a self-contained GPUI mod using only Herdr's built-in APIs: zero network requests, zero shell exec, zero writes outside <code>mods/qq2000/</code>.
+            </p>
+            <dl class="spec-list">
+              <div class="spec-row">
+                <dt data-i18n="spec_1_t">Instant triage</dt>
+                <dd data-i18n="spec_1_d">Blocked and finished agents bounce in full color inside <code>等待回复</code>; idle agents drop to pre-rendered grayscale avatars.</dd>
+              </div>
+              <div class="spec-row">
+                <dt data-i18n="spec_2_t">Multi-machine aware</dt>
+                <dd data-i18n="spec_2_d">Spaces and agents running on another host show their machine name, folder, and git branch on hover and in the status bar.</dd>
+              </div>
+              <div class="spec-row">
+                <dt data-i18n="spec_3_t">Foldable QQ groups</dt>
+                <dd data-i18n="spec_3_d">Each Herdr space gets a distinct recolored group sprite, per-group unread count, and expandable member rows without leaving your active workspace.</dd>
+              </div>
+              <div class="spec-row">
+                <dt data-i18n="spec_4_t">Crisp 12px pixel type</dt>
+                <dd data-i18n="spec_4_d">Bundles Fusion Pixel 12px proportional UI and cell-fitted terminal fonts so Chinese and English render pixel-sharp out of the box.</dd>
+              </div>
+            </dl>
+            <p class="recipe-link-line">
+              <a href="https://github.com/wilbeibi/herdr-qq2000/blob/main/RECIPE.md" target="_blank" rel="noopener" data-i18n="read_recipe">Read full layout &amp; behavior spec in RECIPE.md ↗</a>
+            </p>
+          </div>
+
+          <figure class="real-shot">
+            <div class="real-shot-bar">
+              <img src="/assets/img/qq.png" alt="" width="14" height="14" class="pixel-art">
+              <span data-i18n="shot_bar">Herdr Desktop · Real Capture</span>
+              <button type="button" class="shot-zoom-btn" id="open-lightbox" data-i18n="shot_zoom">Inspect full size</button>
+            </div>
+            <button type="button" class="real-shot-trigger" id="shot-trigger" aria-label="Open full-size screenshot">
+              <img src="/preview.png" alt="Herdr Desktop running the qq2000 layout with a QQ 2006 buddy list on the left and a terminal chat window on the right" width="1280" height="800" loading="lazy">
+            </button>
+            <figcaption data-i18n="shot_caption">
+              Actual screenshot of Herdr Desktop 0.1.18 running <code>qq2000</code> on macOS with bundled Fusion Pixel 12px fonts.
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Full-size Screenshot Dialog -->
+  <dialog class="lightbox" id="shot-lightbox" aria-label="Full-size Herdr Desktop screenshot">
+    <div class="lightbox-bar">
+      <span>preview.png · Herdr Desktop (qq2000)</span>
+      <button type="button" class="lightbox-close" id="close-lightbox" data-i18n="close_btn">Close</button>
+    </div>
+    <img src="/preview.png" alt="Full-size screenshot of Herdr Desktop running the qq2000 layout">
+  </dialog>
+
+  <!-- Footer & Credits -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-credits">
+        <p data-i18n="credit_1">
+          Layout and mod code are released under the <a href="https://github.com/wilbeibi/herdr-qq2000/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>.
+        </p>
+        <p data-i18n="credit_2">
+          Bundled <a href="https://github.com/TakWolf/fusion-pixel-font" target="_blank" rel="noopener">Fusion Pixel 12px fonts</a> use the SIL Open Font License. Classic QQ 2006 avatars, sprites, and sounds come from <a href="https://github.com/mengkunsoft/QQ2006" target="_blank" rel="noopener">mengkunsoft/QQ2006</a> and <a href="https://github.com/LaplaceYoung/dsh-qq2006" target="_blank" rel="noopener">LaplaceYoung/dsh-qq2006</a> for non-commercial display; Tencent holds the original copyrights.
+        </p>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/wilbeibi/herdr-qq2000" target="_blank" rel="noopener">Repository</a>
+        <a href="https://github.com/wilbeibi/herdr-qq2000/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="https://github.com/wilbeibi/herdr-qq2000/blob/main/RECIPE.md" target="_blank" rel="noopener">RECIPE.md</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>
