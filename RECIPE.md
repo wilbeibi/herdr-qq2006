@@ -7,7 +7,7 @@ An early-2000s Tencent QQ (QQ 2000 / QQ 2003 / QQ 2006) retro messenger layout f
 ## What you see
 
 - **Window canvas:** Solid retro sky-blue `#8eb6e3`, frameless (`titlebar: "none"`), macOS traffic lights placed at `[12, 9]`.
-- **Fonts:** Bundled `Fusion Pixel 12px Prop zh-Hans` for UI (`ui_font`) and `Fusion Pixel 12px Mono zh-Hans` at `12px` (`font_weight: 400`, `font_weight_bold: 400`, `terminal_line_height: 1.35`) for terminals (`font`), loaded automatically from `mods/qq2000/fonts/`. Every UI label stays at exact `12px` so the 12px bitmap outline font snaps cleanly to physical pixels.
+- **Fonts:** Bundled `Fusion Pixel 12px Prop zh-Hans` for UI (`ui_font`) and `Fusion Pixel 12px Term zh-Hans` (Fusion Pixel Mono with no glyph wider than its terminal cells) at `12px` (`font_weight: 400`, `font_weight_bold: 400`, `terminal_line_height: 1.35`) for terminals (`font`), loaded automatically from `mods/qq2000/fonts/`. Every UI label stays at exact `12px` so the 12px bitmap outline font snaps cleanly to physical pixels.
 - **Left sidebar (`258px`, resizable `210..420px`) — QQ Main Buddy Panel (`role: "panel"`):**
   - Metallic blue-silver 3D beveled frame (`#1c4a82` outer, `#4d82be` mid, `#cde0f5` face, `#ffffff` / `#7da2cc` bevels).
   - Top `28px` glossy blue title bar (`#6ab5ff` → `#0f4da3`) with `72px` left padding on macOS for traffic lights, QQ penguin sprite, `QQ 2006` label, and `在线` status.
@@ -48,7 +48,7 @@ An early-2000s Tencent QQ (QQ 2000 / QQ 2003 / QQ 2006) retro messenger layout f
   - Uses only `herdr` APIs: `spaces`, `agents`, `terminals`, `panes`, `run`, `shared`, `setShared`, `setAgentOrder`, `knownAgents`, `layouts`, `settings`, `playSound`, `notify`, `openOverlay`, `closeOverlay`, `props`, `home`, `window`, `checking`.
   - Makes **zero** network requests, **zero** `exec`/`hc` calls, and reads/writes **zero** files outside its own folder.
 - **Assets:**
-  - `mods/qq2000/fonts/`: `fusion-pixel-12px-proportional-zh_hans.ttf`, `fusion-pixel-12px-monospaced-zh_hans.ttf`, `OFL.txt` (SIL OFL 1.1).
+  - `mods/qq2000/fonts/`: `fusion-pixel-12px-proportional-zh_hans.ttf`, `fusion-pixel-12px-terminal-zh_hans.ttf` (built from Fusion Pixel's `fusion-pixel-12px-monospaced-zh_hans.ttf` by `tools/terminal-font.py`), `OFL.txt` (SIL OFL 1.1).
   - `mods/qq2000/avatars/`: 24 classic 40×40 PNG avatars (`<n>.png`) + pre-rendered grayscale offline variants (`<n>-off.png`).
   - `mods/qq2000/img/`: 35 PNG sprites: 27 classic QQ UI ones (menu button, titlebar controls, toolbar icons, group arrows, penguin) and `qun-0..7.png`, recolors of `tb-group.png` (0 is the original).
   - `mods/qq2000/icons/`: monochrome SVG control glyphs and pixel level/folder/sound SVGs.

@@ -8,7 +8,7 @@ import { settings, shared, setShared, playSound, openOverlay, closeOverlay, home
 
 export const ASSETS = "mods/qq2000";
 export const UI_FONT = "Fusion Pixel 12px Prop zh-Hans";
-export const MONO_FONT = "Fusion Pixel 12px Mono zh-Hans";
+export const MONO_FONT = "Fusion Pixel 12px Term zh-Hans";
 
 // Classic early-2000s Tencent QQ blue-silver metallic palette
 export const C = {
