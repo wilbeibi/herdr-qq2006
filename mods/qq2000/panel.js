@@ -383,6 +383,7 @@ export default class QQPanel {
 
   // A space as a QQ group: clicking another group shows it and its members,
   // clicking the shown one folds or unfolds them. The arrow only folds.
+  // Right click renames it.
   renderGroup(sp, icon, members) {
     const open = this.openGroups.has(sp.id);
     const rows = [this.renderSpaceRow(sp, icon, members, open)];
@@ -417,6 +418,10 @@ export default class QQPanel {
         this.openGroups.add(sp.id);
         run("space.select", { id: sp.id });
         cx.notify();
+      })
+      .on_mouse_down("right", (_e, c) => {
+        c.stop_propagation();
+        openQQMenu("space", "pointer", { width: u(152), height: u(30), space: sp.id });
       })
       .child(
         div()

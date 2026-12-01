@@ -169,6 +169,15 @@ export default class QQMenu {
       return qqRoot(bevel("frame", item, { bg: C.listBg }).size_full());
     }
 
+    if (kind === "space") {
+      // Without a name, Herdr asks for one. Closed first, so the prompt keeps the keyboard.
+      const item = this.item("rename-sp", qqImg("tb-group.png", 16), "修改群名称", () => {
+        this.close();
+        run("space.rename", { id: p.space });
+      }, true);
+      return qqRoot(bevel("frame", item, { bg: C.listBg }).size_full());
+    }
+
     const curLayout = shared("layout") ?? "qq2000";
     const curPreset = shared("qq2000.preset") ?? "classic";
 
