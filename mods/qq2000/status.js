@@ -39,7 +39,7 @@ import {
   openQQUpdate,
 } from "./kit.js";
 import { LATEST_URL, UpdateWatch, newerTag } from "./version.js";
-import { BASE, fitLayout } from "./size.js";
+import { LayoutFit } from "./size.js";
 
 // When GitHub last answered. Stored, because this copy restarts on every layout switch and saved file.
 const CHECKED_KEY = "qq2000.updateCheckedAt";
@@ -53,7 +53,7 @@ function clockText(d) {
 export default class QQStatus {
   init(_p, cx) {
     this.now = new Date();
-    this.fitted = null; // the text size the layout was last fitted for. null: not looked at yet.
+    this.fit = new LayoutFit(MOD);
     if (checking()) return;
     this.watch = new UpdateWatch();
     cx.timer.every(30000, (c) => {
@@ -87,22 +87,6 @@ export default class QQStatus {
     });
   }
 
-  /**
-   * Gives this mod's blocks the room the picked text size needs, by rewriting the shown layout (size.js
-   * fitLayout). The status bar is the one copy that does: a layout has one.
-   * A start at the standard size rewrites nothing, so heights someone gave the bars by hand stay until
-   * they pick a size.
-   */
-  fitBlocks(size, cx) {
-    const picked = this.fitted !== null;
-    this.fitted = size;
-    if ((!picked && size === BASE) || !inQQ()) return;
-    cx.spawn(async () => {
-      const next = fitLayout(layout(), MOD, size);
-      if (next) run("layout.set", { layout: next });
-    });
-  }
-
   well(el, flex = false) {
     const w = bevel("well", el, { bg: C.frameLight, pad: [0, 6] }).h(u(20));
     return flex ? w.flex_1().min_w(0) : w.flex_none();
@@ -110,7 +94,9 @@ export default class QQStatus {
 
   render(cx) {
     const size = readSize();
-    if (size !== this.fitted && !checking()) this.fitBlocks(size, cx);
+    // Gives this mod's blocks the room the text size needs. The status bar is the one copy that does: a layout has one.
+    const fitted = !checking() && inQQ() ? this.fit.next(size, layout) : null;
+    if (fitted) cx.spawn(async () => run("layout.set", { layout: fitted }));
 
     const allAgents = agents() ?? [];
     const termByAddr = new Map((terminals() ?? []).map((t) => [t.address, t]));

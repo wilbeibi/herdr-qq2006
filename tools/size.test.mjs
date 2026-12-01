@@ -1,11 +1,12 @@
 // Run before a release: node --test tools/
-// The text size setting: which stored values count as a size, and the room the layout's blocks get at each.
+// The text size setting: which stored values count as a size, the room the layout's blocks get at each,
+// and when the status bar rewrites the layout.
 // Needs Node 22.7 or newer (it loads the mod's .js file as a module without a package.json).
 
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { sizeOf, scaled, fitLayout } from "../mods/qq2000/size.js";
+import { sizeOf, scaled, LayoutFit } from "../mods/qq2000/size.js";
 
 const LAYOUT = JSON.parse(readFileSync(new URL("../layouts/qq2000.json", import.meta.url), "utf8"));
 const copy = (tree) => JSON.parse(JSON.stringify(tree));
@@ -31,6 +32,16 @@ function header(tree) {
 
 /** [buddy list width, tab strip height, chat header height, status bar height] of a layout tree, in px. */
 const blocks = (tree) => [find(tree, "sidebar").size.px, find(tree, "tabs").size.px, header(tree).height, find(tree, "status").size.px];
+
+/** A copy of `tree` with those four numbers. */
+function withBlocks(tree, [sidebar, tabs, head, status]) {
+  const t = copy(tree);
+  find(t, "sidebar").size.px = sidebar;
+  find(t, "tabs").size.px = tabs;
+  header(t).height = head;
+  find(t, "status").size.px = status;
+  return t;
+}
 
 // [stored value, the size it means]
 const STORED = [
@@ -67,38 +78,48 @@ test("scaled gives whole px, and the number itself at 12", () => {
 });
 
 // What the shipped 258 / 34 / 68 / 26 become, by the same hand arithmetic.
-const FITTED = [
-  [12, [258, 34, 68, 26]],
-  [14, [301, 40, 79, 30]],
-  [16, [344, 45, 91, 35]],
-  [18, [387, 51, 102, 39]],
+const S12 = [258, 34, 68, 26];
+const S14 = [301, 40, 79, 30];
+const S16 = [344, 45, 91, 35];
+const S18 = [387, 51, 102, 39];
+
+const NARROW = copy(LAYOUT);
+find(NARROW, "sidebar").max = 360; // below the 387 that 18 asks for
+
+// One status bar from its first draw on. Each draw: [picked size, the blocks Herdr shows, the blocks asked for].
+// null: the layout is left as it is.
+const LIVES = [
+  ["a first draw at 12 leaves bar heights set by hand", [[12, [258, 40, 68, 30], null], [12, [258, 40, 68, 30], null]]],
+  ["a first draw at 14 fits the shipped layout", [[14, S12, S14], [14, S14, null]]],
+  ["a first draw at 16 fits the shipped layout", [[16, S12, S16], [16, S16, null]]],
+  ["a first draw at 18 fits the shipped layout", [[18, S12, S18], [18, S18, null]]],
+  ["a size picked while running fits, 12 included", [[12, S12, null], [14, S12, S14], [14, S14, null], [12, S14, S12], [12, S12, null]]],
+  ["a layout file copied back in at 16 is fitted again", [[16, S12, S16], [16, S16, null], [16, S12, S16]]],
+  ["a layout file copied back in at 12 is left alone", [[16, S16, null], [12, S16, S12], [12, S12, null], [12, S16, null]]],
+  ["a buddy list dragged to its own width keeps it; the bars follow", [[12, [300, 34, 68, 26], null], [16, [300, 34, 68, 26], [300, 45, 91, 35]]]],
+  ["a buddy list dragged across another size's width is not pulled back", [[16, S12, S16], [16, S16, null], [16, [301, 45, 91, 35], null]]],
+  ["a request Herdr has not carried out is not repeated", [[16, S12, S16], [16, S12, null], [16, S12, null], [16, S16, null], [16, S12, S16]]],
+  ["a buddy list held at the layout's max counts as standard, and comes back", [[18, S12, [360, 51, 102, 39]], [12, [360, 51, 102, 39], S12]], NARROW],
 ];
 
-test("fitLayout sizes the shipped layout's blocks for each text size, and leaves a fitted layout alone", () => {
-  assert.deepEqual(blocks(LAYOUT), FITTED[0][1], "layouts/qq2000.json is not the 12px drawing this table starts from");
-  assert.equal(fitLayout(LAYOUT, "qq2000", 12), null, "the shipped layout at 12 needs no change");
-  for (const [size, want] of FITTED.slice(1)) {
-    const fitted = fitLayout(LAYOUT, "qq2000", size);
-    assert.deepEqual(blocks(fitted), want, `blocks at ${size}`);
-    assert.equal(fitLayout(fitted, "qq2000", size), null, `fitting the ${size} layout again changes nothing`);
-    assert.deepEqual(fitLayout(fitted, "qq2000", 12), LAYOUT, `from ${size} back to 12 is the shipped layout`);
-  }
+test("layouts/qq2000.json is the 12px drawing the table below starts from", () => {
+  assert.deepEqual(blocks(LAYOUT), S12);
 });
 
-test("a buddy list dragged to its own width keeps it; the bars still follow", () => {
-  const dragged = copy(LAYOUT);
-  find(dragged, "sidebar").size.px = 300;
-  assert.deepEqual(blocks(fitLayout(dragged, "qq2000", 16)), [300, 45, 91, 35]);
-});
+for (const [name, draws, base = LAYOUT] of LIVES) {
+  test(`LayoutFit: ${name}`, () => {
+    const fit = new LayoutFit("qq2000");
+    draws.forEach(([size, shown, want], i) => {
+      const tree = withBlocks(base, shown);
+      const got = fit.next(size, () => tree);
+      const at = `draw ${i + 1}: size ${size}, shown ${JSON.stringify(shown)}`;
+      assert.deepEqual(got && blocks(got), want, at);
+      // Nothing but the four numbers changes: terminal text, borders and the rest of the tree are the person's.
+      if (got) assert.deepEqual(withBlocks(got, shown), tree, `${at}: more than the blocks changed`);
+    });
+  });
+}
 
-test("a buddy list held at the layout's max still counts as standard, and comes back", () => {
-  const narrow = copy(LAYOUT);
-  find(narrow, "sidebar").max = 360; // below the 387 that 18 asks for
-  const at18 = fitLayout(narrow, "qq2000", 18);
-  assert.deepEqual(blocks(at18), [360, 51, 102, 39]);
-  assert.deepEqual(fitLayout(at18, "qq2000", 12), narrow);
-});
-
-test("fitLayout leaves a layout of other mods alone", () => {
-  assert.equal(fitLayout(LAYOUT, "another-mod", 18), null);
+test("LayoutFit leaves a layout of other mods alone", () => {
+  assert.equal(new LayoutFit("another-mod").next(18, () => LAYOUT), null);
 });
