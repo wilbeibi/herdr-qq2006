@@ -49,7 +49,7 @@ The layout tells you when a newer release exists.
 
 ## Use the layout
 
-- **Create a space.** Click `+` on the `QQ群 / 空间` header, or right-click the blank area below the expanded list and choose `创建一个群`.
+- **Create a space.** Click `+` on the `QQ群 / 空间` header, or right-click the blank area below the expanded list and choose `创建一个群`. With more than one machine, each has its own drawer, and its `+` creates the space there.
 - **See who is in a group.** Click a space to open it and list its agents; click it again to fold the list. The arrow folds or unfolds without switching.
 - **Change an avatar.** Right-click an agent's avatar, choose whose avatar to change, then pick one. `恢复默认` undoes it. Label an agent's terminal with a role (`hc label t7 role=review`) and it shows that role's avatar: coder, reviewer, tester, researcher, writer, ops, designer or planner.
 - **Try the QQ sounds.** Open `菜单` to preview sounds or pick a preset. Click the speaker button to mute them.

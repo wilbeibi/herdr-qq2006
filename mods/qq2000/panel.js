@@ -5,6 +5,7 @@ import { div, image, svg } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import {
   spaces,
+  machines,
   agents,
   terminals,
   panes,
@@ -58,6 +59,19 @@ function statusTag(st) {
   return { text: "[空闲]", color: C.sub };
 }
 
+// One drawer per machine, this computer first: `machines()`, so a machine with no
+// space keeps its drawer, plus any machine only a space names.
+function machineGroups(allSpaces, allMachines) {
+  const groups = new Map([[null, { name: null, layout: "ready", spaces: [] }]]);
+  for (const m of allMachines) groups.set(m.name ?? null, { name: m.name ?? null, layout: m.layout, spaces: [] });
+  for (const s of allSpaces) {
+    const name = s.machine ?? null;
+    if (!groups.has(name)) groups.set(name, { name, layout: "unavailable", spaces: [] });
+    groups.get(name).spaces.push(s);
+  }
+  return [...groups.values()];
+}
+
 export default class QQPanel {
   init(_p, _cx) {
     this.open = {
@@ -67,6 +81,7 @@ export default class QQPanel {
       settled: false,
     };
     this.openGroups = new Set(); // space ids showing their members
+    this.foldedMachines = new Set(); // machine names ("" here) hiding their groups
     this.prev = null;
     if (!checking()) {
       const now = Date.now();
@@ -117,7 +132,7 @@ export default class QQPanel {
     if (play) sfx(play);
   }
 
-  drawerHeader(id, label, countText, open, alert, onToggle, action) {
+  drawerHeader(id, label, countText, open, alert, onToggle, action, dim = false) {
     return h_flex()
       .id(`qq-grp-${id}`)
       .w_full()
@@ -156,7 +171,7 @@ export default class QQPanel {
               .flex_1()
               .min_w(0)
               .truncate()
-              .text_color(alert ? C.flashText : C.text)
+              .text_color(alert ? C.flashText : dim ? C.dim : C.text)
               .child(label),
           )
           .child(
@@ -170,9 +185,10 @@ export default class QQPanel {
       );
   }
 
-  newSpaceBtn() {
+  // `machine`: where the group goes ("" here). Without it Herdr picks the shown space's machine.
+  newSpaceBtn(machine) {
     return div()
-      .id("qq-grp-new-space")
+      .id(machine === undefined ? "qq-grp-new-space" : `qq-grp-new-space-${machine}`)
       .w(u(16))
       .h(u(16))
       .flex_none()
@@ -182,12 +198,12 @@ export default class QQPanel {
       .rounded(2)
       .cursor_pointer()
       .hover((s) => s.bg("#b7d6f5"))
-      .tooltip("创建一个群")
+      .tooltip(machine ? `在 ${machine} 上创建一个群` : "创建一个群")
       .on_mouse_down("left", (_e, cx) => cx.stop_propagation())
       .on_click((_e, cx) => {
         cx.stop_propagation();
         sfx("global");
-        run("space.new", {});
+        run("space.new", machine === undefined ? {} : { machine });
       })
       .child(svg(`${ASSETS}/icons/ctl-plus.svg`).w(u(9)).h(u(9)).text_color(C.frameOuter));
   }
@@ -332,7 +348,7 @@ export default class QQPanel {
           .text_color(isSel ? C.listSelText : C.text)
           .child(sessionLabel(tab, pane) || agent.program?.name || agent.app || "好友"),
       )
-      // The group row names its machine; an agent can be on another one (hc run --on).
+      // The drawer names the group's machine; an agent can be on another one (hc run --on).
       .when(host !== (sp.machine ?? null), (el) =>
         el.child(div().flex_none().text_color(isSel ? "#dceeff" : C.dim).child(hostName(host))),
       )
@@ -344,11 +360,32 @@ export default class QQPanel {
       );
   }
 
+  // A machine's groups. A folded drawer lights up when an agent in it waits for a reply.
+  renderMachine({ name, layout, spaces: list }, groupRows, waiting) {
+    const key = name ?? "";
+    const open = !this.foldedMachines.has(key);
+    const ready = layout === "ready";
+    const suffix = ready ? "" : layout === "loading" ? " (登录中...)" : " (离线)";
+    const header = this.drawerHeader(
+      `machine-${key}`,
+      `${name === null ? "我的QQ群" : `${name} 的QQ群`}${suffix}`,
+      `[${list.length}]`,
+      open,
+      !open && waiting.some((x) => list.some((sp) => sp.id === x.agent.space)),
+      () => {
+        if (!this.foldedMachines.delete(key)) this.foldedMachines.add(key);
+      },
+      ready ? this.newSpaceBtn(key) : null,
+      !ready,
+    );
+    return open ? [header, ...groupRows(list)] : [header];
+  }
+
   // A space as a QQ group: clicking another group shows it and its members,
   // clicking the shown one folds or unfolds them. The arrow only folds.
-  renderGroup(sp, idx, icon, members, multiHost) {
+  renderGroup(sp, icon, members) {
     const open = this.openGroups.has(sp.id);
-    const rows = [this.renderSpaceRow(sp, idx, icon, members, open, multiHost)];
+    const rows = [this.renderSpaceRow(sp, icon, members, open)];
     if (!open) return rows;
     if (members.length) return rows.concat(members.map((it) => this.renderMemberRow(it, sp)));
     return rows.concat(
@@ -356,15 +393,14 @@ export default class QQPanel {
     );
   }
 
-  renderSpaceRow(sp, idx, icon, members, open, multiHost) {
-    const where = [multiHost ? hostName(sp.machine) : "", sp.branch].filter(Boolean).join(" · ");
+  renderSpaceRow(sp, icon, members, open) {
     const active = Boolean(sp.active);
     // Unread: agents waiting for a reply (blocked) or finished unseen (done).
     const blocked = members.some((x) => x.effStatus === "blocked");
     const unread = members.filter((x) => x.effStatus === "blocked" || x.effStatus === "done").length;
     const activeCount = members.filter((x) => x.effStatus !== "idle").length;
     return h_flex()
-      .id(`qq-sp-${idx}-${sp.id}`)
+      .id(`qq-sp-${sp.id}`)
       .w_full()
       .pl(u(3))
       .pr(u(8))
@@ -445,14 +481,14 @@ export default class QQPanel {
                   .child(`[${activeCount}/${members.length}]`),
               ),
           )
-          .when(Boolean(where), (el) =>
+          .when(Boolean(sp.branch), (el) =>
             el.child(
               div()
                 .w_full()
                 .truncate()
                 .text_size(u(12))
                 .text_color(active ? "#cde4ff" : C.dim)
-                .child(where),
+                .child(sp.branch),
             ),
           ),
       );
@@ -486,8 +522,6 @@ export default class QQPanel {
     const qunById = qunIcons(allSpaces.map((s) => s.id));
     const tabById = new Map();
     for (const s of allSpaces) for (const t of s.tabs ?? []) tabById.set(t.id, t);
-
-    const multiHost = allSpaces.some((s) => s.machine) || allAgents.some((a) => hostOf(a.address));
 
     const items = allAgents.map((a) => {
       const term = termByAddr.get(a.address);
@@ -653,6 +687,17 @@ export default class QQPanel {
           ),
       );
 
+    const groups = machineGroups(allSpaces, machines() ?? []);
+    const grouped = groups.length > 1;
+    const groupRows = (list) =>
+      list.flatMap((sp) =>
+        this.renderGroup(
+          sp,
+          qunById.get(sp.id),
+          items.filter((x) => x.agent.space === sp.id),
+        ),
+      );
+
     // 3. Scrollable Buddy List
     const listArea = v_flex()
       .id("qq-buddy-list")
@@ -697,29 +742,21 @@ export default class QQPanel {
                 .child("暂无在线 Agent，点右上角[+ 新聊天]新建"),
             ),
       )
-      .child(
-        this.drawerHeader(
-          "spaces",
-          "QQ群 / 空间",
-          `[${allSpaces.length}]`,
-          this.open.spaces,
-          false,
-          () => (this.open.spaces = !this.open.spaces),
-          this.newSpaceBtn(),
-        ),
-      )
-      .when(this.open.spaces, (el) =>
-        el.children(
-          allSpaces.flatMap((sp, i) =>
-            this.renderGroup(
-              sp,
-              i,
-              qunById.get(sp.id),
-              items.filter((x) => x.agent.space === sp.id),
-              multiHost,
-            ),
-          ),
-        ),
+      .children(
+        grouped
+          ? groups.flatMap((g) => this.renderMachine(g, groupRows, waiting))
+          : [
+              this.drawerHeader(
+                "spaces",
+                "QQ群 / 空间",
+                `[${allSpaces.length}]`,
+                this.open.spaces,
+                false,
+                () => (this.open.spaces = !this.open.spaces),
+                this.newSpaceBtn(),
+              ),
+              ...(this.open.spaces ? groupRows(allSpaces) : []),
+            ],
       )
       .when(settledTabs.length > 0, (el) =>
         el
@@ -766,7 +803,7 @@ export default class QQPanel {
             ),
           ),
       )
-      .when(this.open.spaces, (el) =>
+      .when(grouped || this.open.spaces, (el) =>
         el.child(
           div()
             .id("qq-spaces-blank")
