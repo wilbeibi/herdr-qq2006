@@ -119,6 +119,12 @@ export function wrapText(text, max = 56) {
   let line = "";
   let width = 0;
   for (const ch of text) {
+    if (ch === "\n") {
+      out.push(line);
+      line = "";
+      width = 0;
+      continue;
+    }
     const w = colsOf(ch);
     if (width + w > max && !"，。、；：？！）」』”".includes(ch)) {
       const cut = w === 1 && ch !== " " ? line.lastIndexOf(" ") + 1 : 0;
