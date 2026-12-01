@@ -37,7 +37,7 @@ Give your coding agent this instruction.
 
 > Upgrade the `qq2000` layout of Herdr Desktop to the latest release of `https://github.com/wilbeibi/herdr-qq2000`. Follow the "Upgrade" section of that release's README.
 
-To upgrade by hand, run the commands under "Install manually" again. They replace the installed files in place and delete the files the release no longer has. Do not install a second copy under another name. Your avatar choices and sound preset stay, because Herdr stores them outside the layout's folders.
+To upgrade by hand, run the commands under "Install manually" again. They replace the installed files in place and delete the files the release no longer has. Do not install a second copy under another name. Your avatar choices, sound preset and text size stay, because Herdr stores them outside the layout's folders.
 
 The layout tells you when a newer release exists.
 
