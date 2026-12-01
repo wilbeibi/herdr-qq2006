@@ -15,7 +15,7 @@ An early-2000s Tencent QQ (QQ 2000 / QQ 2003 / QQ 2006) retro messenger layout f
   - Sunken scrollable buddy list (`#f5faff`) with collapsible accordion drawers (`23px` gradient `#eff7ff` → `#c2dbf5` with green circular open/close arrows):
     - `等待回复` (warm gold `#fff8db` → `#ffe49e` banner, shown only when agents need you)
     - `我的好友 (Agents)` (`[online/total]`)
-    - `QQ群 / 空间` (all Herdr spaces: a `16×16` two-person group sprite per row, one of 8 recolors `qun-0..7.png` picked from the space id with no repeats up to 8 spaces, branch/machine subtitle, unread dot; the shown one has the blue selection background)
+    - `QQ群 / 空间` (header `+` creates a space, `space.new`; all Herdr spaces: a `16×16` two-person group sprite per row, one of 8 recolors `qun-0..7.png` picked from the space id with no repeats up to 8 spaces, branch/machine subtitle, unread dot; the shown one has the blue selection background)
     - `已收起会话` (settled tabs, collapsed by default)
   - Bottom `34px` control strip (`#deecfa` → `#b4d0ee`): original `65×24` green glossy `菜单` button, `查找` (Command Palette), blue horn (jumps to next waiting agent or auditions `msg.mp3`), and speaker mute toggle.
 - **Right column (`work`):**

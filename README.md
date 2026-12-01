@@ -33,7 +33,7 @@ herdr-app do layout.switch '{"name":"qq2000"}'
 
 ## Use the layout
 
-- **Create a space.** Expand `QQ群 / 空间`, right-click the blank area below the list, and choose `创建一个群`.
+- **Create a space.** Click `+` on the `QQ群 / 空间` header, or right-click the blank area below the expanded list and choose `创建一个群`.
 - **Try the QQ sounds.** Open `菜单` to preview sounds or pick a preset. Click the speaker button to mute them.
 - **Switch layouts.** Open `菜单` → `切换皮肤 / 布局` and select a layout by name.
 

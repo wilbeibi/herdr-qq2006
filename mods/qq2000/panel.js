@@ -1,7 +1,7 @@
 // Classic Tencent QQ 2000 / QQ 2006 Main Buddy Panel (left sidebar)
 // powered by authentic original QQ sprites, 40x40 avatars, and classic sound effects!
 
-import { div, image } from "gpui-kit";
+import { div, image, svg } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import {
   spaces,
@@ -107,7 +107,7 @@ export default class QQPanel {
     if (play) sfx(play);
   }
 
-  drawerHeader(id, label, countText, open, alert, onToggle) {
+  drawerHeader(id, label, countText, open, alert, onToggle, action) {
     return h_flex()
       .id(`qq-grp-${id}`)
       .w_full()
@@ -155,8 +155,31 @@ export default class QQPanel {
               .text_size(12)
               .text_color(alert ? C.flashText : C.sub)
               .child(countText),
-          ),
+          )
+          .when(Boolean(action), (el) => el.child(action)),
       );
+  }
+
+  newSpaceBtn() {
+    return div()
+      .id("qq-grp-new-space")
+      .w(16)
+      .h(16)
+      .flex_none()
+      .flex()
+      .items_center()
+      .justify_center()
+      .rounded(2)
+      .cursor_pointer()
+      .hover((s) => s.bg("#b7d6f5"))
+      .tooltip("创建一个群")
+      .on_mouse_down("left", (_e, cx) => cx.stop_propagation())
+      .on_click((_e, cx) => {
+        cx.stop_propagation();
+        sfx("global");
+        run("space.new", {});
+      })
+      .child(svg(`${ASSETS}/icons/ctl-plus.svg`).w(9).h(9).text_color(C.frameOuter));
   }
 
   renderAgentRow(it, idx) {
@@ -539,6 +562,7 @@ export default class QQPanel {
           this.open.spaces,
           false,
           () => (this.open.spaces = !this.open.spaces),
+          this.newSpaceBtn(),
         ),
       )
       .when(this.open.spaces, (el) =>
