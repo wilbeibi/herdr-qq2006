@@ -8,6 +8,7 @@ import { h_flex, v_flex } from "gpui-base";
 import { panes, terminals, spaces, agents, props, run, notify } from "herdr";
 import {
   C,
+  u,
   qqRoot,
   gradLayer,
   winCtrl,
@@ -32,8 +33,8 @@ export default class QQChatHeader {
   toolBtn(id, imgFile, tip, onClick) {
     return div()
       .id(id)
-      .w(22)
-      .h(22)
+      .w(u(22))
+      .h(u(22))
       .flex_none()
       .flex()
       .items_center()
@@ -80,7 +81,7 @@ export default class QQChatHeader {
     const titleBar = h_flex()
       .id(`qq-ch-tb-${id}`)
       .w_full()
-      .h(24)
+      .h(u(24))
       .flex_none()
       .relative()
       .overflow_hidden()
@@ -105,8 +106,8 @@ export default class QQChatHeader {
         h_flex()
           .relative()
           .size_full()
-          .px(6)
-          .gap(6)
+          .px(u(6))
+          .gap(u(6))
           .items_center()
           .child(qqImg("qq.png", 16))
           .child(
@@ -114,7 +115,7 @@ export default class QQChatHeader {
               .flex_1()
               .min_w(0)
               .truncate()
-              .text_size(12)
+              .text_size(u(12))
               .text_color(C.white)
               .child(titleStr),
           )
@@ -122,11 +123,11 @@ export default class QQChatHeader {
             el.child(
               h_flex()
                 .flex_none()
-                .px(5)
+                .px(u(5))
                 .py(1)
                 .rounded(2)
                 .bg(effStatus === "blocked" ? "#ffeb99" : "#11468a")
-                .text_size(12)
+                .text_size(u(12))
                 .text_color(effStatus === "blocked" ? C.flashText : "#d6ecff")
                 .child(statusBadge)
                 .when(effStatus === "working", (b) => b.child(typingDots())),
@@ -135,7 +136,7 @@ export default class QQChatHeader {
           .child(
             h_flex()
               .flex_none()
-              .gap(2)
+              .gap(u(2))
               .items_center()
               .child(winCtrl(`qq-min-${id}`, "min", () => run("tab.settle", { id: p?.tab }), "最小化 (收起标签)"))
               .child(
@@ -171,9 +172,9 @@ export default class QQChatHeader {
       .w_full()
       .flex_1()
       .min_h(0)
-      .px(6)
-      .py(3)
-      .gap(6)
+      .px(u(6))
+      .py(u(3))
+      .gap(u(6))
       .items_center()
       .bg(C.frameFace)
       .border_b(1)
@@ -193,8 +194,8 @@ export default class QQChatHeader {
           .flex_1()
           .min_w(0)
           .h_full()
-          .px(7)
-          .py(2)
+          .px(u(7))
+          .py(u(2))
           .justify_center()
           .bg(need ? "#fff3cc" : C.noticeBg)
           .border(1)
@@ -204,7 +205,7 @@ export default class QQChatHeader {
           .child(
             h_flex()
               .w_full()
-              .gap(4)
+              .gap(u(4))
               .items_center()
               .child(qqImg("security.png", 12))
               .child(
@@ -212,7 +213,7 @@ export default class QQChatHeader {
                   .flex_1()
                   .min_w(0)
                   .truncate()
-                  .text_size(12)
+                  .text_size(u(12))
                   .text_color(need ? C.flashText : C.text)
                   .child(leadLine),
               ),
@@ -222,7 +223,7 @@ export default class QQChatHeader {
               div()
                 .w_full()
                 .truncate()
-                .text_size(12)
+                .text_size(u(12))
                 .text_color(C.noticeText)
                 .child(detailLine),
             ),
@@ -231,7 +232,7 @@ export default class QQChatHeader {
       .child(
         h_flex()
           .flex_none()
-          .gap(2)
+          .gap(u(2))
           .items_center()
           .child(
             this.toolBtn(`qq-face-${id}`, "tb-face.png", "发送经典表情 (试听滴滴滴滴)", () => {

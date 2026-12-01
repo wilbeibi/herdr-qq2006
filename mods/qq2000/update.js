@@ -4,7 +4,7 @@
 import { div } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import { props, run, knownAgents, closeOverlay, appHome, checking } from "herdr";
-import { C, qqRoot, bevel, gradLayer, qqImg, qqButton, winCtrl, sfx } from "./kit.js";
+import { C, u, qqRoot, bevel, gradLayer, qqImg, qqButton, winCtrl, sfx } from "./kit.js";
 import { VERSION, REPO_URL, newerTag } from "./version.js";
 
 /**
@@ -65,7 +65,7 @@ export default class QQUpdate {
 
     const titleBar = h_flex()
       .w_full()
-      .h(22)
+      .h(u(22))
       .flex_none()
       .relative()
       .overflow_hidden()
@@ -76,11 +76,11 @@ export default class QQUpdate {
         h_flex()
           .relative()
           .size_full()
-          .px(6)
-          .gap(5)
+          .px(u(6))
+          .gap(u(5))
           .items_center()
           .child(qqImg("qq.png", 14))
-          .child(div().flex_1().min_w(0).truncate().text_size(12).text_color(C.white).child("QQ 升级提示"))
+          .child(div().flex_1().min_w(0).truncate().text_size(u(12)).text_color(C.white).child("QQ 升级提示"))
           .child(winCtrl("qq-up-close", "close", close, "以后再说")),
       );
 
@@ -95,9 +95,9 @@ export default class QQUpdate {
     const body = h_flex()
       .flex_1()
       .w_full()
-      .px(12)
-      .py(10)
-      .gap(10)
+      .px(u(12))
+      .py(u(10))
+      .gap(u(10))
       .items_start()
       .bg(C.listBg)
       .child(qqImg("qq.png", 32))
@@ -105,15 +105,15 @@ export default class QQUpdate {
         v_flex()
           .flex_1()
           .min_w(0)
-          .gap(4)
-          .child(div().text_size(12).text_color(C.text).child(`发现新版本 ${latest}`))
-          .child(div().text_size(12).text_color(C.sub).child(`您现在使用的是 v${VERSION}。`))
-          .child(div().text_size(12).text_color(C.sub).child(how)),
+          .gap(u(4))
+          .child(div().text_size(u(12)).text_color(C.text).child(`发现新版本 ${latest}`))
+          .child(div().text_size(u(12)).text_color(C.sub).child(`您现在使用的是 v${VERSION}。`))
+          .child(div().text_size(u(12)).text_color(C.sub).child(how)),
       );
 
     const buttons = h_flex()
       .w_full()
-      .h(36)
+      .h(u(36))
       .flex_none()
       .relative()
       .overflow_hidden()
@@ -124,13 +124,13 @@ export default class QQUpdate {
         h_flex()
           .relative()
           .size_full()
-          .px(10)
-          .gap(8)
+          .px(u(10))
+          .gap(u(8))
           .items_center()
           .child(
             div()
               .id("qq-up-notes")
-              .text_size(12)
+              .text_size(u(12))
               .text_color(C.titleMid)
               .cursor_pointer()
               .hover((s) => s.text_color(C.titleBot))

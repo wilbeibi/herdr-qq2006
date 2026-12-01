@@ -2,9 +2,25 @@
 
 import { div } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { spaces, agents, terminals, panes, focused, run, checking, shared, setShared, window as appWindow } from "herdr";
+import {
+  spaces,
+  agents,
+  terminals,
+  panes,
+  focused,
+  run,
+  checking,
+  shared,
+  setShared,
+  layout,
+  window as appWindow,
+} from "herdr";
 import {
   C,
+  MOD,
+  u,
+  readSize,
+  inQQ,
   qqRoot,
   bevel,
   gradLayer,
@@ -23,6 +39,7 @@ import {
   openQQUpdate,
 } from "./kit.js";
 import { LATEST_URL, UpdateWatch, newerTag } from "./version.js";
+import { BASE, fitLayout } from "./size.js";
 
 // When GitHub last answered. Stored, because this copy restarts on every layout switch and saved file.
 const CHECKED_KEY = "qq2000.updateCheckedAt";
@@ -36,6 +53,7 @@ function clockText(d) {
 export default class QQStatus {
   init(_p, cx) {
     this.now = new Date();
+    this.fitted = null; // the text size the layout was last fitted for. null: not looked at yet.
     if (checking()) return;
     this.watch = new UpdateWatch();
     cx.timer.every(30000, (c) => {
@@ -69,12 +87,31 @@ export default class QQStatus {
     });
   }
 
+  /**
+   * Gives this mod's blocks the room the picked text size needs, by rewriting the shown layout (size.js
+   * fitLayout). The status bar is the one copy that does: a layout has one.
+   * A start at the standard size rewrites nothing, so heights someone gave the bars by hand stay until
+   * they pick a size.
+   */
+  fitBlocks(size, cx) {
+    const picked = this.fitted !== null;
+    this.fitted = size;
+    if ((!picked && size === BASE) || !inQQ()) return;
+    cx.spawn(async () => {
+      const next = fitLayout(layout(), MOD, size);
+      if (next) run("layout.set", { layout: next });
+    });
+  }
+
   well(el, flex = false) {
-    const w = bevel("well", el, { bg: C.frameLight, pad: [0, 6] }).h(20);
+    const w = bevel("well", el, { bg: C.frameLight, pad: [0, 6] }).h(u(20));
     return flex ? w.flex_1().min_w(0) : w.flex_none();
   }
 
-  render(_cx) {
+  render(cx) {
+    const size = readSize();
+    if (size !== this.fitted && !checking()) this.fitBlocks(size, cx);
+
     const allAgents = agents() ?? [];
     const termByAddr = new Map((terminals() ?? []).map((t) => [t.address, t]));
     const allSpaces = spaces() ?? [];
@@ -101,7 +138,7 @@ export default class QQStatus {
       h_flex()
         .id("qq-st-alert")
         .h_full()
-        .gap(5)
+        .gap(u(5))
         .items_center()
         .cursor_pointer()
         .on_click(() => {
@@ -115,7 +152,7 @@ export default class QQStatus {
         .child(qqImg(waitCount > 0 ? "horn.png" : "qq.png", 14))
         .child(
           div()
-            .text_size(12)
+            .text_size(u(12))
             .text_color(waitCount > 0 ? C.busy : workCount > 0 ? C.online : C.text)
             .when(waitCount > 0, (el) => el.loop("opacity", { from: 0.45, to: 1, period: 700 }))
             .child(
@@ -137,16 +174,16 @@ export default class QQStatus {
           .h_full()
           .w_full()
           .items_center()
-          .text_size(12)
+          .text_size(u(12))
           .text_color(C.online)
           .child(
             div()
               .min_w(0)
-              .max_w(144)
+              .max_w(u(144))
               .truncate()
               .child(sessionLabel(peerTab, pane ?? peer)),
           )
-          .child(div().flex_none().pl(4).child("正在输入"))
+          .child(div().flex_none().pl(u(4)).child("正在输入"))
           .child(typingDots()),
       )
         .flex_initial()
@@ -157,13 +194,13 @@ export default class QQStatus {
         .h_full()
         .w_full()
         .items_center()
-        .gap(6)
+        .gap(u(6))
         .child(
           div()
             .flex_1()
             .min_w(0)
             .truncate()
-            .text_size(12)
+            .text_size(u(12))
             .text_color(C.sub)
             .child(
               activeSpace
@@ -183,16 +220,16 @@ export default class QQStatus {
           .id("qq-st-model")
           .h_full()
           .w_full()
-          .gap(5)
+          .gap(u(5))
           .items_center()
           .tooltip(model ? `${program.name} · ${model}` : program.name)
           .when(Boolean(program.icon), (el) => el.child(programIcon(program)))
           .child(
             div()
               .min_w(0)
-              .max_w(144)
+              .max_w(u(144))
               .truncate()
-              .text_size(12)
+              .text_size(u(12))
               .text_color(C.text)
               .child(model || program.name),
           ),
@@ -203,7 +240,7 @@ export default class QQStatus {
     const rightWell = this.well(
       h_flex()
         .h_full()
-        .gap(6)
+        .gap(u(6))
         .items_center()
         .child(
           div()
@@ -221,7 +258,7 @@ export default class QQStatus {
         )
         .child(
           div()
-            .text_size(12)
+            .text_size(u(12))
             .text_color(C.text)
             .child(clockText(this.now ?? new Date())),
         ),
@@ -240,8 +277,8 @@ export default class QQStatus {
           h_flex()
             .relative()
             .size_full()
-            .px(4)
-            .gap(4)
+            .px(u(4))
+            .gap(u(4))
             .items_center()
             .child(alertWell)
             .when(Boolean(typingWell), (el) => el.child(typingWell))

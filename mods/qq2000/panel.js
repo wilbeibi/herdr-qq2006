@@ -21,6 +21,7 @@ import {
 import {
   C,
   ASSETS,
+  u,
   qqRoot,
   bevel,
   gradLayer,
@@ -46,6 +47,7 @@ import {
   sfx,
   openQQMenu,
 } from "./kit.js";
+import { mainMenuHeight } from "./menu.js";
 
 const RANK = { blocked: 4, done: 3, working: 2, idle: 1 };
 
@@ -119,7 +121,7 @@ export default class QQPanel {
     return h_flex()
       .id(`qq-grp-${id}`)
       .w_full()
-      .h(23)
+      .h(u(23))
       .flex_none()
       .relative()
       .overflow_hidden()
@@ -145,8 +147,8 @@ export default class QQPanel {
           .relative()
           .w_full()
           .h_full()
-          .px(6)
-          .gap(5)
+          .px(u(6))
+          .gap(u(5))
           .items_center()
           .child(qqImg(open ? "group-open.png" : "group-close.png", 13))
           .child(
@@ -160,7 +162,7 @@ export default class QQPanel {
           .child(
             div()
               .flex_none()
-              .text_size(12)
+              .text_size(u(12))
               .text_color(alert ? C.flashText : C.sub)
               .child(countText),
           )
@@ -171,8 +173,8 @@ export default class QQPanel {
   newSpaceBtn() {
     return div()
       .id("qq-grp-new-space")
-      .w(16)
-      .h(16)
+      .w(u(16))
+      .h(u(16))
       .flex_none()
       .flex()
       .items_center()
@@ -187,7 +189,7 @@ export default class QQPanel {
         sfx("global");
         run("space.new", {});
       })
-      .child(svg(`${ASSETS}/icons/ctl-plus.svg`).w(9).h(9).text_color(C.frameOuter));
+      .child(svg(`${ASSETS}/icons/ctl-plus.svg`).w(u(9)).h(u(9)).text_color(C.frameOuter));
   }
 
   // The hover card: what the row cuts off, and where the agent works.
@@ -217,9 +219,9 @@ export default class QQPanel {
     return h_flex()
       .id(`qq-ag-${idx}-${agent.address}`)
       .w_full()
-      .px(8)
-      .py(5)
-      .gap(8)
+      .px(u(8))
+      .py(u(5))
+      .gap(u(8))
       .items_center()
       .bg(isSel ? C.listSelBg : flash ? "#fff9e0" : C.listBg)
       .border_b(1)
@@ -246,7 +248,7 @@ export default class QQPanel {
           .child(
             h_flex()
               .w_full()
-              .gap(4)
+              .gap(u(4))
               .items_center()
               .child(
                 div()
@@ -259,7 +261,7 @@ export default class QQPanel {
               .child(
                 div()
                   .flex_none()
-                  .text_size(12)
+                  .text_size(u(12))
                   .text_color(isSel ? "#ffe58f" : tag.color)
                   .child(tag.text),
               ),
@@ -268,14 +270,14 @@ export default class QQPanel {
             el.child(
               h_flex()
                 .w_full()
-                .gap(4)
+                .gap(u(4))
                 .items_center()
                 .child(
                   div()
                     .flex_1()
                     .min_w(0)
                     .truncate()
-                    .text_size(12)
+                    .text_size(u(12))
                     .text_color(isSel ? "#dceeff" : need ? C.flashText : C.sub)
                     .child(subText),
                 )
@@ -283,7 +285,7 @@ export default class QQPanel {
                   line.child(
                     div()
                       .flex_none()
-                      .text_size(12)
+                      .text_size(u(12))
                       .text_color(isSel ? "#dceeff" : C.dim)
                       .child(host),
                   ),
@@ -309,10 +311,10 @@ export default class QQPanel {
     return h_flex()
       .id(`qq-mem-${sp.id}-${agent.address}`)
       .w_full()
-      .pl(27)
-      .pr(8)
-      .py(3)
-      .gap(6)
+      .pl(u(27))
+      .pr(u(8))
+      .py(u(3))
+      .gap(u(6))
       .items_center()
       .bg(isSel ? C.listSelBg : flash ? "#fff9e0" : C.listBg)
       .border_b(1)
@@ -350,7 +352,7 @@ export default class QQPanel {
     if (!open) return rows;
     if (members.length) return rows.concat(members.map((it) => this.renderMemberRow(it, sp)));
     return rows.concat(
-      div().pl(27).pr(8).py(3).text_color(C.dim).child("群里还没有 Agent"),
+      div().pl(u(27)).pr(u(8)).py(u(3)).text_color(C.dim).child("群里还没有 Agent"),
     );
   }
 
@@ -364,10 +366,10 @@ export default class QQPanel {
     return h_flex()
       .id(`qq-sp-${idx}-${sp.id}`)
       .w_full()
-      .pl(3)
-      .pr(8)
-      .py(4)
-      .gap(4)
+      .pl(u(3))
+      .pr(u(8))
+      .py(u(4))
+      .gap(u(4))
       .items_center()
       .bg(active ? C.listSelBg : C.listBg)
       .border_b(1)
@@ -383,8 +385,8 @@ export default class QQPanel {
       .child(
         div()
           .id(`qq-sp-fold-${sp.id}`)
-          .w(13)
-          .h(16)
+          .w(u(13))
+          .h(u(16))
           .flex_none()
           .flex()
           .items_center()
@@ -396,8 +398,8 @@ export default class QQPanel {
           })
           .child(
             svg(`${ASSETS}/icons/${open ? "tri-down" : "tri-right"}.svg`)
-              .w(9)
-              .h(9)
+              .w(u(9))
+              .h(u(9))
               .text_color(active ? C.listSelText : C.sub),
           ),
       )
@@ -409,7 +411,7 @@ export default class QQPanel {
           .child(
             h_flex()
               .w_full()
-              .gap(4)
+              .gap(u(4))
               .items_center()
               .child(
                 div()
@@ -423,14 +425,14 @@ export default class QQPanel {
                 el.child(
                   h_flex()
                     .flex_none()
-                    .h(14)
-                    .min_w(14)
-                    .px(4)
+                    .h(u(14))
+                    .min_w(u(14))
+                    .px(u(4))
                     .items_center()
                     .justify_center()
-                    .rounded(7)
+                    .rounded(u(14) / 2)
                     .bg(blocked ? C.busy : C.done)
-                    .text_size(11)
+                    .text_size(u(11))
                     .text_color("#ffffff")
                     .child(String(unread)),
                 ),
@@ -438,7 +440,7 @@ export default class QQPanel {
               .child(
                 div()
                   .flex_none()
-                  .text_size(12)
+                  .text_size(u(12))
                   .text_color(active ? "#d0e7ff" : C.dim)
                   .child(`[${activeCount}/${members.length}]`),
               ),
@@ -448,7 +450,7 @@ export default class QQPanel {
               div()
                 .w_full()
                 .truncate()
-                .text_size(12)
+                .text_size(u(12))
                 .text_color(active ? "#cde4ff" : C.dim)
                 .child(where),
             ),
@@ -459,8 +461,8 @@ export default class QQPanel {
   serviceBtn(id, imgFile, tip, onClick) {
     return div()
       .id(id)
-      .w(20)
-      .h(20)
+      .w(u(20))
+      .h(u(20))
       .flex()
       .items_center()
       .justify_center()
@@ -524,7 +526,7 @@ export default class QQPanel {
     // 1. Classic Glossy QQ Title Bar
     const header = h_flex()
       .w_full()
-      .h(28)
+      .h(u(28))
       .flex_none()
       .relative()
       .overflow_hidden()
@@ -536,9 +538,9 @@ export default class QQPanel {
           .relative()
           .w_full()
           .h_full()
-          .pl(mac ? 72 : 8)
-          .pr(8)
-          .gap(5)
+          .pl(mac ? 72 : u(8)) // 72: room for the three window buttons macOS draws, which do not grow
+          .pr(u(8))
+          .gap(u(5))
           .items_center()
           .child(qqImg("qq.png", 18))
           .child(
@@ -546,14 +548,14 @@ export default class QQPanel {
               .flex_1()
               .min_w(0)
               .truncate()
-              .text_size(12)
+              .text_size(u(12))
               .text_color(C.white)
               .child("QQ 2006"),
           )
           .child(
             div()
               .flex_none()
-              .text_size(12)
+              .text_size(u(12))
               .text_color("#d7ecff")
               .child("在线"),
           ),
@@ -572,34 +574,34 @@ export default class QQPanel {
         h_flex()
           .relative()
           .w_full()
-          .px(8)
-          .pt(7)
-          .pb(4)
-          .gap(8)
+          .px(u(8))
+          .pt(u(7))
+          .pb(u(4))
+          .gap(u(8))
           .items_center()
           .child(
             div()
               .relative()
               .flex_none()
-              .w(40)
-              .h(40)
+              .w(u(36) + 4)
+              .h(u(36) + 4)
               .border(1)
               .border_color(C.frameDark)
               .bg(C.white)
               .p(1)
-              .child(image(`${ASSETS}/avatars/1.png`).w(36).h(36)),
+              .child(image(`${ASSETS}/avatars/1.png`).w(u(36)).h(u(36))),
           )
           .child(
             v_flex()
               .flex_1()
               .min_w(0)
-              .gap(2)
+              .gap(u(2))
               .child(
                 h_flex()
                   .w_full()
-                  .gap(4)
+                  .gap(u(4))
                   .items_center()
-                  .child(div().flex_none().text_size(12).text_color(C.text).child(userNick()))
+                  .child(div().flex_none().text_size(u(12)).text_color(C.text).child(userNick()))
                   .child(qqIcon("level-sun", 11))
                   .child(qqIcon("level-moon", 11))
                   .child(qqIcon("level-star", 11)),
@@ -608,13 +610,13 @@ export default class QQPanel {
                 div()
                   .w_full()
                   .truncate()
-                  .text_size(12)
+                  .text_size(u(12))
                   .text_color(C.sub)
                   .child(activeSpace ? `群: ${activeSpace.name}` : "今天你写代码了吗?"),
               )
               .child(
                 h_flex()
-                  .gap(3)
+                  .gap(u(3))
                   .items_center()
                   .child(
                     this.serviceBtn("qq-svc-qzone", "qzone.png", "QQ 空间 (踩踩空间)", () => {
@@ -688,9 +690,9 @@ export default class QQPanel {
           ? el.children(items.map((it, i) => this.renderAgentRow(it, 100 + i)))
           : el.child(
               div()
-                .px(12)
-                .py(10)
-                .text_size(12)
+                .px(u(12))
+                .py(u(10))
+                .text_size(u(12))
                 .text_color(C.dim)
                 .child("暂无在线 Agent，点右上角[+ 新聊天]新建"),
             ),
@@ -737,9 +739,9 @@ export default class QQPanel {
                 h_flex()
                   .id(`qq-set-${i}-${tab.id}`)
                   .w_full()
-                  .px(10)
-                  .py(4)
-                  .gap(6)
+                  .px(u(10))
+                  .py(u(4))
+                  .gap(u(6))
                   .items_center()
                   .bg(C.listBg)
                   .border_b(1)
@@ -756,7 +758,7 @@ export default class QQPanel {
                       .flex_1()
                       .min_w(0)
                       .truncate()
-                      .text_size(12)
+                      .text_size(u(12))
                       .text_color(C.dim)
                       .child(`${tab.name} · ${space.name}`),
                   ),
@@ -770,10 +772,10 @@ export default class QQPanel {
             .id("qq-spaces-blank")
             .w_full()
             .flex_1()
-            .min_h(24)
+            .min_h(u(24))
             .on_mouse_down("right", (_e, c) => {
               c.stop_propagation();
-              openQQMenu("space-context", "pointer", { width: 152, height: 30 });
+              openQQMenu("space-context", "pointer", { width: u(152), height: u(30) });
             }),
         ),
       );
@@ -781,10 +783,10 @@ export default class QQPanel {
     // 4. Classic Bottom QQ Control Strip with REAL green glossy 菜单 button!
     const footer = h_flex()
       .w_full()
-      .h(34)
+      .h(u(34))
       .flex_none()
-      .px(5)
-      .gap(4)
+      .px(u(5))
+      .gap(u(4))
       .items_center()
       .relative()
       .overflow_hidden()
@@ -794,8 +796,8 @@ export default class QQPanel {
       .child(
         div()
           .id("qq-btn-menu")
-          .w(65)
-          .h(24)
+          .w(u(65))
+          .h(u(24))
           .flex_none()
           .cursor_pointer()
           .hover((s) => s.opacity(0.9))
@@ -804,7 +806,9 @@ export default class QQPanel {
           .on_click((e) => {
             sfx("folder");
             const pos = e?.position ?? { x: 10, y: 420 };
-            openQQMenu("main", { x: 8, y: Math.max(40, pos.y - 420) }, { width: 266, height: 416 });
+            // Above the button, and no taller than the room there: the menu's list scrolls when it is cut.
+            const height = Math.min(mainMenuHeight(), Math.max(u(120), pos.y - 44));
+            openQQMenu("main", { x: 8, y: Math.max(40, pos.y - 4 - height) }, { width: u(266), height });
           })
           .child(qqImg("menu-btn.png", 65, 24)),
       )
@@ -813,7 +817,7 @@ export default class QQPanel {
           "qq-btn-find",
           h_flex()
             .items_center()
-            .gap(3)
+            .gap(u(3))
             .child(qqImg("search.png", 14))
             .child(div().text_color(C.text).child("查找")),
           () => {
@@ -829,10 +833,10 @@ export default class QQPanel {
           "qq-btn-horn",
           h_flex()
             .items_center()
-            .gap(2)
+            .gap(u(2))
             .child(qqImg("horn.png", 15))
             .when(waiting.length > 0, (el) =>
-              el.child(div().text_size(12).text_color(C.busy).child(String(waiting.length))),
+              el.child(div().text_size(u(12)).text_color(C.busy).child(String(waiting.length))),
             ),
           () => {
             if (waiting.length > 0) {
@@ -873,7 +877,7 @@ export default class QQPanel {
           .flex_1()
           .min_h(0)
           .w_full()
-          .p(4)
+          .p(u(4))
           .bg(C.frameFace)
           .child(bevel("well", listArea, { bg: C.listBg }).size_full()),
       )
@@ -882,7 +886,7 @@ export default class QQPanel {
     return qqRoot(
       div()
         .size_full()
-        .p(2)
+        .p(u(2))
         .bg(C.frameMid)
         .child(bevel("frame", shell, { bg: C.frameFace }).size_full()),
     );

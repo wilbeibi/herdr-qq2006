@@ -5,10 +5,46 @@
 import { div, svg, image, PathBuilder, Background } from "gpui-kit";
 import { h_flex } from "gpui-base";
 import { settings, shared, setShared, playSound, openOverlay, closeOverlay, home } from "herdr";
+import { BASE, sizeOf, scaled } from "./size.js";
 
-export const ASSETS = "mods/qq2000";
+export const MOD = "qq2000";
+export const ASSETS = `mods/${MOD}`;
 export const UI_FONT = "Fusion Pixel 12px Prop zh-Hans";
 export const MONO_FONT = "Fusion Pixel 12px Term zh-Hans";
+
+// ---- Text size of the QQ interface. The terminals keep the layout's own font_size.
+
+/** Shared: the text size the person picked in the main menu (one of size.js SIZES). Only the menu writes it. */
+export const SIZE_KEY = "qq2000.size";
+
+let size = BASE;
+
+/** The picked text size. main.js reads it before a role starts and before each draw, so one draw uses one size. */
+export function readSize() {
+  size = sizeOf(shared(SIZE_KEY));
+  return size;
+}
+
+/**
+ * Runs `draw` at the standard size, then puts the picked size back: every copy of the mod in the window
+ * shares this module, and a click handler in another copy still needs the picked size.
+ */
+export function atStandardSize(draw) {
+  const picked = size;
+  size = BASE;
+  try {
+    return draw();
+  } finally {
+    size = picked;
+  }
+}
+
+/**
+ * `n` px of the 12px drawing, at the picked text size. Every length this mod draws goes through it,
+ * except 1px lines (borders, separators, the frame), which stay 1px.
+ * The helpers below take px of the 12px drawing and scale them here: pass `qqImg(file, 16)`, not `u(16)`.
+ */
+export const u = (n) => scaled(n, size);
 
 // Classic early-2000s Tencent QQ blue-silver metallic palette
 export const C = {
@@ -165,8 +201,8 @@ export function toggleMute() {
   setShared("qq2000.mute", shared("qq2000.mute") !== true);
 }
 
-// Only the QQ layout (or a clone named qq2000-*) may make QQ sounds.
-const inQQ = () => /^qq2000(-|$)/.test(shared("layout") ?? "");
+// Only the QQ layout (or a clone named qq2000-*) may make QQ sounds, or have its blocks resized.
+export const inQQ = () => /^qq2000(-|$)/.test(shared("layout") ?? "");
 
 export function sfx(name, force = false) {
   if (!inQQ()) return;
@@ -197,7 +233,7 @@ export function gradLayer(from, to, angle = 180) {
 }
 
 export function qqRoot(el) {
-  return el.font_family(UI_FONT).text_size(12).line_height("16px").text_color(C.text);
+  return el.font_family(UI_FONT).text_size(u(12)).line_height(`${u(16)}px`).text_color(C.text);
 }
 
 const BEVELS = {
@@ -226,10 +262,10 @@ export function bevel(kind, content, o = {}) {
     .flex_1()
     .min_w(0)
     .min_h(0)
-    .pt(pad[0])
-    .pb(pad[0])
-    .pl(pad[1])
-    .pr(pad[1]);
+    .pt(u(pad[0]))
+    .pb(u(pad[0]))
+    .pl(u(pad[1]))
+    .pr(u(pad[1]));
   if (o.bg) inner = inner.bg(o.bg);
   if (o.center) inner = inner.items_center().justify_center();
   inner = inner.child(content);
@@ -251,7 +287,7 @@ export function qqButton(id, content, onClick, o = {}) {
     .flex_1()
     .items_center()
     .justify_center()
-    .gap(4)
+    .gap(u(4))
     .relative()
     .overflow_hidden()
     .when(!o.bg && !active, (el) => el.child(gradLayer(C.drawerTop, C.drawerBot, 180)))
@@ -261,8 +297,8 @@ export function qqButton(id, content, onClick, o = {}) {
         .relative()
         .items_center()
         .justify_center()
-        .gap(4)
-        .px(o.px ?? 6)
+        .gap(u(4))
+        .px(u(o.px ?? 6))
         .child(typeof content === "string" ? div().text_color(o.color ?? C.text).child(content) : content),
     );
   let b = bevel(active ? "pressed" : "thinRaised", face, { bg })
@@ -271,8 +307,8 @@ export function qqButton(id, content, onClick, o = {}) {
     .cursor_pointer()
     .hover((s) => s.bg(C.drawerHoverTop))
     .on_mouse_down("left", (_e, cx) => cx.stop_propagation());
-  if (o.w) b = b.w(o.w);
-  if (o.h) b = b.h(o.h);
+  if (o.w) b = b.w(u(o.w));
+  if (o.h) b = b.h(u(o.h));
   if (o.tooltip) b = b.tooltip(o.tooltip);
   if (onClick) b = b.on_click((e, cx) => onClick(e, cx));
   return b;
@@ -290,8 +326,8 @@ export function winCtrl(id, kind, onClick, tip) {
   const [file, w, h] = CTRL_SPRITE[kind] ?? CTRL_SPRITE.close;
   let el = div()
     .id(id)
-    .w(w)
-    .h(h)
+    .w(u(w))
+    .h(u(h))
     .flex_none()
     .cursor_pointer()
     .hover((s) => s.opacity(0.85))
@@ -300,29 +336,29 @@ export function winCtrl(id, kind, onClick, tip) {
       sfx("folder");
       onClick?.(e, cx);
     })
-    .child(image(`${ASSETS}/img/${file}`).w(w).h(h));
+    .child(image(`${ASSETS}/img/${file}`).w(u(w)).h(u(h)));
   return tip ? el.tooltip(tip) : el;
 }
 
 // ---- Authentic QQ PNG Sprites & SVG Icons
 
 export function qqImg(file, w = 16, h = w) {
-  return image(`${ASSETS}/img/${file}`).flex_none().w(w).h(h);
+  return image(`${ASSETS}/img/${file}`).flex_none().w(u(w)).h(u(h));
 }
 
-/** Animated `...`, 18px wide at every step (a dot is 5px in UI_FONT at 12px), so nothing after it moves. */
-export const typingDots = () => div().flex_none().w(18).whitespace_nowrap().frames([".", "..", "..."], 400);
+/** Animated `...`, as wide at every step as three dots (a dot is 5px in UI_FONT at 12px), so nothing after it moves. */
+export const typingDots = () => div().flex_none().w(u(18)).whitespace_nowrap().frames([".", "..", "..."], 400);
 
 export function qqIcon(name, size = 16) {
-  return image(`${ASSETS}/icons/${name}.svg`).flex_none().w(size).h(size);
+  return image(`${ASSETS}/icons/${name}.svg`).flex_none().w(u(size)).h(u(size));
 }
 
 /** A program's own logo, from Herdr's program table. */
 export function programIcon(program, size = 14) {
   if (!program?.icon) return null;
   return program.tint
-    ? svg(program.icon).size(size).flex_none().text_color(C.text)
-    : image(program.icon).w(size).h(size).flex_none();
+    ? svg(program.icon).size(u(size)).flex_none().text_color(C.text)
+    : image(program.icon).w(u(size)).h(u(size)).flex_none();
 }
 
 /** The model an agent runs, or "": what it reported itself (`claude_model` for program `claude`),
@@ -393,7 +429,10 @@ const ROLE_ALIASES = {
 export const AV_IDS = [...AV_POOL, ...AV_ROLES];
 export const AV_PER_ROW = 8;
 const AV_MENU_W = 350;
-const avatarMenuHeight = (scopes) => 72 + scopes * 22 + Math.ceil(AV_IDS.length / AV_PER_ROW) * 38;
+// What menu.js avatarItems draws: a title, the scope rows, 恢复默认, two separators, and the rows of
+// avatars (a 32px picture in a 1px frame with 1px around it, 2px under each row). 2px are spare.
+const avatarMenuHeight = (scopes) =>
+  menuHeight({ titles: 1, items: scopes + 1, seps: 2 }) + Math.ceil(AV_IDS.length / AV_PER_ROW) * (u(32) + 4 + u(2)) + 2;
 
 // Chosen avatars (persisted): { term: {<address>: {id, born}}, role, model, kind: {<name>: id} }.
 // Only the picker writes it. A different shape needs a new key.
@@ -470,7 +509,7 @@ export function chooseAvatar(who, scope, id) {
 }
 
 export function avatarImg(id, { size = 16 } = {}) {
-  return image(`${ASSETS}/avatars/${id}.png`).flex_none().w(size).h(size);
+  return image(`${ASSETS}/avatars/${id}.png`).flex_none().w(u(size)).h(u(size));
 }
 
 export function qqAvatarImg(who, opts) {
@@ -485,7 +524,7 @@ export function avatarPick(who, el) {
     .on_mouse_down("right", (_e, cx) => {
       cx.stop_propagation();
       const scopes = 2 + Boolean(who.role) + Boolean(who.model);
-      openQQMenu("avatar", "pointer", { width: AV_MENU_W, height: avatarMenuHeight(scopes), who });
+      openQQMenu("avatar", "pointer", { width: u(AV_MENU_W), height: avatarMenuHeight(scopes), who });
     })
     .child(el);
 }
@@ -493,14 +532,16 @@ export function avatarPick(who, el) {
 /** Authentic 40x40 QQ avatar in classic square frame; bounces when flashing! */
 export function qqAvatar(who, { size = 26, flash = false, status = null } = {}) {
   const img = qqAvatarImg(who, { size });
+  const side = u(size); // the picture; its 1px frame is added below
+  const dot = u(7);
   const dotColor =
     status === "blocked" ? C.busy : status === "done" ? C.done : status === "working" ? C.online : null;
 
   let frame = div()
     .relative()
     .flex_none()
-    .w(size + 2)
-    .h(size + 2)
+    .w(side + 2)
+    .h(side + 2)
     .border(1)
     .border_color(flash ? C.flashBorder : "#4b7cb5")
     .bg(C.white)
@@ -511,9 +552,9 @@ export function qqAvatar(who, { size = 26, flash = false, status = null } = {}) 
           .absolute()
           .right(-1)
           .bottom(-1)
-          .w(7)
-          .h(7)
-          .rounded(3.5)
+          .w(dot)
+          .h(dot)
+          .rounded(dot / 2)
           .bg(dotColor)
           .border(1)
           .border_color(C.white),
@@ -524,8 +565,8 @@ export function qqAvatar(who, { size = 26, flash = false, status = null } = {}) 
     frame = div()
       .relative()
       .flex_none()
-      .w(size + 4)
-      .h(size + 4)
+      .w(side + 4)
+      .h(side + 4)
       .child(
         div()
           .absolute()
@@ -540,16 +581,27 @@ export function qqAvatar(who, { size = 26, flash = false, status = null } = {}) 
 
 // ---- Popup Menu helper
 
+/**
+ * The height of a popup menu with these parts, as menu.js draws them. A popup has the size it is opened
+ * with, so whoever opens one counts its parts. Each part is rounded on its own, as it is drawn: scaling
+ * the total instead comes out a few px short, and the menu grows a scrollbar.
+ */
+export function menuHeight({ items = 0, titles = 0, seps = 0 }) {
+  const edges = 2 * u(4) + 6; // the list's padding, then the 1px frame and the two bevel lines, top and bottom
+  return items * u(22) + titles * (u(16) + 2 * u(2)) + seps * (1 + 2 * u(3)) + edges;
+}
+
+/** `extra.width` and `extra.height` are px on screen: scale them with `u` or count them with `menuHeight`. */
 export function openQQMenu(kind, at, extra = {}) {
   const prev = shared("qq2000.menuOverlay");
   if (prev) closeOverlay(prev);
   const id = openOverlay({
-    mod: "qq2000",
+    mod: MOD,
     kind: "popup",
     frame: "none",
     at,
-    width: extra.width ?? 250,
-    height: extra.height ?? 360,
+    width: extra.width ?? u(250),
+    height: extra.height ?? u(360),
     props: { role: "menu", kind, ...extra },
   });
   setShared("qq2000.menuOverlay", id);
@@ -559,12 +611,12 @@ export function openQQMenu(kind, at, extra = {}) {
 /** Opens "发现新版本" for a newer release tag. One per window: opening it again replaces the open one. */
 export function openQQUpdate(latest) {
   return openOverlay({
-    mod: "qq2000",
+    mod: MOD,
     kind: "window",
     frame: "none",
     key: "qq2000.update",
-    width: 340,
-    height: 168,
+    width: u(340),
+    height: u(168),
     props: { role: "update", latest },
   });
 }

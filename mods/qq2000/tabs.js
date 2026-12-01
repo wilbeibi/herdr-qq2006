@@ -6,6 +6,8 @@ import { spaces, panes, terminals, run } from "herdr";
 import {
   C,
   ASSETS,
+  u,
+  menuHeight,
   qqRoot,
   gradLayer,
   qqButton,
@@ -47,8 +49,8 @@ export default class QQTabs {
 
       return h_flex()
         .id(`qq-tab-${idx}-${t.id}`)
-        .h(26)
-        .max_w(204)
+        .h(u(26))
+        .max_w(u(204))
         .flex_none()
         .relative()
         .overflow_hidden()
@@ -71,8 +73,8 @@ export default class QQTabs {
             .relative()
             .w_full()
             .h_full()
-            .px(6)
-            .gap(5)
+            .px(u(6))
+            .gap(u(5))
             .items_center()
             .child(avatarPick(who, qqAvatarImg(who, { size: 16 })))
             .child(
@@ -80,7 +82,7 @@ export default class QQTabs {
                 .flex_1()
                 .min_w(0)
                 .truncate()
-                .text_size(12)
+                .text_size(u(12))
                 .text_color(wait ? C.flashText : active ? C.frameOuter : C.text)
                 .child(label),
             )
@@ -88,8 +90,8 @@ export default class QQTabs {
               el.child(
                 div()
                   .flex_none()
-                  .w(6)
-                  .h(6)
+                  .w(u(6))
+                  .h(u(6))
                   .rounded(3)
                   .bg(wait ? C.busy : done ? C.done : C.online)
                   .when(wait, (dot) => dot.loop("opacity", { from: 0.25, to: 1, period: 550 })),
@@ -98,8 +100,8 @@ export default class QQTabs {
             .child(
               div()
                 .id(`qq-tab-x-${idx}-${t.id}`)
-                .w(14)
-                .h(14)
+                .w(u(14))
+                .h(u(14))
                 .flex_none()
                 .flex()
                 .items_center()
@@ -112,7 +114,7 @@ export default class QQTabs {
                   sfx("folder");
                   run("tab.close", { id: t.id });
                 })
-                .child(svg(`${ASSETS}/icons/ctl-close.svg`).w(8).h(8).text_color(C.sub)),
+                .child(svg(`${ASSETS}/icons/ctl-close.svg`).w(u(8)).h(u(8)).text_color(C.sub)),
             ),
         );
     });
@@ -121,20 +123,22 @@ export default class QQTabs {
       "qq-new-tab",
       h_flex()
         .items_center()
-        .gap(3)
-        .child(svg(`${ASSETS}/icons/ctl-plus.svg`).w(9).h(9).text_color(C.frameOuter))
-        .child(div().text_size(12).text_color(C.text).child("新聊天")),
+        .gap(u(3))
+        .child(svg(`${ASSETS}/icons/ctl-plus.svg`).w(u(9)).h(u(9)).text_color(C.frameOuter))
+        .child(div().text_size(u(12)).text_color(C.text).child("新聊天")),
       (e) => {
         sfx("folder");
         const pos = e?.position ?? { x: 340, y: 38 };
-        openQQMenu("new", { x: pos.x, y: pos.y + 8 }, { width: 224, height: 260 });
+        // A title, the shell, at most 8 agents and 新建 QQ群 under a separator (menu.js).
+        const height = menuHeight({ titles: 1, items: 10, seps: 1 });
+        openQQMenu("new", { x: pos.x, y: pos.y + 8 }, { width: u(224), height });
       },
       { h: 22, px: 6, tooltip: "新建终端或 Agent 聊天窗口" },
     );
 
     const layoutBtn = qqButton(
       "qq-switch-layout",
-      div().text_size(12).text_color(C.sub).child("换肤"),
+      div().text_size(u(12)).text_color(C.sub).child("换肤"),
       () => {
         sfx("folder");
         run("layout.switch", {});
@@ -154,16 +158,16 @@ export default class QQTabs {
           h_flex()
             .relative()
             .size_full()
-            .px(8)
-            .pt(6)
-            .gap(4)
+            .px(u(8))
+            .pt(u(6))
+            .gap(u(4))
             .items_end()
             .child(
               h_flex()
                 .flex_1()
                 .min_w(0)
                 .h_full()
-                .gap(3)
+                .gap(u(3))
                 .items_end()
                 .overflow_hidden()
                 .children(tabEls),
@@ -171,8 +175,8 @@ export default class QQTabs {
             .child(
               h_flex()
                 .flex_none()
-                .pb(4)
-                .gap(4)
+                .pb(u(4))
+                .gap(u(4))
                 .items_center()
                 .child(newBtn)
                 .child(layoutBtn),

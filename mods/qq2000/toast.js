@@ -3,7 +3,7 @@
 import { div } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import { props, closeOverlay, run, agents, terminals, spaces, panes } from "herdr";
-import { C, qqRoot, bevel, gradLayer, qqImg, winCtrl, sfx, avatarWho, qqAvatar, sessionLabel } from "./kit.js";
+import { C, u, qqRoot, bevel, gradLayer, qqImg, winCtrl, sfx, avatarWho, qqAvatar, sessionLabel } from "./kit.js";
 
 /** The agent a notification is about, or null: Herdr's agent toasts focus it when clicked. */
 function senderOf(action) {
@@ -44,7 +44,7 @@ export default class QQToast {
     const body = bodyText(p.body, from);
     const titleBar = h_flex()
       .w_full()
-      .h(22)
+      .h(u(22))
       .flex_none()
       .relative()
       .overflow_hidden()
@@ -55,11 +55,11 @@ export default class QQToast {
         h_flex()
           .relative()
           .size_full()
-          .px(6)
-          .gap(5)
+          .px(u(6))
+          .gap(u(5))
           .items_center()
           .child(qqImg("qq.png", 14))
-          .child(div().flex_1().min_w(0).truncate().text_size(12).text_color(C.white).child(from?.name ?? "QQ 系统消息"))
+          .child(div().flex_1().min_w(0).truncate().text_size(u(12)).text_color(C.white).child(from?.name ?? "QQ 系统消息"))
           .child(
             winCtrl(
               "qq-toast-close",
@@ -76,9 +76,9 @@ export default class QQToast {
       .id("qq-toast-body")
       .flex_1()
       .w_full()
-      .px(10)
-      .py(8)
-      .gap(8)
+      .px(u(10))
+      .py(u(8))
+      .gap(u(8))
       .items_center()
       .bg(isErr ? "#fff2f2" : C.noticeBg)
       .cursor_pointer()
@@ -93,10 +93,10 @@ export default class QQToast {
         v_flex()
           .flex_1()
           .min_w(0)
-          .gap(2)
-          .child(div().w_full().truncate().text_size(12).text_color(C.text).child(p.title ?? "新消息"))
+          .gap(u(2))
+          .child(div().w_full().truncate().text_size(u(12)).text_color(C.text).child(p.title ?? "新消息"))
           .when(Boolean(body), (el) =>
-            el.child(div().w_full().truncate().text_size(12).text_color(C.sub).child(body)),
+            el.child(div().w_full().truncate().text_size(u(12)).text_color(C.sub).child(body)),
           ),
       );
 
@@ -104,7 +104,7 @@ export default class QQToast {
 
     return qqRoot(
       div()
-        .when(p.fitHeight, (el) => el.w_full().min_h(72).flex_none())
+        .when(p.fitHeight, (el) => el.w_full().min_h(u(72)).flex_none())
         .when(!p.fitHeight, (el) => el.size_full())
         .bg(C.frameMid)
         .p(1)

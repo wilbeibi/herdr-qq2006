@@ -53,6 +53,7 @@ The layout tells you when a newer release exists.
 - **See who is in a group.** Click a space to open it and list its agents; click it again to fold the list. The arrow folds or unfolds without switching.
 - **Change an avatar.** Right-click an agent's avatar, choose whose avatar to change, then pick one. `恢复默认` undoes it. Label an agent's terminal with a role (`hc label t7 role=review`) and it shows that role's avatar: coder, reviewer, tester, researcher, writer, ops, designer or planner.
 - **Try the QQ sounds.** Open `菜单` to preview sounds or pick a preset. Click the speaker button to mute them.
+- **Make the text bigger.** Open `菜单` → `界面字号` and pick 12, 14, 16 or 18 px. The QQ interface grows with it. Terminal text and notifications keep their size.
 - **Switch layouts.** Open `菜单` → `切换皮肤 / 布局` and select a layout by name.
 
 <details>

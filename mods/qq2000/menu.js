@@ -8,6 +8,10 @@ import {
   C,
   AV_IDS,
   AV_PER_ROW,
+  SIZE_KEY,
+  u,
+  readSize,
+  menuHeight,
   qqRoot,
   bevel,
   gradLayer,
@@ -20,12 +24,17 @@ import {
   chooseAvatar,
   sfx,
 } from "./kit.js";
+import { SIZES, BASE } from "./size.js";
 
 const PRESETS = [
   { id: "classic", label: "经典: 完成=滴滴 / 阻塞=咳咳 / 上线=敲门", test: "msg" },
   { id: "knock", label: "敲门: 完成=咚咚咚 / 阻塞=咳咳", test: "knock" },
   { id: "quiet", label: "极简: 仅等待回复时咳咳", test: "cough" },
 ];
+
+/** The height of the main menu's popup: what render draws for it below, part for part. */
+export const mainMenuHeight = () =>
+  menuHeight({ items: 1 + 6 + PRESETS.length + SIZES.length + (layouts() ?? []).length, titles: 4, seps: 4 });
 
 export default class QQMenu {
   init(p, cx) {
@@ -49,20 +58,20 @@ export default class QQMenu {
   }
 
   sep() {
-    return div().w_full().h(1).my(3).bg(C.drawerBorder);
+    return div().w_full().h(1).my(u(3)).bg(C.drawerBorder);
   }
 
   secTitle(text) {
-    return div().px(8).py(2).text_size(12).text_color(C.dim).child(text);
+    return div().px(u(8)).py(u(2)).text_size(u(12)).text_color(C.dim).child(text);
   }
 
   item(id, iconEl, text, onClick, keepOpen = false) {
     return h_flex()
       .id(`qq-mi-${id}`)
       .w_full()
-      .h(22)
-      .px(8)
-      .gap(7)
+      .h(u(22))
+      .px(u(8))
+      .gap(u(7))
       .items_center()
       .cursor_pointer()
       .hover((s) => s.bg(C.listSelBg).text_color(C.white))
@@ -71,7 +80,7 @@ export default class QQMenu {
         if (!keepOpen) this.close();
       })
       .when(Boolean(iconEl), (el) => el.child(iconEl))
-      .child(div().flex_1().min_w(0).truncate().text_size(12).child(text));
+      .child(div().flex_1().min_w(0).truncate().text_size(u(12)).child(text));
   }
 
   newSpaceItem(id, text = "新建 QQ群 (工作空间)") {
@@ -90,9 +99,9 @@ export default class QQMenu {
       this.item(
         `av-for-${id}`,
         div()
-          .w(16)
+          .w(u(16))
           .flex_none()
-          .text_size(12)
+          .text_size(u(12))
           .child(id === scope ? "●" : "○"),
         text,
         (_e, c) => {
@@ -110,15 +119,15 @@ export default class QQMenu {
     for (let i = 0; i < AV_IDS.length; i += AV_PER_ROW) {
       items.push(
         h_flex()
-          .px(8)
-          .gap(2)
-          .pb(2)
+          .px(u(8))
+          .gap(u(2))
+          .pb(u(2))
           .children(
             AV_IDS.slice(i, i + AV_PER_ROW).map((id) =>
               div()
                 .id(`qq-av-${id}`)
-                .w(36)
-                .h(36)
+                .w(u(32) + 4)
+                .h(u(32) + 4)
                 .flex_none()
                 .p(1)
                 .border(1)
@@ -139,14 +148,14 @@ export default class QQMenu {
     items.push(this.sep());
     if (set !== null) {
       items.push(
-        this.item("av-reset", div().w(16).flex_none(), "恢复默认", () => {
+        this.item("av-reset", div().w(u(16)).flex_none(), "恢复默认", () => {
           chooseAvatar(who, scope, null);
           sfx("folder");
         }),
       );
     } else {
       items.push(
-        h_flex().w_full().h(22).px(8).pl(31).items_center().text_size(12).text_color(C.dim).child("恢复默认"),
+        h_flex().w_full().h(u(22)).px(u(8)).pl(u(31)).items_center().text_size(u(12)).text_color(C.dim).child("恢复默认"),
       );
     }
     return items;
@@ -209,6 +218,23 @@ export default class QQMenu {
         );
       }
       items.push(this.sep());
+      items.push(this.secTitle("界面字号 (终端文字不变)"));
+      const curSize = readSize();
+      for (const s of SIZES) {
+        const on = s === curSize;
+        items.push(
+          this.item(
+            `size-${s}`,
+            qqImg(on ? "qq.png" : "qzone.png", 15),
+            `${on ? "● " : ""}${s}px${s === BASE ? " (标准)" : ""}`,
+            () => {
+              sfx("folder");
+              setShared(SIZE_KEY, s);
+            },
+          ),
+        );
+      }
+      items.push(this.sep());
       items.push(this.secTitle("切换皮肤 / 布局"));
       for (const name of layouts() ?? []) {
         const active = name === curLayout;
@@ -227,7 +253,7 @@ export default class QQMenu {
     }
 
     const sidebar = v_flex()
-      .w(24)
+      .w(u(24))
       .h_full()
       .flex_none()
       .relative()
@@ -239,7 +265,7 @@ export default class QQMenu {
         v_flex()
           .relative()
           .size_full()
-          .py(8)
+          .py(u(8))
           .items_center()
           .justify_between()
           .child(qqImg("qq.png", 18))
@@ -247,10 +273,10 @@ export default class QQMenu {
             v_flex()
               .items_center()
               .gap(1)
-              .child(div().text_size(12).text_color(C.white).child("Q"))
-              .child(div().text_size(12).text_color(C.white).child("Q"))
-              .child(div().text_size(12).text_color("#cbe4ff").child("0"))
-              .child(div().text_size(12).text_color("#cbe4ff").child("6")),
+              .child(div().text_size(u(12)).text_color(C.white).child("Q"))
+              .child(div().text_size(u(12)).text_color(C.white).child("Q"))
+              .child(div().text_size(u(12)).text_color("#cbe4ff").child("0"))
+              .child(div().text_size(u(12)).text_color("#cbe4ff").child("6")),
           ),
       );
 
@@ -258,7 +284,7 @@ export default class QQMenu {
       .flex_1()
       .min_w(0)
       .h_full()
-      .py(4)
+      .py(u(4))
       .bg(C.listBg)
       .overflow_y_scrollbar()
       .children(items);
