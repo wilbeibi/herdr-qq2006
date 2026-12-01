@@ -24,6 +24,7 @@ An early-2000s Tencent QQ (QQ 2000 / QQ 2003 / QQ 2006) retro messenger layout f
     - **Pane header (`68px`, `role: "chat"`):** Top `24px` glossy blue chat title bar (`与 <name> 聊天中`, `#6ab5ff` → `#0f4da3` when focused, `#9ab7d9` → `#6b8db8` unfocused) with status pill (`等待你回复!` / `已回复` / `对方正在输入` with animated dots) and glossy blue/red min/max/close sprites. Bottom `44px` band shows the `32×32` framed avatar, a cream-yellow QQ notice strip (`#fffbe6`, border `#e2c46d`, `#fff3cc` when waiting) showing the terminal's optional `brief` label or cwd/branch, and 4 QQ chat mini-toolbar icons (emoji sound test, window nudge toast, split right, split down).
   - **Bottom status bar (`26px`, `role: "status"`):** Gradient `#dcebfa` → `#bad4f0` with 3 sunken `#eef6ff` bevel wells: clickable waiting/working counter, active space + the focused terminal's machine (when remote), folder and branch, and sound toggle + `HH:MM` clock. While the focused agent works, a fourth well after the counter shows `<name> 正在输入` with animated dots. In a narrow window the folder well gives up its width first, then the names are cut. While an agent is focused, a well before the clock shows its logo and model, or its program's name when no model is known: the terminal's `<program key>_model` label (`claude_model`, written by the optional `qq2000-model` Claude Code plugin), else a hand-set `model` label. The model is never guessed from the command line.
 - **Toast notifications (`toast: "qq2000"`):** Rendered as a classic QQ bottom-right popup (`QQ 系统消息` glossy blue header + `#fffbe6` notice body, pink `#fff2f2` for `level: "error"`). When its `action` is `agent.focus` on a listed agent, the header shows the session name, and the agent's framed `28×28` avatar, as in the buddy list, replaces the horn or shield; the body is then the space's name alone, as the header names the session.
+- **Update window (`role: "update"`):** A `340×168` frameless `window` overlay (not dimmed, draggable, centered, `key: "qq2000.update"`): `22px` glossy blue title bar (`QQ 升级提示`, close sprite), `#f5faff` body with the `32×32` penguin and three `12px` lines (`发现新版本 vX.Y.Z`, the installed version, who does the upgrade), and a `36px` button strip (`#dcebfa` → `#bad4f0`) with the `查看更新内容` link, `立即升级` and `以后再说`.
 
 ## How it behaves
 
@@ -41,14 +42,19 @@ An early-2000s Tencent QQ (QQ 2000 / QQ 2003 / QQ 2006) retro messenger layout f
   - Clicking `+ 新聊天` opens `role: "menu"` (`kind: "new"`), querying `knownAgents({})` for installed coding agents plus Shell and New Space.
   - Right-clicking an agent's avatar (agent row, group member, tab, chat header) opens `role: "menu"` (`kind: "avatar"`), `更换头像`: pick whose avatar changes (this terminal; the agents with its `role` label; the agents with its `model` label; all of its program), then one from the grid. `恢复默认` clears the selected scope.
   - Clicking the chat toolbar nudge icon (`tb-nudge.png`) plays `security.mp3` and posts a QQ `notify()` toast.
+- **Update reminder:** The status bar's `30 s` timer counts a tick as use when the window is visible and active. The first such tick, and one `6 h` or more after the previous one, is a return and wants a check. The mod drops that check when `shared("qq2000.updateCheckedAt")` is less than `6 h` old. A check is one `GET https://api.github.com/repos/wilbeibi/herdr-qq2000/releases/latest`. Any HTTP answer, an error too, stamps `qq2000.updateCheckedAt`; with no answer the check repeats after `30 min`. Only a `tag_name` of the form `vX.Y.Z` that is newer than `VERSION` in `version.js` plays `global.mp3` and opens the update window. A window that is used without a `6 h` break never returns, so it checks once, at its start.
+  - `立即升级` runs `space.new` with `machine: ""` (this computer), `folder: appHome()`, the first installed agent of `knownAgents({})` as `argv` and the upgrade instruction as `task`. Herdr passes `task` to the agent as its last argument. With no agent installed the button reads `复制升级提示` and copies the instruction.
+  - The instruction names the release and the home folder, and sends the agent to the "Upgrade" section of that release's `README.md`. The mod downloads and replaces nothing.
+  - `查看更新内容` opens the release page in the browser. `以后再说` stores nothing: the window opens again at the next check that finds a newer release.
 
 ## Built from
 
 - **Layout:** `layouts/qq2000.json` (`row`: `sidebar` [`mod: "qq2000"`, `role: "panel"`] + `work` `column`: `tabs` [`role: "tabs"`], `main` [`tab: "active"`, pane header `role: "chat"`], `status` [`role: "status"`]). Preview thumbnail: `layouts/qq2000.svg`.
 - **Theme:** `themes/qq2000.json` (light white terminal theme with QQ blue-silver UI palette).
-- **Mod (`mods/qq2000/`):** Single multi-role mod (`main.js` dispatches `panel`, `tabs`, `chat`, `status`, `menu`, `toast`; defaults to `toast` when Herdr passes toast props without `role`).
-  - Uses only `herdr` APIs: `spaces`, `agents`, `terminals`, `panes`, `focused`, `run`, `shared`, `setShared`, `setAgentOrder`, `knownAgents`, `layouts`, `settings`, `playSound`, `notify`, `openOverlay`, `closeOverlay`, `props`, `home`, `window`, `checking`.
-  - Makes **zero** network requests, **zero** `exec`/`hc` calls, and reads/writes **zero** files outside its own folder, except that it draws the agent's logo from the path in Herdr's program table (`icons/claude.svg`).
+- **Mod (`mods/qq2000/`):** Single multi-role mod (`main.js` dispatches `panel`, `tabs`, `chat`, `status`, `menu`, `toast`, `update`; defaults to `toast` when Herdr passes toast props without `role`).
+  - Uses only `herdr` APIs: `spaces`, `agents`, `terminals`, `panes`, `focused`, `run`, `shared`, `setShared`, `setAgentOrder`, `knownAgents`, `layouts`, `settings`, `playSound`, `notify`, `openOverlay`, `closeOverlay`, `props`, `home`, `appHome`, `window`, `checking`. From `gpui-kit`, the `fetch` global and the click context's `open_url` and `write_to_clipboard`.
+  - `version.js` holds `VERSION` and the rules of the update reminder. It imports nothing from Herdr, so `tools/version.test.mjs` runs it under plain Node.
+  - Makes **one** network request, the update reminder's `GET` to `api.github.com`, **zero** `exec`/`hc` calls, and reads/writes **zero** files outside its own folder, except that it draws the agent's logo from the path in Herdr's program table (`icons/claude.svg`).
 - **Assets:**
   - `mods/qq2000/fonts/`: `fusion-pixel-12px-proportional-zh_hans.ttf`, `fusion-pixel-12px-terminal-zh_hans.ttf` (built from Fusion Pixel's `fusion-pixel-12px-monospaced-zh_hans.ttf` by `tools/terminal-font.py`), `OFL.txt` (SIL OFL 1.1).
   - `mods/qq2000/avatars/`: 24 classic 40×40 PNG avatars (`<n>.png`) and 8 role avatars (`coder.png`, ..., drawn by `tools/role-avatars.py`).
@@ -64,11 +70,13 @@ An early-2000s Tencent QQ (QQ 2000 / QQ 2003 / QQ 2006) retro messenger layout f
 - **Optional `brief` labels:** Both `panel.js` and `chat.js` optionally read a terminal's JSON `brief` label (`{goal, did, need, next, pid, turn, st}`). Machines without a brief writer fall back cleanly to the space/cwd/branch and classic QQ safety tip.
 - **Global Herdr alerts:** Out of the box, QQ sounds fire while the `qq2000` layout is active without touching `settings.json`. Users who also want QQ alerts in Settings → Alerts or across other layouts can optionally set `"sounds": { "enabled": true, "done": "mods/qq2000/sounds/msg.mp3", "blocked": "mods/qq2000/sounds/cough.mp3" }` in `~/.config/herdr-app/settings.json`.
 - **Renaming the layout:** Keep the `qq2000` name or a `qq2000-` prefix. Under any other layout name `sfx()` stays silent, forced auditions from the menu included; change `inQQ` in `kit.js` to match.
+- **Releasing:** `VERSION` in `mods/qq2000/version.js` must equal the release tag without its `v`. A release that reports an older version reminds its own users on every return until a corrected release ships. `node --test tools/` fails while the READMEs install another version than `VERSION`; tag the release with that version. Keep the "Upgrade" section in every later `README.md`: installed copies send agents to it.
 - **Fonts size:** The two bundled CJK pixel TTFs are ~14 MB total so Chinese/English UI and terminals render pixel-crisp out of the box without system font setup.
 
 ## Done when
 
 - `herdr-app check ~/.config/herdr-app/mods/qq2000` exits 0 with `check passed`.
+- `node --test tools/` passes (Node 22.7 or newer).
 - `herdr-app do layout.switch '{"name":"qq2000"}'` switches cleanly and `herdr-app status` reports `"layout": "qq2000"` with `"errors": []`.
 - Clicking the green `菜单` button opens the vertical-banner QQ popup and auditioning `滴滴滴滴` / `咳咳` / `咚咚咚` plays audio without closing the menu.
 - Clicking `+ 新聊天` lists installed coding agents and opens a new tab; clicking `换肤` or pressing `Ctrl+Shift+L` cycles back to the user's previous layout.

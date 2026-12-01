@@ -14,6 +14,7 @@ import QQChatHeader from "./chat.js";
 import QQStatus from "./status.js";
 import QQMenu from "./menu.js";
 import QQToast from "./toast.js";
+import QQUpdate from "./update.js";
 
 const ROLES = {
   panel: QQPanel,
@@ -22,6 +23,7 @@ const ROLES = {
   status: QQStatus,
   menu: QQMenu,
   toast: QQToast,
+  update: QQUpdate,
 };
 
 export default class QQ2000 extends View {

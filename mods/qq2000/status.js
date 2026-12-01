@@ -2,7 +2,7 @@
 
 import { div } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { spaces, agents, terminals, panes, focused, run, checking, window as appWindow } from "herdr";
+import { spaces, agents, terminals, panes, focused, run, checking, shared, setShared, window as appWindow } from "herdr";
 import {
   C,
   qqRoot,
@@ -20,7 +20,12 @@ import {
   isMuted,
   toggleMute,
   sfx,
+  openQQUpdate,
 } from "./kit.js";
+import { LATEST_URL, UpdateWatch, newerTag } from "./version.js";
+
+// When GitHub last answered. Stored, because this copy restarts on every layout switch and saved file.
+const CHECKED_KEY = "qq2000.updateCheckedAt";
 
 function clockText(d) {
   const h = String(d.getHours()).padStart(2, "0");
@@ -32,10 +37,35 @@ export default class QQStatus {
   init(_p, cx) {
     this.now = new Date();
     if (checking()) return;
+    this.watch = new UpdateWatch();
     cx.timer.every(30000, (c) => {
-      if (appWindow()?.visible === false) return;
+      const win = appWindow();
+      if (win?.visible === false) return;
       this.now = new Date();
       c.notify();
+      // The status bar is the one copy that asks: the layout has one, a chat header per pane.
+      if (win?.active && this.watch.tick(Date.now(), Number(shared(CHECKED_KEY)) || 0)) this.askGitHub(c);
+    });
+  }
+
+  /** One GET for the latest release. Says nothing unless that release is newer than this copy. */
+  askGitHub(cx) {
+    cx.spawn(async () => {
+      let tag;
+      try {
+        const res = await fetch(LATEST_URL, {
+          headers: { "User-Agent": "herdr-qq2000", Accept: "application/vnd.github+json" },
+        });
+        tag = res.ok ? (await res.json())?.tag_name : null;
+      } catch (_e) {
+        return; // Offline, or a sign-in page instead of JSON: UpdateWatch asks again later.
+      }
+      // Any answer from GitHub counts, an error too, so a broken address costs one request per return.
+      setShared(CHECKED_KEY, Date.now());
+      const newer = newerTag(tag);
+      if (!newer) return;
+      sfx("global");
+      openQQUpdate(newer);
     });
   }
 

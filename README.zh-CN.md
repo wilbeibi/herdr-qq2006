@@ -8,11 +8,11 @@
 
 ## 安装方式
 
-[发布版 v0.2.1](https://github.com/wilbeibi/herdr-qq2000/releases/tag/v0.2.1) 已在 macOS 上用 Herdr 桌面版 0.1.18 验证。
+[发布版 v0.3.0](https://github.com/wilbeibi/herdr-qq2000/releases/tag/v0.3.0) 已在 macOS 上用 Herdr 桌面版 0.1.18 验证。
 
 把下面这句话发给你的编程 Agent。
 
-> 从 `https://github.com/wilbeibi/herdr-qq2000` 安装 `v0.2.1`，然后把 Herdr 桌面版切换到 `qq2000` 布局。
+> 从 `https://github.com/wilbeibi/herdr-qq2000` 安装 `v0.3.0`，然后把 Herdr 桌面版切换到 `qq2000` 布局。
 
 <details>
 <summary>手动安装</summary>
@@ -21,15 +21,31 @@
 
 ```sh
 qq_checkout=$(mktemp -d "${TMPDIR:-/tmp}/herdr-qq2000.XXXXXX")
-git clone --depth 1 --branch v0.2.1 https://github.com/wilbeibi/herdr-qq2000.git "$qq_checkout"
+git clone --depth 1 --branch v0.3.0 https://github.com/wilbeibi/herdr-qq2000.git "$qq_checkout"
 cp "$qq_checkout/layouts/qq2000.json" "$qq_checkout/layouts/qq2000.svg" ~/.config/herdr-app/layouts/
 cp "$qq_checkout/themes/qq2000.json" ~/.config/herdr-app/themes/
-cp -R "$qq_checkout/mods/qq2000" ~/.config/herdr-app/mods/
+rsync -a --delete "$qq_checkout/mods/qq2000/" ~/.config/herdr-app/mods/qq2000/
 herdr-app check ~/.config/herdr-app/mods/qq2000
 herdr-app do layout.switch '{"name":"qq2000"}'
 ```
 
 </details>
+
+## 升级方式
+
+把下面这句话发给你的编程 Agent。
+
+> 把 Herdr 桌面版的 `qq2000` 布局升级到 `https://github.com/wilbeibi/herdr-qq2000` 的最新发布版，按该版本 README 的“升级方式”一节操作。
+
+手动升级：把“手动安装”里的命令再运行一遍。这些命令会原地替换已安装的文件，并删掉新版本不再包含的文件。不要用别的名字再装一份。头像选择和声音方案会保留，因为 Herdr 把它们存在布局的目录之外。
+
+有新版本时，布局会提醒你。
+
+- 离开 6 小时以上再回到 Herdr 时，布局会向 `api.github.com` 发一次请求，查询最新发布版的标签。
+- 如果该版本比你的新，会弹出 `QQ 升级提示` 窗口。
+- 点 `立即升级`，布局会新建一个空间，在里面启动你的编程 Agent，让它按上面那句话升级到该版本。没有安装编程 Agent 时，这个按钮改为复制这句话。
+- 点 `以后再说` 关闭窗口，下次回来时会再弹出。
+- 布局自己不下载也不替换任何文件。
 
 ## 常用操作
 

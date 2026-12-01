@@ -555,3 +555,16 @@ export function openQQMenu(kind, at, extra = {}) {
   setShared("qq2000.menuOverlay", id);
   return id;
 }
+
+/** Opens "发现新版本" for a newer release tag. One per window: opening it again replaces the open one. */
+export function openQQUpdate(latest) {
+  return openOverlay({
+    mod: "qq2000",
+    kind: "window",
+    frame: "none",
+    key: "qq2000.update",
+    width: 340,
+    height: 168,
+    props: { role: "update", latest },
+  });
+}

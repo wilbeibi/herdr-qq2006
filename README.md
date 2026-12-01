@@ -8,11 +8,11 @@ See which agents need you in a QQ 2006-style buddy list. In Herdr Desktop, your 
 
 ## Install
 
-[Release v0.2.1](https://github.com/wilbeibi/herdr-qq2000/releases/tag/v0.2.1). Tested with Herdr Desktop 0.1.18 on macOS.
+[Release v0.3.0](https://github.com/wilbeibi/herdr-qq2000/releases/tag/v0.3.0). Tested with Herdr Desktop 0.1.18 on macOS.
 
 Give your coding agent this instruction.
 
-> Install `v0.2.1` from `https://github.com/wilbeibi/herdr-qq2000` and switch Herdr Desktop to the `qq2000` layout.
+> Install `v0.3.0` from `https://github.com/wilbeibi/herdr-qq2000` and switch Herdr Desktop to the `qq2000` layout.
 
 <details>
 <summary>Install manually</summary>
@@ -21,15 +21,31 @@ Open Herdr Desktop once to create its configuration folders. Then run these comm
 
 ```sh
 qq_checkout=$(mktemp -d "${TMPDIR:-/tmp}/herdr-qq2000.XXXXXX")
-git clone --depth 1 --branch v0.2.1 https://github.com/wilbeibi/herdr-qq2000.git "$qq_checkout"
+git clone --depth 1 --branch v0.3.0 https://github.com/wilbeibi/herdr-qq2000.git "$qq_checkout"
 cp "$qq_checkout/layouts/qq2000.json" "$qq_checkout/layouts/qq2000.svg" ~/.config/herdr-app/layouts/
 cp "$qq_checkout/themes/qq2000.json" ~/.config/herdr-app/themes/
-cp -R "$qq_checkout/mods/qq2000" ~/.config/herdr-app/mods/
+rsync -a --delete "$qq_checkout/mods/qq2000/" ~/.config/herdr-app/mods/qq2000/
 herdr-app check ~/.config/herdr-app/mods/qq2000
 herdr-app do layout.switch '{"name":"qq2000"}'
 ```
 
 </details>
+
+## Upgrade
+
+Give your coding agent this instruction.
+
+> Upgrade the `qq2000` layout of Herdr Desktop to the latest release of `https://github.com/wilbeibi/herdr-qq2000`. Follow the "Upgrade" section of that release's README.
+
+To upgrade by hand, run the commands under "Install manually" again. They replace the installed files in place and delete the files the release no longer has. Do not install a second copy under another name. Your avatar choices and sound preset stay, because Herdr stores them outside the layout's folders.
+
+The layout tells you when a newer release exists.
+
+- The layout sends one request to `api.github.com` for the latest release tag when you return to Herdr after six hours or more away.
+- If that release is newer than yours, a `QQ 升级提示` window opens.
+- `立即升级` opens a new space and starts your coding agent there with this instruction for that release. With no coding agent installed, the button copies the instruction instead.
+- `以后再说` closes the window. It opens again the next time you return.
+- The layout itself downloads and replaces nothing.
 
 ## Use the layout
 
