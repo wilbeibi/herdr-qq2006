@@ -227,32 +227,6 @@ code {
   text-decoration: underline;
 }
 
-.lang-switch {
-  display: inline-flex;
-  border: 1px solid rgba(11, 37, 69, 0.55);
-  border-radius: 3px;
-  overflow: hidden;
-  background: rgba(11, 37, 69, 0.28);
-  flex-shrink: 0;
-}
-
-.lang-btn {
-  appearance: none;
-  border: 0;
-  background: transparent;
-  color: #e2f0ff;
-  font-family: var(--font-ui);
-  font-size: 0.78rem;
-  font-weight: 600;
-  padding: 4px 9px;
-  cursor: pointer;
-}
-
-.lang-btn[aria-pressed="true"] {
-  background: linear-gradient(180deg, #ffffff 0%, #d4e7fa 100%);
-  color: var(--qq-frame-outer);
-}
-
 /* ---------------- Hero Stage (QQ Sky-Blue Drench) ---------------- */
 
 .hero-stage {
