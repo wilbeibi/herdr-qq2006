@@ -34,6 +34,8 @@ import {
   openNeed,
   needsYou,
   sessionLabel,
+  hostOf,
+  hostName,
   userNick,
   isMuted,
   toggleMute,
@@ -186,6 +188,7 @@ export default class QQPanel {
 
   renderAgentRow(it, idx) {
     const { agent, effStatus, need, brief, tab, space, pane } = it;
+    const host = hostOf(agent.address);
     const isSel = Boolean(agent.focused);
     const offline = effStatus === "idle";
     const flash = effStatus === "blocked" || effStatus === "done";
@@ -240,14 +243,30 @@ export default class QQPanel {
                   .child(tag.text),
               ),
           )
-          .when(Boolean(subText), (el) =>
+          .when(Boolean(subText || host), (el) =>
             el.child(
-              div()
+              h_flex()
                 .w_full()
-                .truncate()
-                .text_size(12)
-                .text_color(isSel ? "#dceeff" : need ? C.flashText : C.sub)
-                .child(subText),
+                .gap(4)
+                .items_center()
+                .child(
+                  div()
+                    .flex_1()
+                    .min_w(0)
+                    .truncate()
+                    .text_size(12)
+                    .text_color(isSel ? "#dceeff" : need ? C.flashText : C.sub)
+                    .child(subText),
+                )
+                .when(Boolean(host), (line) =>
+                  line.child(
+                    div()
+                      .flex_none()
+                      .text_size(12)
+                      .text_color(isSel ? "#dceeff" : C.dim)
+                      .child(host),
+                  ),
+                ),
             ),
           ),
       );
@@ -259,14 +278,15 @@ export default class QQPanel {
     cx.notify();
   }
 
-  renderMemberRow(it, spaceId) {
+  renderMemberRow(it, sp) {
     const { agent, effStatus, tab, pane } = it;
     const isSel = Boolean(agent.focused);
     const offline = effStatus === "idle";
     const flash = effStatus === "blocked" || effStatus === "done";
     const tag = statusTag(effStatus);
+    const host = hostOf(agent.address);
     return h_flex()
-      .id(`qq-mem-${spaceId}-${agent.address}`)
+      .id(`qq-mem-${sp.id}-${agent.address}`)
       .w_full()
       .pl(27)
       .pr(8)
@@ -288,6 +308,10 @@ export default class QQPanel {
           .text_color(isSel ? C.listSelText : offline ? C.dim : C.text)
           .child(sessionLabel(tab, pane) || agent.program?.name || agent.app || "好友"),
       )
+      // The group row names its machine; an agent can be on another one (hc run --on).
+      .when(host !== (sp.machine ?? null), (el) =>
+        el.child(div().flex_none().text_color(isSel ? "#dceeff" : C.dim).child(hostName(host))),
+      )
       .child(
         div()
           .flex_none()
@@ -298,17 +322,18 @@ export default class QQPanel {
 
   // A space as a QQ group: clicking another group shows it and its members,
   // clicking the shown one folds or unfolds them. The arrow only folds.
-  renderGroup(sp, idx, icon, members) {
+  renderGroup(sp, idx, icon, members, multiHost) {
     const open = this.openGroups.has(sp.id);
-    const rows = [this.renderSpaceRow(sp, idx, icon, members, open)];
+    const rows = [this.renderSpaceRow(sp, idx, icon, members, open, multiHost)];
     if (!open) return rows;
-    if (members.length) return rows.concat(members.map((it) => this.renderMemberRow(it, sp.id)));
+    if (members.length) return rows.concat(members.map((it) => this.renderMemberRow(it, sp)));
     return rows.concat(
       div().pl(27).pr(8).py(3).text_color(C.dim).child("群里还没有 Agent"),
     );
   }
 
-  renderSpaceRow(sp, idx, icon, members, open) {
+  renderSpaceRow(sp, idx, icon, members, open, multiHost) {
+    const where = [multiHost ? hostName(sp.machine) : "", sp.branch].filter(Boolean).join(" · ");
     const active = Boolean(sp.active);
     const alert = sp.status === "blocked" || sp.status === "done";
     const online = members.filter((x) => x.effStatus !== "idle").length;
@@ -388,14 +413,14 @@ export default class QQPanel {
                   .child(`[${online}/${members.length}]`),
               ),
           )
-          .when(Boolean(sp.branch || sp.machine), (el) =>
+          .when(Boolean(where), (el) =>
             el.child(
               div()
                 .w_full()
                 .truncate()
                 .text_size(12)
                 .text_color(active ? "#cde4ff" : C.dim)
-                .child([sp.machine, sp.branch].filter(Boolean).join(" · ")),
+                .child(where),
             ),
           ),
       );
@@ -429,6 +454,8 @@ export default class QQPanel {
     const qunById = qunIcons(allSpaces.map((s) => s.id));
     const tabById = new Map();
     for (const s of allSpaces) for (const t of s.tabs ?? []) tabById.set(t.id, t);
+
+    const multiHost = allSpaces.some((s) => s.machine) || allAgents.some((a) => hostOf(a.address));
 
     const items = allAgents.map((a) => {
       const term = termByAddr.get(a.address);
@@ -652,7 +679,13 @@ export default class QQPanel {
       .when(this.open.spaces, (el) =>
         el.children(
           allSpaces.flatMap((sp, i) =>
-            this.renderGroup(sp, i, qunById.get(sp.id), items.filter((x) => x.agent.space === sp.id)),
+            this.renderGroup(
+              sp,
+              i,
+              qunById.get(sp.id),
+              items.filter((x) => x.agent.space === sp.id),
+              multiHost,
+            ),
           ),
         ),
       )

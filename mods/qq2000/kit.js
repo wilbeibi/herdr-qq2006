@@ -103,6 +103,10 @@ export function shortCwd(p) {
   return p;
 }
 
+/** The machine a terminal address is on (`joi/t7` -> `joi`), null for this computer. */
+export const hostOf = (address) => (address?.includes("/") ? address.split("/")[0] : null);
+export const hostName = (host) => host ?? "本机";
+
 export function userNick() {
   const h = home() ?? "";
   return h.split(/[\\/]/).filter(Boolean).pop() ?? "QQ用户";
