@@ -1,0 +1,14 @@
+{
+  "name": "qq2000-chat",
+  "version": "0.1.0",
+  "description": "Draws your own messages like old QQ in Claude Code, inside Herdr",
+  "author": { "name": "wilbeibi" },
+  "userConfig": {
+    "nick": {
+      "type": "string",
+      "title": "Your name",
+      "description": "The green name above your messages. Empty uses your login name.",
+      "default": ""
+    }
+  }
+}

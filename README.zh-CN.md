@@ -55,6 +55,24 @@ herdr-app do layout.switch '{"name":"qq2000"}'
 
 </details>
 
+<details>
+<summary>让 Claude Code 里你发的消息像老 QQ（可选）</summary>
+
+在这个白底布局里，先在 `/config` 中把 Claude Code 的主题设为 `light`。不要用 `dark-ansi`，它的 Agent 文字与白底的对比度只有 2.68。
+
+插件 `qq2000-chat` 会在你发的每条消息上方用绿字写出你的名字，消息本身用浅绿底。需要 Claude Code 2.1.333 或更新版本。每台运行 Claude Code 的机器都要单独安装。
+
+```
+/plugin install qq2000-chat --marketplace wilbeibi/herdr-qq2000
+```
+
+- 名字默认是登录名。要换的话，在 `/config` 里改 `Your name`。
+- 插件只改画法，不改模型读到的内容，也不改 Claude Code 的设置。Agent 的输出和展开的消息（ctrl+o）保持 Claude Code 原来的样子。
+- 插件看不到当前是哪个布局，所以它在所有 Herdr 终端里都生效。在 Herdr 之外不起作用。
+- 不支持 Codex、Antigravity 等其他 Agent。
+
+</details>
+
 完整的布局与音效说明见 [RECIPE.md](RECIPE.md)。
 
 ## 致谢与声明

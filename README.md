@@ -55,6 +55,24 @@ Set these `sounds` keys in `~/.config/herdr-app/settings.json`.
 
 </details>
 
+<details>
+<summary>Draw your Claude Code messages like old QQ (optional)</summary>
+
+On this white layout, set Claude Code's theme to `light` in `/config`. `dark-ansi` is hard to read here: the agent's text has a contrast of 2.68 against white.
+
+The `qq2000-chat` plugin puts your name in green above each message you send, and the message on a pale green background. It needs Claude Code 2.1.333 or later. Install it on each machine that runs Claude Code.
+
+```
+/plugin install qq2000-chat --marketplace wilbeibi/herdr-qq2000
+```
+
+- The name is your login name. To change it, set `Your name` in `/config`.
+- The plugin changes only the drawing, never what the model reads. It changes no Claude Code setting. Agent output and expanded messages (ctrl+o) stay as Claude Code draws them.
+- It draws in every Herdr terminal, not only under this layout: a plugin cannot see which layout is shown. Outside Herdr it draws nothing.
+- Codex, Antigravity and other agents are not supported.
+
+</details>
+
 See [RECIPE.md](RECIPE.md) for the full layout and sound behavior.
 
 ## Credits
