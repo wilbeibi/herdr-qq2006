@@ -34,7 +34,7 @@ import {
   avatarPick,
   briefOf,
   openNeed,
-  needsYou,
+  shownStatus,
   sessionLabel,
   hostOf,
   hostName,
@@ -491,7 +491,7 @@ export default class QQPanel {
       const term = termByAddr.get(a.address);
       const brief = briefOf(term);
       const need = openNeed(term);
-      const effStatus = needsYou(a.status, term) ? "blocked" : a.status;
+      const effStatus = shownStatus(a, term);
       return {
         agent: a,
         term,

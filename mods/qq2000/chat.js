@@ -5,7 +5,7 @@
 
 import { div } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
-import { panes, terminals, spaces, props, run, notify } from "herdr";
+import { panes, terminals, spaces, agents, props, run, notify } from "herdr";
 import {
   C,
   qqRoot,
@@ -19,7 +19,7 @@ import {
   safetyTip,
   briefOf,
   openNeed,
-  needsYou,
+  shownStatus,
   sessionLabel,
   shortCwd,
   hostOf,
@@ -60,8 +60,7 @@ export default class QQChatHeader {
     const zoomed = Boolean(p?.zoomed);
     const brief = briefOf(term);
     const need = openNeed(term);
-    const rawStatus = term?.status ?? null;
-    const effStatus = rawStatus ? (needsYou(rawStatus, term) ? "blocked" : rawStatus) : null;
+    const effStatus = shownStatus((agents() ?? []).find((a) => a.pane === id), term);
 
     const peer = sessionLabel(tab, p);
     const prog = p?.program?.name ?? "";

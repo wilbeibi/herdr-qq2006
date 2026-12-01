@@ -75,6 +75,12 @@ export function openNeed(term) {
 
 export const needsYou = (status, term) => status === "blocked" || Boolean(openNeed(term));
 
+/**
+ * The status a session shows, from its row in `agents()`: Herdr turns "done" into "idle" there
+ * once the person has looked, and a terminal's own status does not. null for a pane with no agent.
+ */
+export const shownStatus = (agent, term) => (needsYou(agent?.status, term) ? "blocked" : (agent?.status ?? null));
+
 const clean = (s) =>
   (s ?? "")
     .replace(/^(?:\[ [!.] \] |[✋⏳]\uFE0F?(?=\s)|(?!(?:\p{Emoji}\uFE0F|[#*]\u20E3))[^\p{L}\p{N}\p{Ps}\p{Pi}\p{Emoji_Presentation}])+/u, "")
