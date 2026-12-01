@@ -8,11 +8,11 @@ See which agents need you in a QQ 2006-style buddy list. In Herdr Desktop, your 
 
 ## Install
 
-[Release v0.2.0](https://github.com/wilbeibi/herdr-qq2000/releases/tag/v0.2.0). Tested with Herdr Desktop 0.1.18 on macOS.
+[Release v0.2.1](https://github.com/wilbeibi/herdr-qq2000/releases/tag/v0.2.1). Tested with Herdr Desktop 0.1.18 on macOS.
 
 Give your coding agent this instruction.
 
-> Install `v0.2.0` from `https://github.com/wilbeibi/herdr-qq2000` and switch Herdr Desktop to the `qq2000` layout.
+> Install `v0.2.1` from `https://github.com/wilbeibi/herdr-qq2000` and switch Herdr Desktop to the `qq2000` layout.
 
 <details>
 <summary>Install manually</summary>
@@ -21,7 +21,7 @@ Open Herdr Desktop once to create its configuration folders. Then run these comm
 
 ```sh
 qq_checkout=$(mktemp -d "${TMPDIR:-/tmp}/herdr-qq2000.XXXXXX")
-git clone --depth 1 --branch v0.2.0 https://github.com/wilbeibi/herdr-qq2000.git "$qq_checkout"
+git clone --depth 1 --branch v0.2.1 https://github.com/wilbeibi/herdr-qq2000.git "$qq_checkout"
 cp "$qq_checkout/layouts/qq2000.json" "$qq_checkout/layouts/qq2000.svg" ~/.config/herdr-app/layouts/
 cp "$qq_checkout/themes/qq2000.json" ~/.config/herdr-app/themes/
 cp -R "$qq_checkout/mods/qq2000" ~/.config/herdr-app/mods/
