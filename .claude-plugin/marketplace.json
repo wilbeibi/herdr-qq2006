@@ -2,5 +2,8 @@
   "name": "herdr-qq2000",
   "description": "Claude Code plugins that go with the qq2000 Herdr layout",
   "owner": { "name": "wilbeibi" },
-  "plugins": [{ "name": "qq2000-chat", "source": "./claude-code/qq2000-chat" }]
+  "plugins": [
+    { "name": "qq2000-chat", "source": "./claude-code/qq2000-chat" },
+    { "name": "qq2000-model", "source": "./claude-code/qq2000-model" }
+  ]
 }

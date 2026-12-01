@@ -1,0 +1,6 @@
+{
+  "name": "qq2000-model",
+  "version": "0.1.0",
+  "description": "Tells Herdr which model Claude Code runs, as the terminal label claude_model",
+  "author": { "name": "wilbeibi" }
+}

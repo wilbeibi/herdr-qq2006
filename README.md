@@ -74,6 +74,21 @@ The `qq2000-chat` plugin puts your name in green above each message you send, an
 
 </details>
 
+<details>
+<summary>Show which model Claude Code runs (optional)</summary>
+
+The status bar shows the focused agent's logo and name. To show the model instead of the name for Claude Code, install the `qq2000-model` plugin on each machine that runs Claude Code. It needs Claude Code 2.1.333 or later and `hc` on the PATH.
+
+```
+/plugin install qq2000-model --marketplace wilbeibi/herdr-qq2000
+```
+
+- Inside Herdr it runs `hc label <terminal> claude_model=<model>` when the session starts and when the model changes, and removes the label when you exit. It changes nothing else.
+- If Claude Code is killed, the label stays until the next session in that terminal. No other program's model is shown from it.
+- For other agents, set a label yourself: `hc label t7 model=gpt-5`.
+
+</details>
+
 See [RECIPE.md](RECIPE.md) for the full layout and sound behavior.
 
 ## Credits

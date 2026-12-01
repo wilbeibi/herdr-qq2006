@@ -74,6 +74,21 @@ herdr-app do layout.switch '{"name":"qq2000"}'
 
 </details>
 
+<details>
+<summary>显示 Claude Code 当前用的模型（可选）</summary>
+
+底部状态栏显示当前 Agent 的 logo 和名字。要让 Claude Code 显示模型名，在每台运行 Claude Code 的机器上安装插件 `qq2000-model`。需要 Claude Code 2.1.333 或更新版本，并且 PATH 里有 `hc`。
+
+```
+/plugin install qq2000-model --marketplace wilbeibi/herdr-qq2000
+```
+
+- 在 Herdr 里，会话开始和换模型时，它运行 `hc label <终端> claude_model=<模型>`；退出时删掉这个标签。它不改别的东西。
+- Claude Code 被强行结束时，标签会留到这个终端的下一次会话。其他程序不会显示这个模型。
+- 其他 Agent 要自己加标签：`hc label t7 model=gpt-5`。
+
+</details>
+
 完整的布局与音效说明见 [RECIPE.md](RECIPE.md)。
 
 ## 致谢与声明

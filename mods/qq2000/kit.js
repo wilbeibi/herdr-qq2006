@@ -312,6 +312,21 @@ export function qqIcon(name, size = 16) {
   return image(`${ASSETS}/icons/${name}.svg`).flex_none().w(size).h(size);
 }
 
+/** A program's own logo, from Herdr's program table. */
+export function programIcon(program, size = 14) {
+  if (!program?.icon) return null;
+  return program.tint
+    ? svg(program.icon).size(size).flex_none().text_color(C.text)
+    : image(program.icon).w(size).h(size).flex_none();
+}
+
+/** The model an agent runs, or "": what it reported itself (`claude_model` for program `claude`),
+ *  else the `model` label a person set. */
+export function modelOf(program, term) {
+  const reported = program?.key ? term?.labels?.[`${program.key}_model`] : "";
+  return String(reported || term?.labels?.model || "").trim();
+}
+
 // Fallback notice line for a terminal with no brief. The joke goes first: narrow panes cut the end.
 const TIPS = [
   "交谈中请勿轻信汇款、中奖信息，谨防 Agent 删库跑路",

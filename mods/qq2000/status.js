@@ -11,6 +11,8 @@ import {
   qqImg,
   qqIcon,
   typingDots,
+  programIcon,
+  modelOf,
   needsYou,
   sessionLabel,
   hostOf,
@@ -142,6 +144,32 @@ export default class QQStatus {
       true,
     );
 
+    const program = peer?.program;
+    const model = modelOf(program, termByAddr.get(peer?.address));
+    const modelWell =
+      Boolean(program?.agent) &&
+      this.well(
+        h_flex()
+          .id("qq-st-model")
+          .h_full()
+          .w_full()
+          .gap(5)
+          .items_center()
+          .tooltip(model ? `${program.name} · ${model}` : program.name)
+          .when(Boolean(program.icon), (el) => el.child(programIcon(program)))
+          .child(
+            div()
+              .min_w(0)
+              .max_w(144)
+              .truncate()
+              .text_size(12)
+              .text_color(C.text)
+              .child(model || program.name),
+          ),
+      )
+        .flex_initial()
+        .min_w(0);
+
     const rightWell = this.well(
       h_flex()
         .h_full()
@@ -188,6 +216,7 @@ export default class QQStatus {
             .child(alertWell)
             .when(Boolean(typingWell), (el) => el.child(typingWell))
             .child(midWell)
+            .when(Boolean(modelWell), (el) => el.child(modelWell))
             .child(rightWell),
         ),
     );
