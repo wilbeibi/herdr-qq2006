@@ -13,6 +13,7 @@ import {
   winCtrl,
   qqImg,
   qqAvatar,
+  typingDots,
   safetyTip,
   briefOf,
   openNeed,
@@ -71,7 +72,7 @@ export default class QQChatHeader {
         : effStatus === "done"
           ? "已回复"
           : effStatus === "working"
-            ? "对方正在输入..."
+            ? "对方正在输入"
             : shortCwd(p?.cwd, hostOf(p?.terminal));
 
     // 1. Glossy QQ Chat Window Title Bar (24px) with real QQ sprites
@@ -118,7 +119,7 @@ export default class QQChatHeader {
           )
           .when(Boolean(statusBadge), (el) =>
             el.child(
-              div()
+              h_flex()
                 .flex_none()
                 .px(5)
                 .py(1)
@@ -126,7 +127,8 @@ export default class QQChatHeader {
                 .bg(effStatus === "blocked" ? "#ffeb99" : "#11468a")
                 .text_size(12)
                 .text_color(effStatus === "blocked" ? C.flashText : "#d6ecff")
-                .child(statusBadge),
+                .child(statusBadge)
+                .when(effStatus === "working", (b) => b.child(typingDots())),
             ),
           )
           .child(

@@ -3,7 +3,22 @@
 import { div } from "gpui-kit";
 import { h_flex } from "gpui-base";
 import { spaces, agents, terminals, panes, focused, run, checking, window as appWindow } from "herdr";
-import { C, qqRoot, bevel, gradLayer, qqImg, qqIcon, needsYou, hostOf, placeText, isMuted, toggleMute, sfx } from "./kit.js";
+import {
+  C,
+  qqRoot,
+  bevel,
+  gradLayer,
+  qqImg,
+  qqIcon,
+  typingDots,
+  needsYou,
+  sessionLabel,
+  hostOf,
+  placeText,
+  isMuted,
+  toggleMute,
+  sfx,
+} from "./kit.js";
 
 function clockText(d) {
   const h = String(d.getHours()).padStart(2, "0");
@@ -30,7 +45,8 @@ export default class QQStatus {
   render(_cx) {
     const allAgents = agents() ?? [];
     const termByAddr = new Map((terminals() ?? []).map((t) => [t.address, t]));
-    const activeSpace = (spaces() ?? []).find((s) => s.active);
+    const allSpaces = spaces() ?? [];
+    const activeSpace = allSpaces.find((s) => s.active);
 
     let waitCount = 0;
     let workCount = 0;
@@ -42,6 +58,9 @@ export default class QQStatus {
 
     const at = focused();
     const pane = at?.pane ? (panes() ?? []).find((p) => p.pane === at.pane) : null;
+    const peer = at?.terminal ? allAgents.find((a) => a.address === at.terminal) : null;
+    const typing = peer?.status === "working" && !needsYou(peer.status, termByAddr.get(peer.address));
+    const peerTab = typing ? allSpaces.flatMap((s) => s.tabs ?? []).find((t) => t.id === at.tab) : null;
     const place = placeText(at?.cwd, hostOf(at?.terminal), pane?.branch);
 
     const muted = isMuted();
@@ -77,6 +96,29 @@ export default class QQStatus {
         ),
       false,
     );
+
+    // Shrinks, name first, once midWell has given up all its width.
+    const typingWell =
+      typing &&
+      this.well(
+        h_flex()
+          .h_full()
+          .w_full()
+          .items_center()
+          .text_size(12)
+          .text_color(C.online)
+          .child(
+            div()
+              .min_w(0)
+              .max_w(144)
+              .truncate()
+              .child(sessionLabel(peerTab, pane ?? peer)),
+          )
+          .child(div().flex_none().pl(4).child("正在输入"))
+          .child(typingDots()),
+      )
+        .flex_initial()
+        .min_w(0);
 
     const midWell = this.well(
       h_flex()
@@ -144,6 +186,7 @@ export default class QQStatus {
             .gap(4)
             .items_center()
             .child(alertWell)
+            .when(Boolean(typingWell), (el) => el.child(typingWell))
             .child(midWell)
             .child(rightWell),
         ),
