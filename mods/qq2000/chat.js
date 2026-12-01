@@ -19,6 +19,7 @@ import {
   needsYou,
   sessionLabel,
   shortCwd,
+  hostOf,
   sfx,
 } from "./kit.js";
 
@@ -71,7 +72,7 @@ export default class QQChatHeader {
           ? "已回复"
           : effStatus === "working"
             ? "对方正在输入..."
-            : shortCwd(p?.cwd);
+            : shortCwd(p?.cwd, hostOf(p?.terminal));
 
     // 1. Glossy QQ Chat Window Title Bar (24px) with real QQ sprites
     const titleBar = h_flex()
@@ -152,8 +153,8 @@ export default class QQChatHeader {
       : brief?.goal
         ? brief.goal
         : p?.branch
-          ? `目录: ${shortCwd(p?.cwd)}  [${p.branch}]`
-          : `目录: ${shortCwd(p?.cwd) || "~"}`;
+          ? `目录: ${shortCwd(p?.cwd, hostOf(p?.terminal))}  [${p.branch}]`
+          : `目录: ${shortCwd(p?.cwd, hostOf(p?.terminal)) || "~"}`;
 
     const detailLine = need
       ? brief?.goal || ""

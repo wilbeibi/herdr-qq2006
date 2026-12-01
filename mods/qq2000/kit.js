@@ -96,11 +96,43 @@ export function sessionLabel(tab, pane) {
   return (tab.name === prog || !tab.named) && telling ? live : tab.name;
 }
 
-export function shortCwd(p) {
+/** host: the machine the folder is on, null for this computer. Another machine's home is guessed. */
+export function shortCwd(p, host = null) {
   if (!p) return "";
+  if (host) return p.replace(/^(\/home\/[^/]+|\/Users\/[^/]+|\/root)(?=\/|$)/, "~");
   const h = home() ?? "";
-  if (h && p.startsWith(h)) return "~" + p.slice(h.length);
+  if (h && p.startsWith(h) && /^([\\/]|$)/.test(p.slice(h.length))) return "~" + p.slice(h.length);
   return p;
+}
+
+/** `~/src/x [main]`, with `joi: ` in front for another machine; "" when the folder is unknown. */
+export function placeText(cwd, host, branch) {
+  if (!cwd) return "";
+  return `${host ? `${host}: ` : ""}${shortCwd(cwd, host)}${branch ? ` [${branch}]` : ""}`;
+}
+
+const colsOf = (ch) => (ch.codePointAt(0) < 0x1100 ? 1 : 2);
+
+/** Tooltips never wrap. Breaks text every `max` columns (CJK counts 2), at a space when there is one. */
+export function wrapText(text, max = 56) {
+  const out = [];
+  let line = "";
+  let width = 0;
+  for (const ch of text) {
+    const w = colsOf(ch);
+    if (width + w > max && !"，。、；：？！）」』”".includes(ch)) {
+      const cut = w === 1 && ch !== " " ? line.lastIndexOf(" ") + 1 : 0;
+      const keep = cut > max / 2 ? line.slice(cut) : "";
+      out.push(keep ? line.slice(0, cut).trimEnd() : line);
+      line = keep;
+      width = [...keep].reduce((n, c) => n + colsOf(c), 0);
+      if (ch === " " && !line) continue;
+    }
+    line += ch;
+    width += w;
+  }
+  if (line) out.push(line);
+  return out.join("\n");
 }
 
 /** The machine a terminal address is on (`joi/t7` -> `joi`), null for this computer. */

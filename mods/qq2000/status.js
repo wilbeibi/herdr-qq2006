@@ -2,8 +2,8 @@
 
 import { div } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { spaces, agents, terminals, run, checking, window as appWindow } from "herdr";
-import { C, qqRoot, bevel, gradLayer, qqImg, qqIcon, needsYou, isMuted, toggleMute, sfx } from "./kit.js";
+import { spaces, agents, terminals, panes, focused, run, checking, window as appWindow } from "herdr";
+import { C, qqRoot, bevel, gradLayer, qqImg, qqIcon, needsYou, hostOf, placeText, isMuted, toggleMute, sfx } from "./kit.js";
 
 function clockText(d) {
   const h = String(d.getHours()).padStart(2, "0");
@@ -39,6 +39,10 @@ export default class QQStatus {
       if (needsYou(a.status, term)) waitCount++;
       else if (a.status === "working") workCount++;
     }
+
+    const at = focused();
+    const pane = at?.pane ? (panes() ?? []).find((p) => p.pane === at.pane) : null;
+    const place = placeText(at?.cwd, hostOf(at?.terminal), pane?.branch);
 
     const muted = isMuted();
 
@@ -89,7 +93,7 @@ export default class QQStatus {
             .text_color(C.sub)
             .child(
               activeSpace
-                ? `当前群: ${activeSpace.name}${activeSpace.branch ? ` (${activeSpace.branch})` : ""}  ·  Ctrl+Shift+L 切换布局`
+                ? `当前群: ${activeSpace.name}${place ? `  ·  目录: ${place}` : activeSpace.branch ? ` (${activeSpace.branch})` : ""}`
                 : "欢迎使用 QQ 2006 for Herdr · 按 Ctrl+Shift+L 可随时切换回原布局",
             ),
         ),

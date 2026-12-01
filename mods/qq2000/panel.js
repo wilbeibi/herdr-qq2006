@@ -36,6 +36,8 @@ import {
   sessionLabel,
   hostOf,
   hostName,
+  placeText,
+  wrapText,
   userNick,
   isMuted,
   toggleMute,
@@ -186,6 +188,20 @@ export default class QQPanel {
       .child(svg(`${ASSETS}/icons/ctl-plus.svg`).w(9).h(9).text_color(C.frameOuter));
   }
 
+  // The hover card: what the row cuts off, and where the agent works.
+  agentTip({ agent, need, brief, tab, pane }) {
+    const did = brief?.did ? `${brief.stale ? "上次进展" : "进展"}: ${brief.did}` : "";
+    const place = placeText(pane?.cwd, hostOf(agent.address), pane?.branch);
+    return [
+      sessionLabel(tab, pane) || agent.program?.name || agent.app,
+      need ? `等你回复: ${need}` : did,
+      place && `目录: ${place}`,
+    ]
+      .filter(Boolean)
+      .map((s) => wrapText(s))
+      .join("\n");
+  }
+
   renderAgentRow(it, idx) {
     const { agent, effStatus, need, brief, tab, space, pane } = it;
     const host = hostOf(agent.address);
@@ -208,6 +224,7 @@ export default class QQPanel {
       .border_color("#e4effa")
       .cursor_pointer()
       .hover((s) => s.bg(isSel ? C.listSelBg : C.listHover))
+      .tooltip(this.agentTip(it))
       .on_click(() => run("agent.focus", { terminal: agent.address }))
       .child(
         qqAvatar(agent.program, agent.address, {
@@ -298,6 +315,7 @@ export default class QQPanel {
       .border_color("#e6f0fa")
       .cursor_pointer()
       .hover((s) => s.bg(isSel ? C.listSelBg : C.listHover))
+      .tooltip(this.agentTip(it))
       .on_click(() => run("agent.focus", { terminal: agent.address }))
       .child(qqAvatarImg(agent.program, agent.address, { size: 16, offline }))
       .child(
