@@ -1,7 +1,7 @@
 # /// script
 # dependencies = ["pillow==12.0.0"]
 # ///
-"""Draw the role avatars: 40x40 animals on the classic light blue, and their grayscale `-off` twins.
+"""Draw the role avatars: 40x40 animals on the classic light blue.
 
     uv run tools/role-avatars.py <out dir>      e.g. mods/qq2000/avatars
 
@@ -245,7 +245,6 @@ def main(out):
         draw(art)
         im = art.im.resize((N, N), Image.LANCZOS)
         im.convert("RGBA").save(out / f"{name}.png", optimize=True)
-        im.convert("L").save(out / f"{name}-off.png", optimize=True)
 
 
 if __name__ == "__main__":

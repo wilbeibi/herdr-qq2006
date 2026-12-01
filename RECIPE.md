@@ -51,7 +51,7 @@ An early-2000s Tencent QQ (QQ 2000 / QQ 2003 / QQ 2006) retro messenger layout f
   - Makes **zero** network requests, **zero** `exec`/`hc` calls, and reads/writes **zero** files outside its own folder, except that it draws the agent's logo from the path in Herdr's program table (`icons/claude.svg`).
 - **Assets:**
   - `mods/qq2000/fonts/`: `fusion-pixel-12px-proportional-zh_hans.ttf`, `fusion-pixel-12px-terminal-zh_hans.ttf` (built from Fusion Pixel's `fusion-pixel-12px-monospaced-zh_hans.ttf` by `tools/terminal-font.py`), `OFL.txt` (SIL OFL 1.1).
-  - `mods/qq2000/avatars/`: 24 classic 40×40 PNG avatars (`<n>.png`) and 8 role avatars (`coder.png`, ..., drawn by `tools/role-avatars.py`), each with a grayscale variant (`<id>-off.png`) that nothing draws at present.
+  - `mods/qq2000/avatars/`: 24 classic 40×40 PNG avatars (`<n>.png`) and 8 role avatars (`coder.png`, ..., drawn by `tools/role-avatars.py`).
   - `mods/qq2000/img/`: 35 PNG sprites: 27 classic QQ UI ones (menu button, titlebar controls, toolbar icons, group arrows, penguin) and `qun-0..7.png`, recolors of `tb-group.png` (0 is the original).
   - `mods/qq2000/icons/`: monochrome SVG control glyphs and pixel level/folder/sound SVGs.
   - `mods/qq2000/sounds/`: 8 classic QQ MP3 effects (`msg.mp3`, `cough.mp3`, `knock.mp3`, `folder.mp3`, `global.mp3`, `call.mp3`, `security.mp3`, `input.mp3`).
