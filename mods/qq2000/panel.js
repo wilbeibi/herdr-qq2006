@@ -53,7 +53,7 @@ function statusTag(st) {
   if (st === "blocked") return { text: "[等你回复]", color: C.busy };
   if (st === "done") return { text: "[新消息!]", color: C.done };
   if (st === "working") return { text: "[输入中...]", color: C.online };
-  return { text: "[在线]", color: C.sub };
+  return { text: "[空闲]", color: C.sub };
 }
 
 export default class QQPanel {
