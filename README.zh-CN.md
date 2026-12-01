@@ -56,6 +56,22 @@ herdr-app do layout.switch '{"name":"qq2000"}'
 - **调大界面文字。** 打开「菜单 → 界面字号」，选 12、14、16 或 18 px。QQ 界面随之放大，终端文字和右下角提示窗保持原大小。
 - **切换布局。** 打开「菜单 → 切换皮肤 / 布局」，按名称选择。
 
+### 让 Agent 在白底上看得清
+
+把每个 Agent 设成跟随终端颜色，或用浅色主题。不需要装插件。
+
+| Agent | 设置 |
+|---|---|
+| Claude Code | `/config` 里主题选 `auto` 或 `light` |
+| Codex | 不用设，它启动时读取终端颜色 |
+| Pi | `/settings` 里主题选 `system` 或 `light` |
+| OpenCode | 主题模式不设，或设为 `light` |
+| Antigravity | `colorScheme` 设为 `terminal` 或 `light` |
+
+- 不要用 Claude Code 的 `dark-ansi` 主题，它的文字与白底的对比度只有 2.68。
+- 如果在 Codex 运行时切换了布局，要重开 Codex。
+- 从 Herdr 窗口里启动 Agent。`hc run --bg` 启动的终端在窗口显示它之前，会报告深色背景。
+
 <details>
 <summary>在其他 Herdr 布局中也使用 QQ 提示音</summary>
 
@@ -75,8 +91,6 @@ herdr-app do layout.switch '{"name":"qq2000"}'
 
 <details>
 <summary>让 Claude Code 里你发的消息像老 QQ（可选）</summary>
-
-在这个白底布局里，先在 `/config` 中把 Claude Code 的主题设为 `light`。不要用 `dark-ansi`，它的 Agent 文字与白底的对比度只有 2.68。
 
 插件 `qq2000-chat` 会在你发的每条消息上方用绿字写出你的名字，消息本身用浅绿底。需要 Claude Code 2.1.333 或更新版本。每台运行 Claude Code 的机器都要单独安装。
 

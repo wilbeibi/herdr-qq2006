@@ -66,6 +66,7 @@ An early-2000s Tencent QQ (QQ 2000 / QQ 2003 / QQ 2006) retro messenger layout f
 ## Watch out
 
 - **GPUI colors:** Never pass CSS `"transparent"` to `.border_color()` or `.bg()`; use `"#00000000"` or a theme color, otherwise the view fails to render.
+- **Agent colors:** Herdr answers OSC 10/11 with the theme's foreground and background, but OSC 4 with its default palette, so a program cannot read `ansi`. A layout cannot set `minimum_contrast`; it is an app-wide setting in `settings.json`. Claude Code's `dark-ansi` uses ansi 15 as text and `light-ansi` uses it as a background, so no palette serves both. Agents therefore follow the terminal through their own theme setting (see the README).
 - **Pixel font integer grid:** `Fusion Pixel 12px` must be rendered at exact `12px` (or integer multiples) with `font_weight: 400` and `terminal_line_height: 1.35`. Using `10px`, `11px`, or `14px` causes blurry uneven stems on 1x displays.
 - **Tab truncation:** The inner `h_flex()` inside each tab needs `.w_full()` alongside `.flex_1().min_w(0).truncate()` on the title, or long tab titles clip the status dot and `×` close button.
 - **Optional `brief` labels:** Both `panel.js` and `chat.js` optionally read a terminal's JSON `brief` label (`{goal, did, need, next, pid, turn, st}`). Machines without a brief writer fall back cleanly to the space/cwd/branch and classic QQ safety tip.

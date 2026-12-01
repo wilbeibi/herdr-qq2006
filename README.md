@@ -56,6 +56,22 @@ The layout tells you when a newer release exists.
 - **Make the text bigger.** Open `菜单` → `界面字号` and pick 12, 14, 16 or 18 px. The QQ interface grows with it. Terminal text and notifications keep their size.
 - **Switch layouts.** Open `菜单` → `切换皮肤 / 布局` and select a layout by name.
 
+### Make agents readable on the white background
+
+Set each agent to follow the terminal's colors, or to use a light theme. No plugin is needed.
+
+| Agent | Setting |
+|---|---|
+| Claude Code | Theme `auto` or `light` in `/config` |
+| Codex | None. It reads the terminal's colors when it starts |
+| Pi | Theme `system` or `light` in `/settings` |
+| OpenCode | Leave the theme mode unset, or set it to `light` |
+| Antigravity | `colorScheme` `terminal` or `light` |
+
+- Do not use Claude Code's `dark-ansi` theme. Its text has a contrast of 2.68 against white.
+- If you switch layouts while Codex runs, restart Codex.
+- Start agents from a Herdr window. A terminal that `hc run --bg` starts reports a dark background until a window shows it.
+
 <details>
 <summary>Use QQ sounds in other Herdr layouts</summary>
 
@@ -75,8 +91,6 @@ Set these `sounds` keys in `~/.config/herdr-app/settings.json`.
 
 <details>
 <summary>Draw your Claude Code messages like old QQ (optional)</summary>
-
-On this white layout, set Claude Code's theme to `light` in `/config`. `dark-ansi` is hard to read here: the agent's text has a contrast of 2.68 against white.
 
 The `qq2000-chat` plugin puts your name in green above each message you send, and the message on a pale green background. It needs Claude Code 2.1.333 or later. Install it on each machine that runs Claude Code.
 
