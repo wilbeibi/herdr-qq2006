@@ -271,6 +271,29 @@ export function qqIcon(name, size = 16) {
   return image(`${ASSETS}/icons/${name}.svg`).flex_none().w(size).h(size);
 }
 
+// Fallback notice line for a terminal with no brief. The joke goes first: narrow panes cut the end.
+const TIPS = [
+  "交谈中请勿轻信汇款、中奖信息，谨防 Agent 删库跑路",
+  "凡宣称这是最后一个漏洞者，请参照中奖信息谨慎核实",
+  "陌生依赖频繁申请加好友时，请逐一核验，切勿一键全通过",
+  "好友发来火星文式虚构接口时，请先核查文档",
+  "聊天记录未开通漫游服务，好友聊过几轮便会失忆",
+  "好友反复诚恳道歉时，请留意其是否开启了自动回复",
+  "请勿放任好友通宵挂太阳，谨防额度如 Q 币般见底",
+  "谨防好友半夜偷菜，顺手改坏旧配置",
+  "谨防好友只踩空间不留言，仅留下一行 TODO",
+  "对方自称\"测试全部通过\"，请核实后再合并",
+  "对方正在请求 rm -rf 权限，请电话确认是否本人",
+  "对方说\"You're absolutely right!\"，不代表你真的对",
+];
+
+/** The same terminal always gets the same tip. */
+export function safetyTip(seed) {
+  let h = 0;
+  for (let i = 0; i < seed.length; i++) h = (h * 33 + seed.charCodeAt(i)) | 0;
+  return TIPS[Math.abs(h) % TIPS.length];
+}
+
 // tb-group.png recolored (img/qun-0..7.png, 0 is the original).
 const QUN_COUNT = 8;
 

@@ -335,7 +335,9 @@ export default class QQPanel {
   renderSpaceRow(sp, idx, icon, members, open, multiHost) {
     const where = [multiHost ? hostName(sp.machine) : "", sp.branch].filter(Boolean).join(" · ");
     const active = Boolean(sp.active);
-    const alert = sp.status === "blocked" || sp.status === "done";
+    // Unread: agents waiting for a reply (blocked) or finished unseen (done).
+    const blocked = members.some((x) => x.effStatus === "blocked");
+    const unread = members.filter((x) => x.effStatus === "blocked" || x.effStatus === "done").length;
     const online = members.filter((x) => x.effStatus !== "idle").length;
     return h_flex()
       .id(`qq-sp-${idx}-${sp.id}`)
@@ -395,14 +397,20 @@ export default class QQPanel {
                   .text_color(active ? C.listSelText : C.text)
                   .child(sp.name),
               )
-              .when(alert, (el) =>
+              .when(unread > 0, (el) =>
                 el.child(
-                  div()
+                  h_flex()
                     .flex_none()
-                    .w(7)
-                    .h(7)
-                    .rounded(3.5)
-                    .bg(sp.status === "blocked" ? C.busy : C.done),
+                    .h(14)
+                    .min_w(14)
+                    .px(4)
+                    .items_center()
+                    .justify_center()
+                    .rounded(7)
+                    .bg(blocked ? C.busy : C.done)
+                    .text_size(11)
+                    .text_color("#ffffff")
+                    .child(String(unread)),
                 ),
               )
               .child(

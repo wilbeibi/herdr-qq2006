@@ -13,6 +13,7 @@ import {
   winCtrl,
   qqImg,
   qqAvatar,
+  safetyTip,
   briefOf,
   openNeed,
   needsYou,
@@ -160,7 +161,7 @@ export default class QQChatHeader {
         ? brief.did || brief.next || ""
         : brief?.did
           ? `上次进展: ${brief.did}`
-          : "QQ 安全提示: 交谈中请勿轻信汇款、中奖信息，谨防 Agent 删库跑路";
+          : `QQ 安全提示: ${safetyTip(avatarSeed)}`;
 
     const noticeBar = h_flex()
       .w_full()
