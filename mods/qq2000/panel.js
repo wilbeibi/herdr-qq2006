@@ -29,6 +29,7 @@ import {
   qqIcon,
   qunIcons,
   qqAvatar,
+  qqAvatarImg,
   briefOf,
   openNeed,
   needsYou,
@@ -57,6 +58,7 @@ export default class QQPanel {
       spaces: true,
       settled: false,
     };
+    this.openGroups = new Set(); // space ids showing their members
     this.prev = null;
     if (!checking()) {
       const now = Date.now();
@@ -251,23 +253,105 @@ export default class QQPanel {
       );
   }
 
-  renderSpaceRow(sp, idx, icon) {
+  toggleGroup(id, cx) {
+    if (!this.openGroups.delete(id)) this.openGroups.add(id);
+    sfx("folder");
+    cx.notify();
+  }
+
+  renderMemberRow(it, spaceId) {
+    const { agent, effStatus, tab, pane } = it;
+    const isSel = Boolean(agent.focused);
+    const offline = effStatus === "idle";
+    const flash = effStatus === "blocked" || effStatus === "done";
+    const tag = statusTag(effStatus);
+    return h_flex()
+      .id(`qq-mem-${spaceId}-${agent.address}`)
+      .w_full()
+      .pl(27)
+      .pr(8)
+      .py(3)
+      .gap(6)
+      .items_center()
+      .bg(isSel ? C.listSelBg : flash ? "#fff9e0" : C.listBg)
+      .border_b(1)
+      .border_color("#e6f0fa")
+      .cursor_pointer()
+      .hover((s) => s.bg(isSel ? C.listSelBg : C.listHover))
+      .on_click(() => run("agent.focus", { terminal: agent.address }))
+      .child(qqAvatarImg(agent.program, agent.address, { size: 16, offline }))
+      .child(
+        div()
+          .flex_1()
+          .min_w(0)
+          .truncate()
+          .text_color(isSel ? C.listSelText : offline ? C.dim : C.text)
+          .child(sessionLabel(tab, pane) || agent.program?.name || agent.app || "好友"),
+      )
+      .child(
+        div()
+          .flex_none()
+          .text_color(isSel ? "#ffe58f" : tag.color)
+          .child(tag.text),
+      );
+  }
+
+  // A space as a QQ group: clicking another group shows it and its members,
+  // clicking the shown one folds or unfolds them. The arrow only folds.
+  renderGroup(sp, idx, icon, members) {
+    const open = this.openGroups.has(sp.id);
+    const rows = [this.renderSpaceRow(sp, idx, icon, members, open)];
+    if (!open) return rows;
+    if (members.length) return rows.concat(members.map((it) => this.renderMemberRow(it, sp.id)));
+    return rows.concat(
+      div().pl(27).pr(8).py(3).text_color(C.dim).child("群里还没有 Agent"),
+    );
+  }
+
+  renderSpaceRow(sp, idx, icon, members, open) {
     const active = Boolean(sp.active);
     const alert = sp.status === "blocked" || sp.status === "done";
-    const openTabs = (sp.tabs ?? []).filter((t) => !t.settled).length;
+    const online = members.filter((x) => x.effStatus !== "idle").length;
     return h_flex()
       .id(`qq-sp-${idx}-${sp.id}`)
       .w_full()
-      .px(8)
+      .pl(3)
+      .pr(8)
       .py(4)
-      .gap(7)
+      .gap(4)
       .items_center()
       .bg(active ? C.listSelBg : C.listBg)
       .border_b(1)
       .border_color("#e6f0fa")
       .cursor_pointer()
       .hover((s) => s.bg(active ? C.listSelBg : C.listHover))
-      .on_click(() => run("space.select", { id: sp.id }))
+      .on_click((_e, cx) => {
+        if (active) return this.toggleGroup(sp.id, cx);
+        this.openGroups.add(sp.id);
+        run("space.select", { id: sp.id });
+        cx.notify();
+      })
+      .child(
+        div()
+          .id(`qq-sp-fold-${sp.id}`)
+          .w(13)
+          .h(16)
+          .flex_none()
+          .flex()
+          .items_center()
+          .justify_center()
+          .on_mouse_down("left", (_e, cx) => cx.stop_propagation())
+          .on_click((_e, cx) => {
+            cx.stop_propagation();
+            this.toggleGroup(sp.id, cx);
+          })
+          .child(
+            svg(`${ASSETS}/icons/${open ? "tri-down" : "tri-right"}.svg`)
+              .w(9)
+              .h(9)
+              .text_color(active ? C.listSelText : C.sub),
+          ),
+      )
       .child(qqImg(icon, 16))
       .child(
         v_flex()
@@ -301,7 +385,7 @@ export default class QQPanel {
                   .flex_none()
                   .text_size(12)
                   .text_color(active ? "#d0e7ff" : C.dim)
-                  .child(`(${openTabs})`),
+                  .child(`[${online}/${members.length}]`),
               ),
           )
           .when(Boolean(sp.branch || sp.machine), (el) =>
@@ -566,7 +650,11 @@ export default class QQPanel {
         ),
       )
       .when(this.open.spaces, (el) =>
-        el.children(allSpaces.map((sp, i) => this.renderSpaceRow(sp, i, qunById.get(sp.id)))),
+        el.children(
+          allSpaces.flatMap((sp, i) =>
+            this.renderGroup(sp, i, qunById.get(sp.id), items.filter((x) => x.agent.space === sp.id)),
+          ),
+        ),
       )
       .when(settledTabs.length > 0, (el) =>
         el

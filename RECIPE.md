@@ -15,7 +15,7 @@ An early-2000s Tencent QQ (QQ 2000 / QQ 2003 / QQ 2006) retro messenger layout f
   - Sunken scrollable buddy list (`#f5faff`) with collapsible accordion drawers (`23px` gradient `#eff7ff` → `#c2dbf5` with green circular open/close arrows):
     - `等待回复` (warm gold `#fff8db` → `#ffe49e` banner, shown only when agents need you)
     - `我的好友 (Agents)` (`[online/total]`)
-    - `QQ群 / 空间` (header `+` creates a space, `space.new`; all Herdr spaces: a `16×16` two-person group sprite per row, one of 8 recolors `qun-0..7.png` picked from the space id with no repeats up to 8 spaces, branch/machine subtitle, unread dot; the shown one has the blue selection background)
+    - `QQ群 / 空间` (header `+` creates a space, `space.new`; all Herdr spaces: a `16×16` two-person group sprite per row, one of 8 recolors `qun-0..7.png` picked from the space id with no repeats up to 8 spaces, branch/machine subtitle, unread dot, `[online/total]` agents; the shown one has the blue selection background). Each row starts with a fold arrow (`tri-right.svg` / `tri-down.svg`) and unfolds its agents as compact indented rows: `16×16` avatar (grayscale when idle), session name, status badge; `群里还没有 Agent` when it has none. All folded at start
     - `已收起会话` (settled tabs, collapsed by default)
   - Bottom `34px` control strip (`#deecfa` → `#b4d0ee`): original `65×24` green glossy `菜单` button, `查找` (Command Palette), blue horn (jumps to next waiting agent or auditions `msg.mp3`), and speaker mute toggle.
 - **Right column (`work`):**
@@ -34,7 +34,7 @@ An early-2000s Tencent QQ (QQ 2000 / QQ 2003 / QQ 2006) retro messenger layout f
   - `idle`: avatar switches to pre-rendered grayscale (`<id>-off.png`) with muted `#7390b0` text and `[离开]` badge.
 - **Sound transitions:** `QQPanel` tracks agent status transitions silently after initial mount (no burst on load) and plays MP3s from `mods/qq2000/sounds/` using `playSound()` according to `shared("qq2000.preset")` (`classic` default: `blocked` → `cough.mp3`, `done` → `msg.mp3`, `working` → `knock.mp3`; `knock` preset: `done` → `knock.mp3`, `blocked` → `cough.mp3`; `quiet`: `blocked` → `cough.mp3`). Avoids double-playing if the user also configures `settings.json`'s `sounds.done` / `sounds.blocked` to point at `mods/qq2000/sounds/`. Plays `knock.mp3` once on layout entry (15 s cooldown). `sfx()` is silent unless `shared("layout")` is `qq2000` or `qq2000-*`. Switching agent, space or tab makes no sound.
 - **Clicks & menus:**
-  - Clicking an agent row runs `agent.focus`; clicking a space row runs `space.select`; clicking a settled tab selects both its space and tab.
+  - Clicking an agent row runs `agent.focus`; clicking a space row that is not shown runs `space.select` and unfolds its agents, clicking the shown one folds or unfolds them, its arrow only folds or unfolds; clicking an agent in it runs `agent.focus`; clicking a settled tab selects both its space and tab.
   - Double-clicking a pane chat title bar runs `pane.zoom`; min settles the tab (`tab.settle`), max zooms (`pane.zoom`), close closes the pane (`pane.close`).
   - Clicking `菜单` opens `role: "menu"` (`kind: "main"`) as a `266×416` frameless popup with a `24px` vertical blue left banner: create a new space (`space.new`), audition 6 QQ sounds without closing the menu, switch sound presets (`shared("qq2000.preset")`), or switch any installed layout.
   - Clicking `+ 新聊天` opens `role: "menu"` (`kind: "new"`), querying `knownAgents({})` for installed coding agents plus Shell and New Space.
