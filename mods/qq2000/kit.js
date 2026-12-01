@@ -305,7 +305,7 @@ export function qqImg(file, w = 16, h = w) {
   return image(`${ASSETS}/img/${file}`).flex_none().w(w).h(h);
 }
 
-/** Animated `...`, 12px wide at every step (a dot is 4px in UI_FONT at 12px), so nothing after it moves. */
+/** Animated `...`, 18px wide at every step (a dot is 5px in UI_FONT at 12px), so nothing after it moves. */
 export const typingDots = () => div().flex_none().w(18).whitespace_nowrap().frames([".", "..", "..."], 400);
 
 export function qqIcon(name, size = 16) {
