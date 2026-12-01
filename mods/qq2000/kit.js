@@ -1,5 +1,5 @@
 // QQ 2000 / QQ 2003 / QQ 2006 drawing kit: authentic classic QQ sprites,
-// 40x40 original QQ avatars (color + offline grayscale), classic metallic
+// 40x40 original QQ avatars, classic metallic
 // blue-silver bevels, real QQ sound effects, and brief reading.
 
 import { div, svg, image, PathBuilder, Background } from "gpui-kit";
@@ -52,7 +52,6 @@ export const C = {
   online: "#16a34a",
   busy: "#e11d48",
   done: "#ea580c",
-  offline: "#94a3b8",
 };
 
 // ---- Brief helper (compatible with ~/.config/bin/herdr-titles)
@@ -464,9 +463,8 @@ export function chooseAvatar(who, scope, id) {
   setShared(AV_CHOICES, next);
 }
 
-export function avatarImg(id, { size = 16, offline = false } = {}) {
-  const file = offline ? `${id}-off.png` : `${id}.png`;
-  return image(`${ASSETS}/avatars/${file}`).flex_none().w(size).h(size);
+export function avatarImg(id, { size = 16 } = {}) {
+  return image(`${ASSETS}/avatars/${id}.png`).flex_none().w(size).h(size);
 }
 
 export function qqAvatarImg(who, opts) {
@@ -486,9 +484,9 @@ export function avatarPick(who, el) {
     .child(el);
 }
 
-/** Authentic 40x40 QQ avatar in classic square frame; grayscale when offline, bounces when flashing! */
-export function qqAvatar(who, { size = 26, offline = false, flash = false, status = null } = {}) {
-  const img = qqAvatarImg(who, { size, offline });
+/** Authentic 40x40 QQ avatar in classic square frame; bounces when flashing! */
+export function qqAvatar(who, { size = 26, flash = false, status = null } = {}) {
+  const img = qqAvatarImg(who, { size });
   const dotColor =
     status === "blocked" ? C.busy : status === "done" ? C.done : status === "working" ? C.online : null;
 
@@ -498,7 +496,7 @@ export function qqAvatar(who, { size = 26, offline = false, flash = false, statu
     .w(size + 2)
     .h(size + 2)
     .border(1)
-    .border_color(flash ? C.flashBorder : offline ? "#9bb2cc" : "#4b7cb5")
+    .border_color(flash ? C.flashBorder : "#4b7cb5")
     .bg(C.white)
     .child(img)
     .when(Boolean(dotColor), (el) =>

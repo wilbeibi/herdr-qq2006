@@ -53,7 +53,7 @@ function statusTag(st) {
   if (st === "blocked") return { text: "[等你回复]", color: C.busy };
   if (st === "done") return { text: "[新消息!]", color: C.done };
   if (st === "working") return { text: "[输入中...]", color: C.online };
-  return { text: "[离开]", color: C.dim };
+  return { text: "[在线]", color: C.sub };
 }
 
 export default class QQPanel {
@@ -209,7 +209,6 @@ export default class QQPanel {
     const who = avatarWho(agent.program, agent.address, term);
     const host = hostOf(agent.address);
     const isSel = Boolean(agent.focused);
-    const offline = effStatus === "idle";
     const flash = effStatus === "blocked" || effStatus === "done";
     const name = sessionLabel(tab, pane) || agent.program?.name || agent.app || "好友";
     const subText = need || (brief && !brief.stale ? brief.did : "") || space?.name || "";
@@ -234,7 +233,6 @@ export default class QQPanel {
           who,
           qqAvatar(who, {
             size: 28,
-            offline,
             flash,
             status: effStatus,
           }),
@@ -255,7 +253,7 @@ export default class QQPanel {
                   .flex_1()
                   .min_w(0)
                   .truncate()
-                  .text_color(isSel ? C.listSelText : offline ? C.dim : C.text)
+                  .text_color(isSel ? C.listSelText : C.text)
                   .child(name),
               )
               .child(
@@ -305,7 +303,6 @@ export default class QQPanel {
     const { agent, effStatus, tab, pane, term } = it;
     const who = avatarWho(agent.program, agent.address, term);
     const isSel = Boolean(agent.focused);
-    const offline = effStatus === "idle";
     const flash = effStatus === "blocked" || effStatus === "done";
     const tag = statusTag(effStatus);
     const host = hostOf(agent.address);
@@ -324,13 +321,13 @@ export default class QQPanel {
       .hover((s) => s.bg(isSel ? C.listSelBg : C.listHover))
       .tooltip(this.agentTip(it))
       .on_click(() => run("agent.focus", { terminal: agent.address }))
-      .child(avatarPick(who, qqAvatarImg(who, { size: 16, offline })))
+      .child(avatarPick(who, qqAvatarImg(who, { size: 16 })))
       .child(
         div()
           .flex_1()
           .min_w(0)
           .truncate()
-          .text_color(isSel ? C.listSelText : offline ? C.dim : C.text)
+          .text_color(isSel ? C.listSelText : C.text)
           .child(sessionLabel(tab, pane) || agent.program?.name || agent.app || "好友"),
       )
       // The group row names its machine; an agent can be on another one (hc run --on).
@@ -363,7 +360,7 @@ export default class QQPanel {
     // Unread: agents waiting for a reply (blocked) or finished unseen (done).
     const blocked = members.some((x) => x.effStatus === "blocked");
     const unread = members.filter((x) => x.effStatus === "blocked" || x.effStatus === "done").length;
-    const online = members.filter((x) => x.effStatus !== "idle").length;
+    const busy = members.filter((x) => x.effStatus !== "idle").length;
     return h_flex()
       .id(`qq-sp-${idx}-${sp.id}`)
       .w_full()
@@ -443,7 +440,7 @@ export default class QQPanel {
                   .flex_none()
                   .text_size(12)
                   .text_color(active ? "#d0e7ff" : C.dim)
-                  .child(`[${online}/${members.length}]`),
+                  .child(`[${busy}/${members.length}]`),
               ),
           )
           .when(Boolean(where), (el) =>
@@ -512,7 +509,7 @@ export default class QQPanel {
     this.checkSounds(items);
 
     const waiting = items.filter((x) => x.effStatus === "blocked");
-    const onlineCount = items.filter((x) => x.effStatus !== "idle").length;
+    const busyCount = items.filter((x) => x.effStatus !== "idle").length;
     const activeSpace = allSpaces.find((s) => s.active);
     const settledTabs = [];
     for (const s of allSpaces) {
@@ -680,7 +677,7 @@ export default class QQPanel {
         this.drawerHeader(
           "friends",
           "我的好友 (Agents)",
-          `[${onlineCount}/${items.length}]`,
+          `[${busyCount}/${items.length}]`,
           this.open.friends,
           false,
           () => (this.open.friends = !this.open.friends),

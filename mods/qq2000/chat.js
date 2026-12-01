@@ -184,7 +184,6 @@ export default class QQChatHeader {
           who,
           qqAvatar(who, {
             size: 32,
-            offline: effStatus === "idle",
             flash: effStatus === "blocked",
             status: effStatus,
           }),
