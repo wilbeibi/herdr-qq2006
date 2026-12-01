@@ -35,7 +35,7 @@ herdr-app do layout.switch '{"name":"qq2000"}'
 
 - **建群。** 点「QQ群 / 空间」标题右侧的「+」，或展开后在列表下方的空白处右键，点「创建一个群」。
 - **看群成员。** 点一个群会切过去并列出群里的 Agent，再点一下收起。点左边的小三角只展开或收起，不切换。
-- **换头像。** 右键 Agent 的头像，先选换谁的，再点一个头像。「恢复默认」可以撤销。
+- **换头像。** 右键 Agent 的头像，先选换谁的，再点一个头像。「恢复默认」可以撤销。给终端加上角色标签（`hc label t7 role=review`），会显示该角色的头像：coder、reviewer、tester、researcher、writer、ops、designer 或 planner。
 - **试听 QQ 音效。** 点「菜单」试听或选择提示音方案。点底栏的喇叭图标可以静音。
 - **切换布局。** 打开「菜单 → 切换皮肤 / 布局」，按名称选择。
 
@@ -81,3 +81,4 @@ herdr-app do layout.switch '{"name":"qq2000"}'
 - 布局和 mod 代码采用 [MIT 协议](LICENSE)。
 - 内置的 [Fusion Pixel 12px 字体](https://github.com/TakWolf/fusion-pixel-font)采用 [SIL Open Font License](mods/qq2000/fonts/OFL.txt)。
 - QQ 2006 头像、界面切图和音效来自 [mengkunsoft/QQ2006](https://github.com/mengkunsoft/QQ2006) 和 [LaplaceYoung/dsh-qq2006](https://github.com/LaplaceYoung/dsh-qq2006)。素材仅用于非商业怀旧展示，原素材版权归腾讯所有。
+- 8 个角色头像是新画的，由 [tools/role-avatars.py](tools/role-avatars.py) 生成，采用 MIT 协议。

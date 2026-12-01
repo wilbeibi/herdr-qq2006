@@ -357,8 +357,20 @@ export function qunIcons(ids) {
 // 24 curated original QQ 2000/2006 40x40 classic avatars!
 const AV_POOL = [54, 79, 36, 52, 17, 57, 11, 19, 26, 33, 41, 44, 46, 60, 100, 12, 28, 66, 80, 93, 96, 2, 3, 1];
 
+// Drawn by tools/role-avatars.py. Not in AV_POOL: a longer pool would move every hashed face.
+const AV_ROLES = ["coder", "reviewer", "tester", "researcher", "writer", "ops", "designer", "planner"];
+const ROLE_ALIASES = {
+  code: "coder",
+  review: "reviewer",
+  test: "tester",
+  research: "researcher",
+  write: "writer",
+  design: "designer",
+  plan: "planner",
+};
+
 /** Every avatar the picker offers. */
-export const AV_IDS = [...AV_POOL];
+export const AV_IDS = [...AV_POOL, ...AV_ROLES];
 export const AV_PER_ROW = 8;
 const AV_MENU_W = 350;
 const avatarMenuHeight = (scopes) => 72 + scopes * 22 + Math.ceil(AV_IDS.length / AV_PER_ROW) * 38;
@@ -406,13 +418,18 @@ export function avatarSetFor(who, scope) {
   return AV_IDS.includes(v) ? v : null;
 }
 
-/** Which avatar, and the scope that decided it (null: the hash). */
+function roleAvatar({ agent, role }) {
+  const id = Object.hasOwn(ROLE_ALIASES, role) ? ROLE_ALIASES[role] : role;
+  return agent && AV_ROLES.includes(id) ? id : null;
+}
+
+/** Which avatar, and the scope it was chosen for (null: not chosen). */
 export function avatarOf(who) {
   for (const scope of ["term", "role", "model", "kind"]) {
     const id = avatarSetFor(who, scope);
     if (id !== null) return { id, scope };
   }
-  return { id: hashedAvatar(who), scope: null };
+  return { id: roleAvatar(who) ?? hashedAvatar(who), scope: null };
 }
 
 /** Sets (or with id null, clears) one scope. A wider one also drops this terminal's own
