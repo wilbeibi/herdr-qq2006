@@ -8,11 +8,11 @@
 
 ## 安装方式
 
-[发布版 v0.4.0](https://github.com/wilbeibi/herdr-qq2000/releases/tag/v0.4.0) 已在 macOS 上用 Herdr 桌面版 0.1.18 验证。
+[发布版 v0.5.0](https://github.com/wilbeibi/herdr-qq2000/releases/tag/v0.5.0) 已在 macOS 上用 Herdr 桌面版 0.1.18 验证。
 
 把下面这句话发给你的编程 Agent。
 
-> 从 `https://github.com/wilbeibi/herdr-qq2000` 安装 `v0.4.0`，然后把 Herdr 桌面版切换到 `qq2000` 布局。
+> 从 `https://github.com/wilbeibi/herdr-qq2000` 安装 `v0.5.0`，然后把 Herdr 桌面版切换到 `qq2000` 布局。
 
 <details>
 <summary>手动安装</summary>
@@ -21,7 +21,7 @@
 
 ```sh
 qq_checkout=$(mktemp -d "${TMPDIR:-/tmp}/herdr-qq2000.XXXXXX")
-git clone --depth 1 --branch v0.4.0 https://github.com/wilbeibi/herdr-qq2000.git "$qq_checkout"
+git clone --depth 1 --branch v0.5.0 https://github.com/wilbeibi/herdr-qq2000.git "$qq_checkout"
 cp "$qq_checkout/layouts/qq2000.json" "$qq_checkout/layouts/qq2000.svg" ~/.config/herdr-app/layouts/
 cp "$qq_checkout/themes/qq2000.json" ~/.config/herdr-app/themes/
 rsync -a --delete "$qq_checkout/mods/qq2000/" ~/.config/herdr-app/mods/qq2000/
