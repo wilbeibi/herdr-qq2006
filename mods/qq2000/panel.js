@@ -360,7 +360,7 @@ export default class QQPanel {
     // Unread: agents waiting for a reply (blocked) or finished unseen (done).
     const blocked = members.some((x) => x.effStatus === "blocked");
     const unread = members.filter((x) => x.effStatus === "blocked" || x.effStatus === "done").length;
-    const busy = members.filter((x) => x.effStatus !== "idle").length;
+    const activeCount = members.filter((x) => x.effStatus !== "idle").length;
     return h_flex()
       .id(`qq-sp-${idx}-${sp.id}`)
       .w_full()
@@ -440,7 +440,7 @@ export default class QQPanel {
                   .flex_none()
                   .text_size(12)
                   .text_color(active ? "#d0e7ff" : C.dim)
-                  .child(`[${busy}/${members.length}]`),
+                  .child(`[${activeCount}/${members.length}]`),
               ),
           )
           .when(Boolean(where), (el) =>
@@ -509,7 +509,7 @@ export default class QQPanel {
     this.checkSounds(items);
 
     const waiting = items.filter((x) => x.effStatus === "blocked");
-    const busyCount = items.filter((x) => x.effStatus !== "idle").length;
+    const activeCount = items.filter((x) => x.effStatus !== "idle").length;
     const activeSpace = allSpaces.find((s) => s.active);
     const settledTabs = [];
     for (const s of allSpaces) {
@@ -677,7 +677,7 @@ export default class QQPanel {
         this.drawerHeader(
           "friends",
           "我的好友 (Agents)",
-          `[${busyCount}/${items.length}]`,
+          `[${activeCount}/${items.length}]`,
           this.open.friends,
           false,
           () => (this.open.friends = !this.open.friends),

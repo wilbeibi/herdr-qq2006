@@ -20,7 +20,7 @@ function senderOf(action) {
   };
 }
 
-/** Herdr's body is `<space> / <tab>`; the title bar already says the tab. */
+/** Herdr's body is `<space> / <tab>`: the tab goes when the title bar already says it. */
 function bodyText(body, name) {
   const text = String(body ?? "");
   const tail = name ? ` / ${name}` : "";
