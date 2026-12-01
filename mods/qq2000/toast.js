@@ -11,20 +11,27 @@ function senderOf(action) {
   const at = action.args?.terminal;
   const agent = at && (agents() ?? []).find((a) => a.address === at);
   if (!agent) return null;
-  const tab = (spaces() ?? []).flatMap((s) => s.tabs ?? []).find((t) => t.id === agent.tab);
+  const space = (spaces() ?? []).find((s) => (s.tabs ?? []).some((t) => t.id === agent.tab));
+  const tab = (space?.tabs ?? []).find((t) => t.id === agent.tab);
   const pane = (panes() ?? []).find((p) => p.pane === agent.pane);
   const term = (terminals() ?? []).find((t) => t.address === at);
   return {
     who: avatarWho(agent.program, at, term),
     name: sessionLabel(tab, pane) || agent.program?.name || agent.app || "好友",
+    group: space?.name ?? "",
   };
 }
 
-/** Herdr's body is `<space> / <tab>`: the tab goes when the title bar already says it. */
-function bodyText(body, name) {
+/**
+ * Herdr's body is `<space> / <tab>`. The title bar names the session, so only the space stays.
+ * Herdr's tab label and the session name can differ (a live terminal title), so match the space first.
+ */
+function bodyText(body, from) {
   const text = String(body ?? "");
-  const tail = name ? ` / ${name}` : "";
-  return tail && text.endsWith(tail) ? text.slice(0, -tail.length) : text;
+  if (!from) return text;
+  if (from.group && text.startsWith(`${from.group} / `)) return from.group;
+  const tail = ` / ${from.name}`;
+  return text.endsWith(tail) ? text.slice(0, -tail.length) : text;
 }
 
 export default class QQToast {
@@ -34,7 +41,7 @@ export default class QQToast {
     const p = props() ?? {};
     const isErr = p.level === "error";
     const from = senderOf(p.action);
-    const body = bodyText(p.body, from?.name);
+    const body = bodyText(p.body, from);
     const titleBar = h_flex()
       .w_full()
       .h(22)
