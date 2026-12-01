@@ -23,7 +23,7 @@ const CASES: { name: string; env?: Record<string, string>; steps: Step[]; want: 
   { name: '/clear keeps it', steps: [{ start: true }, { end: 'clear' }], want: [set('opus')] },
   { name: 'a resume keeps it', steps: [{ start: true }, { end: 'resume' }], want: [set('opus')] },
   { name: 'a failed call is tried again', steps: [{ hc: 'fails' }, { start: true }, { hc: 'ok' }, { turn: true }], want: [set('opus'), set('opus')] },
-  { name: 'without hc the session goes on', steps: [{ hc: 'missing' }, { start: true }, { switched: 'haiku' }, { model: 'haiku' }, { turn: true }], want: [set('opus'), set('haiku'), set('haiku')] },
+  { name: 'without hc the session goes on', steps: [{ hc: 'missing' }, { start: true }, { switched: 'haiku' }, { model: 'haiku' }, { turn: true }, { end: 'prompt_input_exit' }], want: [set('opus'), set('haiku'), set('haiku'), set('')] },
 ]
 
 for (const c of CASES) {
