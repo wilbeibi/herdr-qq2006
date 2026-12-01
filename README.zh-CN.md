@@ -68,7 +68,7 @@ herdr-app do layout.switch '{"name":"qq2000"}'
 ```
 
 - 名字默认是登录名。要换的话，在 `/config` 里改 `Your name`。
-- 插件只改画法，不改模型读到的内容，也不改 Claude Code 的设置。Agent 的输出和展开的消息（ctrl+o）保持 Claude Code 原来的样子。
+- 插件只改画法，不改模型读到的内容，也不改 Claude Code 的设置。Agent 的输出、展开的消息（ctrl+o）和其他 Agent 用 `hc send` 发来的消息保持 Claude Code 原来的样子。
 - 插件看不到当前是哪个布局，所以它在所有 Herdr 终端里都生效。在 Herdr 之外不起作用。
 - 不支持 Codex、Antigravity 等其他 Agent。
 

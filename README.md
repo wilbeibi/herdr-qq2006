@@ -68,7 +68,7 @@ The `qq2000-chat` plugin puts your name in green above each message you send, an
 ```
 
 - The name is your login name. To change it, set `Your name` in `/config`.
-- The plugin changes only the drawing, never what the model reads. It changes no Claude Code setting. Agent output and expanded messages (ctrl+o) stay as Claude Code draws them.
+- The plugin changes only the drawing, never what the model reads. It changes no Claude Code setting. Agent output, expanded messages (ctrl+o) and what another agent sends with `hc send` stay as Claude Code draws them.
 - It draws in every Herdr terminal, not only under this layout: a plugin cannot see which layout is shown. Outside Herdr it draws nothing.
 - Codex, Antigravity and other agents are not supported.
 

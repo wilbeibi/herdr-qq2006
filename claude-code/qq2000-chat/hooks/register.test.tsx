@@ -20,14 +20,16 @@ const CASES = [
   { origin: MINE[0], env: { USER: 'me' }, want: 'engine' },
   { origin: MINE[0], env: { HC_TERMINAL_ID: 't1', USERNAME: 'win' }, want: 'win' },
   { origin: MINE[0], env: { HC_TERMINAL_ID: 't1' }, want: 'QQ用户' },
+  { origin: MINE[0], text: '<hc from="t2">看看这个</hc>', want: 'engine' },
+  { origin: MINE[0], text: '看看 <hc from="t2"> 这个标签', want: 'me' },
   { origin: MINE[1], surface: 'desktop', want: 'engine' },
   { origin: MINE[1], surface: 'vscode', want: 'engine' },
   { origin: MINE[1], surface: 'mobile', want: 'engine' },
 ] as const
 
 for (const c of CASES) {
-  const { origin, want, isExpanded = false, env = HERDR, surface = 'terminal' } = { ...c } as any
-  test(`${JSON.stringify({ origin, isExpanded, env, surface })} is drawn by ${want}`, async ($, on) => {
+  const { origin, want, isExpanded = false, env = HERDR, surface = 'terminal', text = TEXT } = { ...c } as any
+  test(`${JSON.stringify({ origin, isExpanded, env, surface, text })} is drawn by ${want}`, async ($, on) => {
     on('env.get', (_, e) => ({ value: env[e.name] }))
     on('ui.render', ($, e) => {
       const { Text } = $.ui.resolve(e)
@@ -37,10 +39,10 @@ for (const c of CASES) {
       plugin: 'qq2000-chat',
       component: 'UserMessage',
       surface,
-      props: { text: TEXT, origin, isExpanded },
+      props: { text, origin, isExpanded },
     })
     expect((await ui.find({ type: 'Text' }))?.text).toBe(want)
-    if (want !== 'engine') expect((await ui.findAll({ type: 'Text' }))[1]?.text).toBe(TEXT)
+    if (want !== 'engine') expect((await ui.findAll({ type: 'Text' }))[1]?.text).toBe(text)
     await ui.unmount()
   })
 }

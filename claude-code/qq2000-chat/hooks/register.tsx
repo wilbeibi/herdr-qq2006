@@ -9,6 +9,9 @@ export const register: Register = (on, options) => {
     const mine = origin.kind === 'composer' || origin.kind === 'bridge'
     if (e.surface !== 'terminal' || !mine || isExpanded) return next(e)
 
+    // Another agent's `hc send` arrives as typed text.
+    if (text.startsWith('<hc ')) return next(e)
+
     // Set in every herdr-core terminal, whichever layout is shown.
     if (!(await $.env.get('HC_TERMINAL_ID'))) return next(e)
 
