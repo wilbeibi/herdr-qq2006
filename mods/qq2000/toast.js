@@ -2,8 +2,30 @@
 
 import { div } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
-import { props, closeOverlay, run } from "herdr";
-import { C, qqRoot, bevel, gradLayer, qqImg, winCtrl, sfx } from "./kit.js";
+import { props, closeOverlay, run, agents, terminals, spaces, panes } from "herdr";
+import { C, qqRoot, bevel, gradLayer, qqImg, winCtrl, sfx, avatarWho, qqAvatar, sessionLabel } from "./kit.js";
+
+/** The agent a notification is about, or null: Herdr's agent toasts focus it when clicked. */
+function senderOf(action) {
+  if (action?.name !== "agent.focus") return null;
+  const at = action.args?.terminal;
+  const agent = at && (agents() ?? []).find((a) => a.address === at);
+  if (!agent) return null;
+  const tab = (spaces() ?? []).flatMap((s) => s.tabs ?? []).find((t) => t.id === agent.tab);
+  const pane = (panes() ?? []).find((p) => p.pane === agent.pane);
+  const term = (terminals() ?? []).find((t) => t.address === at);
+  return {
+    who: avatarWho(agent.program, at, term),
+    name: sessionLabel(tab, pane) || agent.program?.name || agent.app || "好友",
+  };
+}
+
+/** Herdr's body is `<space> / <tab>`; the title bar already says the tab. */
+function bodyText(body, name) {
+  const text = String(body ?? "");
+  const tail = name ? ` / ${name}` : "";
+  return tail && text.endsWith(tail) ? text.slice(0, -tail.length) : text;
+}
 
 export default class QQToast {
   init() {}
@@ -11,6 +33,8 @@ export default class QQToast {
   render(_cx) {
     const p = props() ?? {};
     const isErr = p.level === "error";
+    const from = senderOf(p.action);
+    const body = bodyText(p.body, from?.name);
     const titleBar = h_flex()
       .w_full()
       .h(22)
@@ -28,7 +52,7 @@ export default class QQToast {
           .gap(5)
           .items_center()
           .child(qqImg("qq.png", 14))
-          .child(div().flex_1().min_w(0).truncate().text_size(12).text_color(C.white).child("QQ 系统消息"))
+          .child(div().flex_1().min_w(0).truncate().text_size(12).text_color(C.white).child(from?.name ?? "QQ 系统消息"))
           .child(
             winCtrl(
               "qq-toast-close",
@@ -57,15 +81,15 @@ export default class QQToast {
         if (p.action?.name) run(p.action.name, p.action.args ?? {});
         if (p.overlay) closeOverlay(p.overlay);
       })
-      .child(qqImg(isErr ? "security.png" : "horn.png", 20))
+      .child(from ? qqAvatar(from.who, { size: 28 }) : qqImg(isErr ? "security.png" : "horn.png", 20))
       .child(
         v_flex()
           .flex_1()
           .min_w(0)
           .gap(2)
           .child(div().w_full().truncate().text_size(12).text_color(C.text).child(p.title ?? "新消息"))
-          .when(Boolean(p.body), (el) =>
-            el.child(div().w_full().truncate().text_size(12).text_color(C.sub).child(String(p.body))),
+          .when(Boolean(body), (el) =>
+            el.child(div().w_full().truncate().text_size(12).text_color(C.sub).child(body)),
           ),
       );
 
