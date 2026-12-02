@@ -37,7 +37,18 @@ herdr-app do layout.switch '{"name":"qq2006"}'
 
 > 把 Herdr 桌面版的 `qq2006` 布局升级到 `https://github.com/wilbeibi/herdr-qq2006` 的最新发布版，按该版本 README 的“升级方式”一节操作。
 
-手动升级：把“手动安装”里的命令再运行一遍。这些命令会原地替换已安装的文件，并删掉新版本不再包含的文件。不要用别的名字再装一份。头像选择、声音方案和界面字号会保留，因为 Herdr 把它们存在布局的目录之外。如果你从旧版 `qq2000` 升级，安装并切换到 `qq2006` 后可删掉 `~/.config/herdr-app/{layouts,themes,mods}/` 下的旧 `qq2000` 文件。
+手动升级：把“手动安装”里的命令再运行一遍。这些命令会原地替换已安装的文件，并删掉新版本不再包含的文件。不要用别的名字再装一份。头像选择、声音方案、静音和界面字号会保留，因为 Herdr 把它们存在布局的目录之外。
+
+**从 `qq2000` 升级。** 改名之前布局叫 `qq2000`。只有这一次升级会把新版以 `qq2006` 的名字装在旧版旁边，然后删掉旧版。
+
+1. 运行“手动安装”里的命令。它们会把 Herdr 切换到 `qq2006`；`qq2006` 第一次打开时会接过 `qq2000` 的头像选择、声音方案、静音和界面字号。
+2. 在 `~/.config/herdr-app/settings.json` 里，把 `sounds` 中 `mods/qq2000/` 下的路径改成 `mods/qq2006/`。
+3. 删掉旧布局：
+   ```sh
+   rm -rf ~/.config/herdr-app/mods/qq2000
+   rm -f ~/.config/herdr-app/layouts/qq2000.json ~/.config/herdr-app/layouts/qq2000.svg ~/.config/herdr-app/themes/qq2000.json
+   ```
+4. 如果装过 Claude Code 插件，在装了插件的每台机器上替换：运行 `claude plugin uninstall qq2000-chat@herdr-qq2000`（以及 `qq2000-model@herdr-qq2000`），再运行 `claude plugin marketplace remove herdr-qq2000`，然后按下文安装 `qq2006-chat`（以及 `qq2006-model`）。给 `qq2000-chat` 设过的名字不会带过来，需要重新设置。
 
 有新版本时，布局会提醒你。
 

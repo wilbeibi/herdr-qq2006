@@ -37,7 +37,18 @@ Give your coding agent this instruction.
 
 > Upgrade the `qq2006` layout of Herdr Desktop to the latest release of `https://github.com/wilbeibi/herdr-qq2006`. Follow the "Upgrade" section of that release's README.
 
-To upgrade by hand, run the commands under "Install manually" again. They replace the installed files in place and delete the files the release no longer has. Do not install a second copy under another name. Your avatar choices, sound preset and text size stay, because Herdr stores them outside the layout's folders. If you are upgrading from an earlier `qq2000` install, switch to `qq2006` and remove the old `qq2000` files under `~/.config/herdr-app/{layouts,themes,mods}/`.
+To upgrade by hand, run the commands under "Install manually" again. They replace the installed files in place and delete the files the release no longer has. Do not install a second copy under another name. Your avatar choices, sound preset, mute and text size stay, because Herdr stores them outside the layout's folders.
+
+**From `qq2000`.** Before the rename the layout was called `qq2000`. This one upgrade installs the new release beside it under the name `qq2006`, then removes the old one.
+
+1. Run the commands under "Install manually". They switch Herdr to `qq2006`, which takes over your avatar choices, sound preset, mute and text size from `qq2000` when it first opens.
+2. In `~/.config/herdr-app/settings.json`, change any `sounds` path under `mods/qq2000/` to `mods/qq2006/`.
+3. Remove the old layout:
+   ```sh
+   rm -rf ~/.config/herdr-app/mods/qq2000
+   rm -f ~/.config/herdr-app/layouts/qq2000.json ~/.config/herdr-app/layouts/qq2000.svg ~/.config/herdr-app/themes/qq2000.json
+   ```
+4. If you installed the Claude Code plugins, replace them on each machine that has them. Run `claude plugin uninstall qq2000-chat@herdr-qq2000` (and `qq2000-model@herdr-qq2000`), then `claude plugin marketplace remove herdr-qq2000`, then install `qq2006-chat` (and `qq2006-model`) as shown below. A name you set for `qq2000-chat` does not carry over: set it again.
 
 The layout tells you when a newer release exists.
 

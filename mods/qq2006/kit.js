@@ -14,8 +14,25 @@ export const MONO_FONT = "Fusion Pixel 12px Term zh-Hans";
 
 // ---- Text size of the QQ interface. The terminals keep the layout's own font_size.
 
-/** Shared: the text size the person picked in the main menu (one of size.js SIZES). Only the menu writes it. */
+/** Shared: the text size the person picked in the main menu (one of size.js SIZES). Only the menu writes it, and carryOver once. */
 export const SIZE_KEY = "qq2006.size";
+
+// ---- Upgrade from qq2000: up to v0.5.0 the layout was called qq2000 and kept its choices under that name.
+
+/** The choices a person made: avatars, sound preset, mute, text size. Timestamps and overlay ids start afresh. */
+const CARRIED = ["avatars.v1", "preset", "mute", "size"];
+
+/**
+ * Copies each qq2000 choice to its qq2006 key while that key is unset. Once a key is set, here or by the person,
+ * the old one is never read again. The qq2000 keys stay, so a v0.5.0 copy still finds them.
+ */
+export function carryOver() {
+  for (const k of CARRIED) {
+    if (shared(`qq2006.${k}`) != null) continue;
+    const old = shared(`qq2000.${k}`);
+    if (old != null) setShared(`qq2006.${k}`, old);
+  }
+}
 
 let size = BASE;
 

@@ -7,8 +7,8 @@
 //   toast  classic QQ bottom-right system message popup (also default when Herdr invokes toast)
 
 import { View, div } from "gpui-kit";
-import { props } from "herdr";
-import { readSize, atStandardSize } from "./kit.js";
+import { props, checking } from "herdr";
+import { readSize, atStandardSize, carryOver } from "./kit.js";
 import QQPanel from "./panel.js";
 import QQTabs from "./tabs.js";
 import QQChatHeader from "./chat.js";
@@ -34,6 +34,7 @@ export default class QQ2006 extends View {
     const R = ROLES[roleName];
     // Herdr gives a notification a window of one height, which a larger drawing overflows: it stays at 12px.
     this.fixed = roleName === "toast";
+    if (!checking()) carryOver();
     readSize();
     this.role = R ? new R() : null;
     this.role?.init?.(pr, cx);
