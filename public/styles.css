@@ -1588,11 +1588,8 @@ code {
 
 /* ---------------- Install Section ---------------- */
 
-.install-split {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
-  gap: 18px;
-  align-items: start;
+.install-single {
+  max-width: 780px;
 }
 
 .install-box {
@@ -1897,7 +1894,6 @@ code {
 /* ---------------- Responsive Breakpoints ---------------- */
 
 @media (max-width: 920px) {
-  .install-split,
   .details-layout {
     grid-template-columns: 1fr;
   }

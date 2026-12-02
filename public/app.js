@@ -774,6 +774,27 @@
       });
     });
 
+    // 动态读取 GitHub 最新 Release 标签（失败时静默保留静态「最新版」文案）
+    fetch("https://api.github.com/repos/wilbeibi/herdr-qq2000/releases/latest", {
+      headers: { Accept: "application/vnd.github+json" },
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        const tag = data && typeof data.tag_name === "string" ? data.tag_name.trim() : "";
+        if (!tag) return;
+        document.querySelectorAll("[data-latest-tag]").forEach((el) => {
+          el.textContent = tag;
+        });
+        document.querySelectorAll("[data-latest-release-btn]").forEach((el) => {
+          el.textContent = `最新版 ${tag}`;
+        });
+        document.querySelectorAll("[data-latest-release-link]").forEach((el) => {
+          el.textContent = `最新版本 ${tag}`;
+        });
+      })
+      .catch(() => {});
+
+    // Lightbox dialog for real preview.png
     const lightbox = document.getElementById("shot-lightbox");
     const openLightbox = () => {
       if (typeof lightbox.showModal === "function") lightbox.showModal();
