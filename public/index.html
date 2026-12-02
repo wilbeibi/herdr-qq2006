@@ -250,9 +250,9 @@
                 </div>
 
                 <div class="qq-chat-notice-band">
-                  <div class="qq-avatar-box qq-avatar-34" id="qq-chat-avatar-wrap">
-                    <img src="/assets/avatars/54.png" alt="" width="32" height="32" class="pixel-art" id="qq-chat-avatar">
-                  </div>
+                  <button type="button" class="qq-avatar-box qq-avatar-34 qq-avatar-btn" id="qq-chat-avatar-wrap" title="点击给当前 Agent 换头像（在 Herdr 中右键好友头像即可）">
+                    <img src="/assets/avatars/coder.png" alt="更换头像" width="32" height="32" class="pixel-art" id="qq-chat-avatar">
+                  </button>
                   <button type="button" class="qq-notice-strip" id="qq-notice-strip" title="点击切换经典 QQ 防骗安全提示">
                     <div class="qq-notice-goal" id="qq-notice-goal"></div>
                     <div class="qq-notice-sub" id="qq-notice-sub"></div>
@@ -296,6 +296,24 @@
 
           <div class="qq-tooltip" id="qq-tooltip" role="tooltip" hidden></div>
 
+          <!-- 更换头像弹层（支持角色头像与经典 QQ 头像） -->
+          <div class="qq-avatar-picker" id="qq-avatar-picker" role="dialog" aria-label="更换 Agent 头像" hidden>
+            <div class="qq-picker-bar">
+              <img src="/assets/img/qq.png" alt="" width="14" height="14" class="pixel-art">
+              <span id="qq-picker-title">更换头像</span>
+              <button type="button" class="qq-toast-close" id="qq-picker-close" aria-label="关闭">×</button>
+            </div>
+            <div class="qq-picker-body">
+              <div class="qq-picker-sec">8 个角色头像（支持 hc label role=...）</div>
+              <div class="qq-picker-grid" id="qq-picker-roles"></div>
+              <div class="qq-picker-sec">经典 QQ 2006 头像</div>
+              <div class="qq-picker-grid" id="qq-picker-classic"></div>
+              <div class="qq-picker-foot">
+                <button type="button" class="qq-bevel-btn" id="qq-picker-reset">恢复默认</button>
+              </div>
+            </div>
+          </div>
+
           <div class="qq-toast" id="qq-toast" role="status" aria-live="polite" hidden>
             <div class="qq-toast-bar">
               <img src="/assets/img/qq.png" alt="" width="14" height="14" class="pixel-art">
@@ -307,7 +325,7 @@
         </div>
 
         <p class="demo-hint">
-          可以直接点左边好友切换窗口、展开 QQ 群、点左下角绿色「菜单」试听音效、点黄色提示条切换防骗语录，或点右上角抖动图标。
+          可以点左边好友切窗口、<strong>右键好友头像（或点聊天头像）直接换头像</strong>、展开跨机 QQ 群、点绿色「菜单」试听音效，或点黄色提示条切换防骗语录。
         </p>
       </div>
     </section>
@@ -452,24 +470,27 @@
           <div class="details-text">
             <h2>怀旧皮肤下面，是顺手的多 Agent 工作台</h2>
             <p class="section-desc">
-              纯 GPUI 原生 mod，仅调用 Herdr 内置 API：零网络请求、零外部命令执行、绝不读写自身目录之外的文件。
+              纯 GPUI 原生 mod，仅调用 Herdr 内置 API：离开 6 小时回来查一次 GitHub 最新版本并提醒，不自动下载或修改任何文件。
             </p>
             <dl class="spec-list">
               <div class="spec-row">
+                <dt>自由换头像与角色头像</dt>
+                <dd>
+                  右键 Agent 头像即可在 24 个经典 QQ 2006 头像和 8 个新画角色头像里任选，支持「恢复默认」且升级后保留；给终端加上角色标签（<code>hc label t7 role=review</code>）会自动匹配角色头像。
+                  <div class="role-strip" id="role-avatar-strip" aria-label="8 个角色头像预览（点击即可给上方演示中的当前 Agent 换上）"></div>
+                </dd>
+              </div>
+              <div class="spec-row">
                 <dt>一眼分清优先级</dt>
-                <dd>等你回复和刚完成的 Agent 置顶在 <code>等待回复</code> 并彩色跳动头像；空闲会话自动灰显为离线头像。</dd>
+                <dd>等你回复和刚完成的 Agent 置顶在 <code>等待回复</code> 并跳动头像；空闲会话保持清晰可读的 <code>[空闲]</code> 状态。</dd>
               </div>
               <div class="spec-row">
-                <dt>跨机器状态感知</dt>
-                <dd>运行在远程机器上的群和 Agent 会在列表、悬浮提示与底部状态栏标出主机名、目录和分支。</dd>
+                <dt>多机独立 QQ 群抽屉</dt>
+                <dd>有多台机器时按机器分为 <code>我的QQ群</code> 与 <code>&lt;主机&gt; 的QQ群</code>，支持原地展开群成员、右键「修改群名称」，并在悬浮提示和状态栏显示目录与分支。</dd>
               </div>
               <div class="spec-row">
-                <dt>可折叠 QQ 群成员</dt>
-                <dd>每个 Herdr 空间分配独立配色的双人群图标和未读计数，点小三角即可原地展开查看群内 Agent。</dd>
-              </div>
-              <div class="spec-row">
-                <dt>像素级 12px 字体</dt>
-                <dd>内置缝合像素 12px 比例 UI 字体与等宽单元格终端字体，中英文开箱即锐利对齐。</dd>
+                <dt>像素字体与可调字号</dt>
+                <dd>内置缝合像素 12px 比例 UI 与等宽终端字体，并在「菜单 → 界面字号」提供 12 / 14 / 16 / 18 px 四档缩放。</dd>
               </div>
             </dl>
             <p class="recipe-link-line">
@@ -512,7 +533,7 @@
           布局和 mod 代码采用 <a href="https://github.com/wilbeibi/herdr-qq2000/blob/main/LICENSE" target="_blank" rel="noopener">MIT 协议</a>开源。
         </p>
         <p>
-          内置的 <a href="https://github.com/TakWolf/fusion-pixel-font" target="_blank" rel="noopener">Fusion Pixel 12px 字体</a>采用 SIL Open Font License。QQ 2006 头像、界面切图和音效来自 <a href="https://github.com/mengkunsoft/QQ2006" target="_blank" rel="noopener">mengkunsoft/QQ2006</a> 与 <a href="https://github.com/LaplaceYoung/dsh-qq2006" target="_blank" rel="noopener">LaplaceYoung/dsh-qq2006</a>，素材仅用于非商业怀旧展示，原素材版权归腾讯所有。
+          内置的 <a href="https://github.com/TakWolf/fusion-pixel-font" target="_blank" rel="noopener">Fusion Pixel 12px 字体</a>采用 SIL Open Font License。QQ 2006 头像、界面切图和音效来自 <a href="https://github.com/mengkunsoft/QQ2006" target="_blank" rel="noopener">mengkunsoft/QQ2006</a> 与 <a href="https://github.com/LaplaceYoung/dsh-qq2006" target="_blank" rel="noopener">LaplaceYoung/dsh-qq2006</a>，素材仅用于非商业怀旧展示，原素材版权归腾讯所有；8 个角色头像是新画的，采用 MIT 协议。
         </p>
       </div>
       <div class="footer-links">

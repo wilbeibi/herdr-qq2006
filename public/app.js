@@ -15,15 +15,29 @@
     "谨防好友半夜偷菜，顺手改坏旧配置",
   ];
 
+  const ROLE_AVATARS = [
+    { id: "coder", label: "coder" },
+    { id: "reviewer", label: "reviewer" },
+    { id: "tester", label: "tester" },
+    { id: "researcher", label: "researcher" },
+    { id: "writer", label: "writer" },
+    { id: "ops", label: "ops" },
+    { id: "designer", label: "designer" },
+    { id: "planner", label: "planner" },
+  ];
+
+  const CLASSIC_AVATARS = ["1", "11", "17", "19", "26", "33", "36", "41", "52", "54", "57", "79"];
+
   function makeInitialState() {
     return {
       activeSpaceId: "my-app",
       activeAgentId: "claude",
+      pickerAgentId: null,
       preset: "classic",
       muted: false,
       menuOpen: false,
       tipIndex: 0,
-      drawers: { needs: true, friends: true, spaces: true },
+      drawers: { needs: true, friends: true, spacesLocal: true, spacesRemote: true },
       openGroups: new Set(["my-app"]),
       spaces: [
         { id: "my-app", name: "my-app", host: null, branch: "main", icon: "qun-0.png" },
@@ -36,7 +50,8 @@
           name: "Claude · 重构缓存层",
           shortTab: "Claude · 重构缓存层",
           program: "Claude Code",
-          avatar: "54",
+          avatar: "coder",
+          defaultAvatar: "coder",
           status: "working",
           spaceId: "my-app",
           host: null,
@@ -57,7 +72,7 @@
             { cls: "term-ok", text: "  [PASS] cache > coalesces 50 concurrent misses into 1 origin fetch [14.8ms]" },
             { cls: "term-ok", text: "  [PASS] cache > falls back cleanly when Redis disconnects [6.1ms]" },
             { cls: "term-blue", text: "18 pass  0 fail  (342ms)" },
-            { cls: "term-warn", text: "提示：点左下角绿色「菜单」可试听原版 QQ 滴滴滴滴 / 咳咳 / 咚咚咚 音效！" },
+            { cls: "term-warn", text: "提示：点左上角头像（或右键左侧好友头像）可随时换头像；点绿色「菜单」试听音效！" },
           ],
         },
         {
@@ -65,7 +80,8 @@
           name: "Codex · 权限审批",
           shortTab: "Codex · 权限审批",
           program: "Codex",
-          avatar: "79",
+          avatar: "reviewer",
+          defaultAvatar: "reviewer",
           status: "blocked",
           spaceId: "api-server",
           host: null,
@@ -88,7 +104,8 @@
           name: "Gemini · 性能压测",
           shortTab: "Gemini · 性能压测",
           program: "Gemini CLI",
-          avatar: "36",
+          avatar: "tester",
+          defaultAvatar: "tester",
           status: "done",
           spaceId: "infra-deploy",
           host: "devbox",
@@ -111,7 +128,8 @@
           name: "Aider · API 文档",
           shortTab: "Aider · API 文档",
           program: "Aider",
-          avatar: "52",
+          avatar: "writer",
+          defaultAvatar: "writer",
           status: "idle",
           spaceId: "api-server",
           host: null,
@@ -123,7 +141,7 @@
           lines: [
             { cls: "term-box", text: "+--------------------------------------------------+\n|  Aider  ·  ~/Projects/api-server (feat/cache)    |\n+--------------------------------------------------+" },
             { cls: "term-muted", text: "已更新 openapi.yaml (+48 -12) 并重新生成客户端类型定义。" },
-            { cls: "term-muted", text: "当前会话空闲：左侧头像会自动切为经典灰显离线状态。" },
+            { cls: "term-muted", text: "当前会话空闲：保持彩色在线状态 [空闲]，可点击上方头像试着换一个经典 QQ 头像。" },
           ],
         },
       ],
@@ -154,7 +172,7 @@
     if (st === "blocked") return { text: "[等你回复]", cls: "tag-blocked", dot: "dot-blocked" };
     if (st === "done") return { text: "[新消息!]", cls: "tag-done", dot: "dot-done" };
     if (st === "working") return { text: "[输入中...]", cls: "tag-working", dot: "dot-working" };
-    return { text: "[离开]", cls: "tag-idle", dot: "" };
+    return { text: "[空闲]", cls: "tag-idle", dot: "" };
   }
 
   function showToast(title, body) {
@@ -183,15 +201,14 @@
 
   function renderBuddyRow(ag) {
     const tag = statusTag(ag.status);
-    const offline = ag.status === "idle";
     const flash = ag.status === "blocked" || ag.status === "done";
     const selected = ag.id === state.activeAgentId;
-    const avSrc = `/assets/avatars/${ag.avatar}${offline ? "-off" : ""}.png`;
+    const avSrc = `/assets/avatars/${ag.avatar}.png`;
     const rowClasses = [
       "qq-buddy-row",
       flash ? "is-attention" : "",
       selected ? "is-selected" : "",
-      offline ? "is-idle" : "",
+      ag.status === "idle" ? "is-idle" : "",
     ]
       .filter(Boolean)
       .join(" ");
@@ -199,7 +216,7 @@
     return `
       <button type="button" class="${rowClasses}" data-agent-id="${ag.id}">
         <span class="qq-av-wrap">
-          <span class="qq-av-frame ${offline ? "is-offline" : ""} ${flash ? "is-flash" : ""}">
+          <span class="qq-av-frame ${flash ? "is-flash" : ""}">
             <img src="${avSrc}" alt="" width="26" height="26" class="pixel-art">
             ${tag.dot ? `<span class="qq-status-dot ${tag.dot}"></span>` : ""}
           </span>
@@ -215,10 +232,69 @@
     `;
   }
 
+  function renderSpaceDrawer(drawerKey, title, spaces) {
+    const open = state.drawers[drawerKey];
+    let html = `
+      <div class="qq-drawer-head" data-drawer="${drawerKey}" role="button" tabindex="0" aria-expanded="${open}">
+        <img src="/assets/img/${open ? "group-open.png" : "group-close.png"}" alt="" width="14" height="14" class="pixel-art">
+        <span class="qq-drawer-label">${esc(title)}</span>
+        <span class="qq-drawer-count">[${spaces.length}]</span>
+        <button type="button" class="qq-drawer-plus" data-new-space="${esc(title)}" title="创建一个群 (space.new)">+</button>
+      </div>
+    `;
+    if (!open) return html;
+    for (const sp of spaces) {
+      const members = state.agents.filter((a) => a.spaceId === sp.id);
+      const unreadBlocked = members.filter((a) => a.status === "blocked").length;
+      const unreadDone = members.filter((a) => a.status === "done").length;
+      const unread = unreadBlocked + unreadDone;
+      const unfolded = state.openGroups.has(sp.id);
+      const isActive = sp.id === state.activeSpaceId;
+      const sub = `${sp.host ? sp.host : "本机"} · ${sp.branch}`;
+
+      html += `
+        <div class="qq-space-row ${isActive ? "is-active" : ""}" data-space-id="${sp.id}">
+          <button type="button" class="qq-fold-btn" data-fold-space="${sp.id}" aria-label="展开或收起群成员" aria-expanded="${unfolded}">
+            <img src="/assets/icons/${unfolded ? "tri-down.svg" : "tri-right.svg"}" alt="" width="10" height="10">
+          </button>
+          <img src="/assets/img/${sp.icon}" alt="" width="16" height="16" class="pixel-art">
+          <div class="qq-space-main">
+            <div class="qq-space-title">${esc(sp.name)}</div>
+            <div class="qq-space-sub">${esc(sub)}</div>
+          </div>
+          ${
+            unread > 0
+              ? `<span class="qq-unread-pill ${unreadBlocked > 0 ? "is-blocked" : "is-done"}">${unread}</span>`
+              : ""
+          }
+          <span class="qq-space-count">(${members.length})</span>
+        </div>
+      `;
+
+      if (unfolded) {
+        if (members.length === 0) {
+          html += `<div class="qq-member-row"><span class="qq-row-sub">群里还没有 Agent</span></div>`;
+        } else {
+          for (const m of members) {
+            const tag = statusTag(m.status);
+            html += `
+              <button type="button" class="qq-member-row" data-agent-id="${m.id}">
+                <img src="/assets/avatars/${m.avatar}.png" alt="" width="16" height="16" class="pixel-art">
+                <span class="qq-member-name">${esc(m.name)}</span>
+                <span class="qq-row-tag ${tag.cls}">${tag.text}</span>
+              </button>
+            `;
+          }
+        }
+      }
+    }
+    return html;
+  }
+
   function renderBuddyList() {
     const container = document.getElementById("qq-buddy-list");
     const waiting = state.agents.filter((a) => a.status === "blocked" || a.status === "done");
-    const onlineCount = state.agents.filter((a) => a.status !== "idle").length;
+    const activeCount = state.agents.filter((a) => a.status !== "idle").length;
 
     let html = "";
 
@@ -240,72 +316,22 @@
         <button type="button" class="qq-drawer-head" data-drawer="friends" aria-expanded="${open}">
           <img src="/assets/img/${open ? "group-open.png" : "group-close.png"}" alt="" width="14" height="14" class="pixel-art">
           <span class="qq-drawer-label">我的好友 (Agents)</span>
-          <span class="qq-drawer-count">[${onlineCount}/${state.agents.length}]</span>
+          <span class="qq-drawer-count">[${activeCount}/${state.agents.length}]</span>
         </button>
         ${open ? state.agents.map(renderBuddyRow).join("") : ""}
       `;
     }
 
-    {
-      const open = state.drawers.spaces;
-      html += `
-        <div class="qq-drawer-head" data-drawer="spaces" role="button" tabindex="0" aria-expanded="${open}">
-          <img src="/assets/img/${open ? "group-open.png" : "group-close.png"}" alt="" width="14" height="14" class="pixel-art">
-          <span class="qq-drawer-label">QQ群 / 空间</span>
-          <span class="qq-drawer-count">[${state.spaces.length}]</span>
-          <button type="button" class="qq-drawer-plus" id="qq-new-space-plus" title="创建一个群 (space.new)">+</button>
-        </div>
-      `;
-
-      if (open) {
-        for (const sp of state.spaces) {
-          const members = state.agents.filter((a) => a.spaceId === sp.id);
-          const unreadBlocked = members.filter((a) => a.status === "blocked").length;
-          const unreadDone = members.filter((a) => a.status === "done").length;
-          const unread = unreadBlocked + unreadDone;
-          const unfolded = state.openGroups.has(sp.id);
-          const isActive = sp.id === state.activeSpaceId;
-          const sub = `${sp.host ? sp.host : "本机"} · ${sp.branch}`;
-
-          html += `
-            <div class="qq-space-row ${isActive ? "is-active" : ""}" data-space-id="${sp.id}">
-              <button type="button" class="qq-fold-btn" data-fold-space="${sp.id}" aria-label="展开或收起群成员" aria-expanded="${unfolded}">
-                <img src="/assets/icons/${unfolded ? "tri-down.svg" : "tri-right.svg"}" alt="" width="10" height="10">
-              </button>
-              <img src="/assets/img/${sp.icon}" alt="" width="16" height="16" class="pixel-art">
-              <div class="qq-space-main">
-                <div class="qq-space-title">${esc(sp.name)}</div>
-                <div class="qq-space-sub">${esc(sub)}</div>
-              </div>
-              ${
-                unread > 0
-                  ? `<span class="qq-unread-pill ${unreadBlocked > 0 ? "is-blocked" : "is-done"}">${unread}</span>`
-                  : ""
-              }
-              <span class="qq-space-count">(${members.length})</span>
-            </div>
-          `;
-
-          if (unfolded) {
-            if (members.length === 0) {
-              html += `<div class="qq-member-row"><span class="qq-row-sub">群里还没有 Agent</span></div>`;
-            } else {
-              for (const m of members) {
-                const tag = statusTag(m.status);
-                const off = m.status === "idle";
-                html += `
-                  <button type="button" class="qq-member-row" data-agent-id="${m.id}">
-                    <img src="/assets/avatars/${m.avatar}${off ? "-off" : ""}.png" alt="" width="16" height="16" class="pixel-art">
-                    <span class="qq-member-name">${esc(m.name)}</span>
-                    <span class="qq-row-tag ${tag.cls}">${tag.text}</span>
-                  </button>
-                `;
-              }
-            }
-          }
-        }
-      }
-    }
+    html += renderSpaceDrawer(
+      "spacesLocal",
+      "我的QQ群",
+      state.spaces.filter((s) => !s.host),
+    );
+    html += renderSpaceDrawer(
+      "spacesRemote",
+      "devbox 的QQ群",
+      state.spaces.filter((s) => s.host === "devbox"),
+    );
 
     container.innerHTML = html;
   }
@@ -317,12 +343,11 @@
         const active = ag.id === state.activeAgentId;
         const attention = ag.status === "blocked" || ag.status === "done";
         const tag = statusTag(ag.status);
-        const off = ag.status === "idle";
         return `
           <button type="button" role="tab" aria-selected="${active}"
             class="qq-tab ${active ? "is-active" : ""} ${attention ? "is-attention" : ""}"
             data-tab-agent="${ag.id}">
-            <img src="/assets/avatars/${ag.avatar}${off ? "-off" : ""}.png" alt="" width="15" height="15" class="pixel-art">
+            <img src="/assets/avatars/${ag.avatar}.png" alt="" width="15" height="15" class="pixel-art">
             <span class="qq-tab-title">${esc(ag.shortTab)}</span>
             ${tag.dot ? `<span class="qq-tab-dot ${tag.dot}"></span>` : ""}
           </button>
@@ -353,7 +378,7 @@
     }
 
     const avImg = document.getElementById("qq-chat-avatar");
-    avImg.src = `/assets/avatars/${ag.avatar}${ag.status === "idle" ? "-off" : ""}.png`;
+    avImg.src = `/assets/avatars/${ag.avatar}.png`;
 
     const noticeStrip = document.getElementById("qq-notice-strip");
     noticeStrip.classList.toggle("is-waiting", ag.status === "blocked");
@@ -421,12 +446,61 @@
     document.getElementById("qq-mute-btn").setAttribute("aria-pressed", String(state.muted));
   }
 
+  function renderRoleStrip() {
+    const strip = document.getElementById("role-avatar-strip");
+    if (!strip) return;
+    strip.innerHTML = ROLE_AVATARS.map(
+      (r) => `
+        <button type="button" class="role-chip" data-apply-role="${r.id}" title="点击给上方演示中的当前 Agent 换上 ${r.label} 角色头像">
+          <img src="/assets/avatars/${r.id}.png" alt="${r.label}" width="22" height="22" class="pixel-art">
+          <span>${r.label}</span>
+        </button>
+      `,
+    ).join("");
+  }
+
+  function renderAvatarPicker() {
+    const picker = document.getElementById("qq-avatar-picker");
+    if (!state.pickerAgentId) {
+      picker.hidden = true;
+      return;
+    }
+    const ag = state.agents.find((a) => a.id === state.pickerAgentId);
+    if (!ag) {
+      picker.hidden = true;
+      return;
+    }
+    document.getElementById("qq-picker-title").textContent = `给 ${ag.name} 换头像`;
+    document.getElementById("qq-picker-roles").innerHTML = ROLE_AVATARS.map(
+      (r) => `
+        <button type="button" class="qq-picker-opt ${ag.avatar === r.id ? "is-current" : ""}" data-pick-avatar="${r.id}" title="角色头像：${r.label}">
+          <img src="/assets/avatars/${r.id}.png" alt="${r.label}" width="34" height="34" class="pixel-art">
+        </button>
+      `,
+    ).join("");
+    document.getElementById("qq-picker-classic").innerHTML = CLASSIC_AVATARS.map(
+      (id) => `
+        <button type="button" class="qq-picker-opt ${ag.avatar === id ? "is-current" : ""}" data-pick-avatar="${id}" title="经典 QQ 头像 #${id}">
+          <img src="/assets/avatars/${id}.png" alt="经典头像 ${id}" width="34" height="34" class="pixel-art">
+        </button>
+      `,
+    ).join("");
+    picker.hidden = false;
+  }
+
+  function openAvatarPicker(agentId) {
+    state.pickerAgentId = agentId;
+    toggleMenu(false);
+    renderAvatarPicker();
+  }
+
   function renderAll() {
     renderBuddyList();
     renderTabs();
     renderChatPane();
     renderPresetSync();
     renderMuteIcons();
+    renderAvatarPicker();
   }
 
   // ---- 交互逻辑
@@ -509,6 +583,7 @@
   // ---- 事件绑定
   document.addEventListener("DOMContentLoaded", () => {
     renderAll();
+    renderRoleStrip();
     updateClock();
     setInterval(updateClock, 30000);
 
@@ -522,12 +597,20 @@
     });
 
     const buddyList = document.getElementById("qq-buddy-list");
+    buddyList.addEventListener("contextmenu", (e) => {
+      const agentBtn = e.target.closest("[data-agent-id]");
+      if (agentBtn) {
+        e.preventDefault();
+        openAvatarPicker(agentBtn.dataset.agentId);
+      }
+    });
+
     buddyList.addEventListener("click", (e) => {
-      const plus = e.target.closest("#qq-new-space-plus");
+      const plus = e.target.closest("[data-new-space]");
       if (plus) {
         e.stopPropagation();
         playSfx("global");
-        showToast("QQ 群 / 空间", "在 Herdr 中会直接调用 space.new 创建新工作空间。");
+        showToast("新建 QQ 群", `在 Herdr 中会直接在「${plus.dataset.newSpace}」对应机器上创建新空间。`);
         return;
       }
 
@@ -681,9 +764,67 @@
       }
     });
 
+    // 点击聊天窗口头像打开更换头像面板
+    document.getElementById("qq-chat-avatar-wrap").addEventListener("click", (e) => {
+      e.stopPropagation();
+      openAvatarPicker(state.activeAgentId);
+    });
+
+    // 更换头像面板操作
+    document.getElementById("qq-avatar-picker").addEventListener("click", (e) => {
+      const pick = e.target.closest("[data-pick-avatar]");
+      if (pick && state.pickerAgentId) {
+        const ag = state.agents.find((a) => a.id === state.pickerAgentId);
+        if (ag) {
+          ag.avatar = pick.dataset.pickAvatar;
+          state.pickerAgentId = null;
+          playSfx("folder");
+          renderAll();
+          showToast("头像已更换", `已将「${ag.name}」的头像切换为 ${ag.avatar}.png。`);
+        }
+        return;
+      }
+      if (e.target.closest("#qq-picker-reset") && state.pickerAgentId) {
+        const ag = state.agents.find((a) => a.id === state.pickerAgentId);
+        if (ag) {
+          ag.avatar = ag.defaultAvatar;
+          state.pickerAgentId = null;
+          playSfx("folder");
+          renderAll();
+          showToast("已恢复默认头像", `「${ag.name}」已恢复默认头像。`);
+        }
+        return;
+      }
+      if (e.target.closest("#qq-picker-close")) {
+        state.pickerAgentId = null;
+        renderAvatarPicker();
+      }
+    });
+
+    // 特性区的 8 个角色头像点击也可直接套用到上方演示
+    document.getElementById("role-avatar-strip").addEventListener("click", (e) => {
+      const chip = e.target.closest("[data-apply-role]");
+      if (!chip) return;
+      const ag = state.agents.find((a) => a.id === state.activeAgentId);
+      if (!ag) return;
+      ag.avatar = chip.dataset.applyRole;
+      playSfx("folder");
+      renderAll();
+      showToast("角色头像已套用", `已给「${ag.name}」换上 ${ag.avatar} 角色头像。`);
+      document.getElementById("demo-stage").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
     document.addEventListener("click", (e) => {
       if (state.menuOpen && !e.target.closest("#qq-popup-menu") && !e.target.closest("#qq-menu-btn")) {
         toggleMenu(false);
+      }
+      if (
+        state.pickerAgentId &&
+        !e.target.closest("#qq-avatar-picker") &&
+        !e.target.closest("#qq-chat-avatar-wrap")
+      ) {
+        state.pickerAgentId = null;
+        renderAvatarPicker();
       }
     });
 
