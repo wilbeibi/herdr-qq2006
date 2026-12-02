@@ -18,7 +18,7 @@ export function scaled(n, size) {
   return size === BASE ? n : Math.round((n * size) / BASE);
 }
 
-// What layouts/qq2000.json gives this mod's blocks at the standard size (the test compares them).
+// What layouts/qq2006.json gives this mod's blocks at the standard size (the test compares them).
 const BARS = { tabs: 34, status: 26 };
 const HEADER = 68;
 const SIDEBAR = 258;

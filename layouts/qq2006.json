@@ -6,7 +6,7 @@
       "id": "sidebar",
       "type": "block",
       "content": {
-        "mod": "qq2000",
+        "mod": "qq2006",
         "props": {
           "role": "panel"
         }
@@ -26,7 +26,7 @@
           "id": "tabs",
           "type": "block",
           "content": {
-            "mod": "qq2000",
+            "mod": "qq2006",
             "props": {
               "role": "tabs"
             }
@@ -44,7 +44,7 @@
             "pane": {
               "header": {
                 "content": {
-                  "mod": "qq2000",
+                  "mod": "qq2006",
                   "props": {
                     "role": "chat"
                   }
@@ -73,7 +73,7 @@
           "id": "status",
           "type": "block",
           "content": {
-            "mod": "qq2000",
+            "mod": "qq2006",
             "props": {
               "role": "status"
             }
@@ -87,7 +87,7 @@
     }
   ],
   "background": "#8eb6e3",
-  "theme": "qq2000",
+  "theme": "qq2006",
   "font": "Fusion Pixel 12px Term zh-Hans",
   "font_size": 12,
   "font_weight": 400,
@@ -102,6 +102,6 @@
   },
   "titlebar": "none",
   "traffic_lights": [12, 9],
-  "toast": "qq2000",
-  "preview": "layouts/qq2000.svg"
+  "toast": "qq2006",
+  "preview": "layouts/qq2006.svg"
 }

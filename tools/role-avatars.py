@@ -3,7 +3,7 @@
 # ///
 """Draw the role avatars: 40x40 animals on the classic light blue.
 
-    uv run tools/role-avatars.py <out dir>      e.g. mods/qq2000/avatars
+    uv run tools/role-avatars.py <out dir>      e.g. mods/qq2006/avatars
 
 Coordinates are in avatar pixels; shapes are drawn S times larger and scaled down.
 """

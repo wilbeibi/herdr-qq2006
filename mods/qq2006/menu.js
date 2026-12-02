@@ -1,5 +1,5 @@
 // Classic QQ Popup Menu with the iconic vertical blue left banner + classic QQ sounds & layout switcher.
-// Keeps all state inside Herdr shared state (never reads or writes files outside mods/qq2000).
+// Keeps all state inside Herdr shared state (never reads or writes files outside mods/qq2006).
 
 import { div } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
@@ -178,8 +178,8 @@ export default class QQMenu {
       return qqRoot(bevel("frame", item, { bg: C.listBg }).size_full());
     }
 
-    const curLayout = shared("layout") ?? "qq2000";
-    const curPreset = shared("qq2000.preset") ?? "classic";
+    const curLayout = shared("layout") ?? "qq2006";
+    const curPreset = shared("qq2006.preset") ?? "classic";
 
     const items = [];
     if (kind === "avatar") {
@@ -220,7 +220,7 @@ export default class QQMenu {
         const on = curPreset === pr.id;
         items.push(
           this.item(`preset-${pr.id}`, qqImg(on ? "qq.png" : "qzone.png", 15), `${on ? "● " : ""}${pr.label}`, () => {
-            setShared("qq2000.preset", pr.id);
+            setShared("qq2006.preset", pr.id);
             sfx(pr.test, true);
             notify({ title: "QQ 音效方案已切换", body: pr.label, level: "success" });
           }),

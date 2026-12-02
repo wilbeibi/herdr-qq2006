@@ -1,4 +1,4 @@
-// QQ 2000 / QQ 2003 II skin for Herdr — one mod, six roles:
+// QQ 2006 skin for Herdr — one mod, six roles:
 //   panel  left QQ main buddy panel (好友列表 / QQ群 / 音效通知)
 //   tabs   top QQ merged chat window tab strip
 //   chat   pane header ("与 xxx 聊天中" + QQ 黄色安全提示/Brief 条)
@@ -27,7 +27,7 @@ const ROLES = {
   update: QQUpdate,
 };
 
-export default class QQ2000 extends View {
+export default class QQ2006 extends View {
   init(p, cx) {
     const pr = props() ?? p ?? {};
     const roleName = pr.role ?? (pr.title !== undefined || pr.body !== undefined ? "toast" : "panel");
@@ -40,7 +40,7 @@ export default class QQ2000 extends View {
   }
 
   render(cx) {
-    if (!this.role) return div().child(`qq2000: unknown role "${props()?.role}"`);
+    if (!this.role) return div().child(`qq2006: unknown role "${props()?.role}"`);
     readSize();
     return this.fixed ? atStandardSize(() => this.role.render(cx)) : this.role.render(cx);
   }

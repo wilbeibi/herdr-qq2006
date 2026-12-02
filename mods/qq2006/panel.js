@@ -1,4 +1,4 @@
-// Classic Tencent QQ 2000 / QQ 2006 Main Buddy Panel (left sidebar)
+// Classic Tencent QQ 2006 Main Buddy Panel (left sidebar)
 // powered by authentic original QQ sprites, 40x40 avatars, and classic sound effects!
 
 import { div, image, svg } from "gpui-kit";
@@ -85,9 +85,9 @@ export default class QQPanel {
     this.prev = null;
     if (!checking()) {
       const now = Date.now();
-      const last = Number(shared("qq2000.bootAt")) || 0;
+      const last = Number(shared("qq2006.bootAt")) || 0;
       if (now - last > 15000) {
-        setShared("qq2000.bootAt", now);
+        setShared("qq2006.bootAt", now);
         sfx("knock");
       }
     }
@@ -103,17 +103,17 @@ export default class QQPanel {
       this.prev = next;
       return;
     }
-    const preset = shared("qq2000.preset") ?? "classic";
+    const preset = shared("qq2006.preset") ?? "classic";
     const nativeSnd = settings()?.sounds ?? {};
-    const nativeDoneQQ = typeof nativeSnd.done === "string" && nativeSnd.done.includes("qq2000");
-    const nativeBlockedQQ = typeof nativeSnd.blocked === "string" && nativeSnd.blocked.includes("qq2000");
+    const nativeDoneQQ = typeof nativeSnd.done === "string" && nativeSnd.done.includes("qq2006");
+    const nativeBlockedQQ = typeof nativeSnd.blocked === "string" && nativeSnd.blocked.includes("qq2006");
 
     let play = null;
     for (const [addr, cur] of next.entries()) {
       const old = this.prev.get(addr);
       if (old && old.raw === cur.raw && old.eff === cur.eff) continue;
       if (cur.eff === "blocked" && old?.eff !== "blocked") {
-        // Avoid double-playing if user also wired settings.json sounds.blocked to qq2000
+        // Avoid double-playing if user also wired settings.json sounds.blocked to qq2006
         if (!(cur.raw === "blocked" && nativeBlockedQQ)) {
           play = "cough";
           break;

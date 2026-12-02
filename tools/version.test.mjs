@@ -5,7 +5,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { VERSION, AWAY_MS, RETRY_MS, UpdateWatch, newerTag } from "../mods/qq2000/version.js";
+import { VERSION, AWAY_MS, RETRY_MS, UpdateWatch, newerTag } from "../mods/qq2006/version.js";
 
 // [tag from GitHub, installed version, want]
 const TAGS = [

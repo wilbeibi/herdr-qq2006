@@ -1,4 +1,4 @@
-# herdr-qq2000
+# herdr-qq2006
 
 **English** | [简体中文](README.zh-CN.md)
 
@@ -8,11 +8,11 @@ See which agents need you in a QQ 2006-style buddy list. In Herdr Desktop, your 
 
 ## Install
 
-[Release v0.5.0](https://github.com/wilbeibi/herdr-qq2000/releases/tag/v0.5.0). Tested with Herdr Desktop 0.1.18 on macOS.
+[Release v0.6.0](https://github.com/wilbeibi/herdr-qq2006/releases/tag/v0.6.0). Tested with Herdr Desktop 0.1.18 on macOS.
 
 Give your coding agent this instruction.
 
-> Install `v0.5.0` from `https://github.com/wilbeibi/herdr-qq2000` and switch Herdr Desktop to the `qq2000` layout.
+> Install `v0.6.0` from `https://github.com/wilbeibi/herdr-qq2006` and switch Herdr Desktop to the `qq2006` layout.
 
 <details>
 <summary>Install manually</summary>
@@ -20,13 +20,13 @@ Give your coding agent this instruction.
 Open Herdr Desktop once to create its configuration folders. Then run these commands.
 
 ```sh
-qq_checkout=$(mktemp -d "${TMPDIR:-/tmp}/herdr-qq2000.XXXXXX")
-git clone --depth 1 --branch v0.5.0 https://github.com/wilbeibi/herdr-qq2000.git "$qq_checkout"
-cp "$qq_checkout/layouts/qq2000.json" "$qq_checkout/layouts/qq2000.svg" ~/.config/herdr-app/layouts/
-cp "$qq_checkout/themes/qq2000.json" ~/.config/herdr-app/themes/
-rsync -a --delete "$qq_checkout/mods/qq2000/" ~/.config/herdr-app/mods/qq2000/
-herdr-app check ~/.config/herdr-app/mods/qq2000
-herdr-app do layout.switch '{"name":"qq2000"}'
+qq_checkout=$(mktemp -d "${TMPDIR:-/tmp}/herdr-qq2006.XXXXXX")
+git clone --depth 1 --branch v0.6.0 https://github.com/wilbeibi/herdr-qq2006.git "$qq_checkout"
+cp "$qq_checkout/layouts/qq2006.json" "$qq_checkout/layouts/qq2006.svg" ~/.config/herdr-app/layouts/
+cp "$qq_checkout/themes/qq2006.json" ~/.config/herdr-app/themes/
+rsync -a --delete "$qq_checkout/mods/qq2006/" ~/.config/herdr-app/mods/qq2006/
+herdr-app check ~/.config/herdr-app/mods/qq2006
+herdr-app do layout.switch '{"name":"qq2006"}'
 ```
 
 </details>
@@ -35,9 +35,9 @@ herdr-app do layout.switch '{"name":"qq2000"}'
 
 Give your coding agent this instruction.
 
-> Upgrade the `qq2000` layout of Herdr Desktop to the latest release of `https://github.com/wilbeibi/herdr-qq2000`. Follow the "Upgrade" section of that release's README.
+> Upgrade the `qq2006` layout of Herdr Desktop to the latest release of `https://github.com/wilbeibi/herdr-qq2006`. Follow the "Upgrade" section of that release's README.
 
-To upgrade by hand, run the commands under "Install manually" again. They replace the installed files in place and delete the files the release no longer has. Do not install a second copy under another name. Your avatar choices, sound preset and text size stay, because Herdr stores them outside the layout's folders.
+To upgrade by hand, run the commands under "Install manually" again. They replace the installed files in place and delete the files the release no longer has. Do not install a second copy under another name. Your avatar choices, sound preset and text size stay, because Herdr stores them outside the layout's folders. If you are upgrading from an earlier `qq2000` install, switch to `qq2006` and remove the old `qq2000` files under `~/.config/herdr-app/{layouts,themes,mods}/`.
 
 The layout tells you when a newer release exists.
 
@@ -81,8 +81,8 @@ Set these `sounds` keys in `~/.config/herdr-app/settings.json`.
 {
   "sounds": {
     "enabled": true,
-    "done": "mods/qq2000/sounds/msg.mp3",
-    "blocked": "mods/qq2000/sounds/cough.mp3"
+    "done": "mods/qq2006/sounds/msg.mp3",
+    "blocked": "mods/qq2006/sounds/cough.mp3"
   }
 }
 ```
@@ -92,10 +92,10 @@ Set these `sounds` keys in `~/.config/herdr-app/settings.json`.
 <details>
 <summary>Draw your Claude Code messages like old QQ (optional)</summary>
 
-The `qq2000-chat` plugin puts your name in green above each message you send, and the message on a pale green background. It needs Claude Code 2.1.333 or later. Install it on each machine that runs Claude Code.
+The `qq2006-chat` plugin puts your name in green above each message you send, and the message on a pale green background. It needs Claude Code 2.1.333 or later. Install it on each machine that runs Claude Code.
 
 ```
-/plugin install qq2000-chat --marketplace wilbeibi/herdr-qq2000
+/plugin install qq2006-chat --marketplace wilbeibi/herdr-qq2006
 ```
 
 - The name is your login name. To change it, set `Your name` in `/config`.
@@ -108,10 +108,10 @@ The `qq2000-chat` plugin puts your name in green above each message you send, an
 <details>
 <summary>Show which model Claude Code runs (optional)</summary>
 
-The status bar shows the focused agent's logo and name. To show the model instead of the name for Claude Code, install the `qq2000-model` plugin on each machine that runs Claude Code. It needs Claude Code 2.1.333 or later and `hc` on the PATH.
+The status bar shows the focused agent's logo and name. To show the model instead of the name for Claude Code, install the `qq2006-model` plugin on each machine that runs Claude Code. It needs Claude Code 2.1.333 or later and `hc` on the PATH.
 
 ```
-/plugin install qq2000-model --marketplace wilbeibi/herdr-qq2000
+/plugin install qq2006-model --marketplace wilbeibi/herdr-qq2006
 ```
 
 - Inside Herdr it runs `hc label <terminal> claude_model=<model>` when the session starts and when the model changes, and removes the label when you exit. It changes nothing else.
@@ -125,6 +125,6 @@ See [RECIPE.md](RECIPE.md) for the full layout and sound behavior.
 ## Credits
 
 - Layout and mod code use the [MIT License](LICENSE).
-- The bundled [Fusion Pixel 12px fonts](https://github.com/TakWolf/fusion-pixel-font) use the [SIL Open Font License](mods/qq2000/fonts/OFL.txt).
+- The bundled [Fusion Pixel 12px fonts](https://github.com/TakWolf/fusion-pixel-font) use the [SIL Open Font License](mods/qq2006/fonts/OFL.txt).
 - The QQ 2006 sprites, avatars, and sounds come from [mengkunsoft/QQ2006](https://github.com/mengkunsoft/QQ2006) and [LaplaceYoung/dsh-qq2006](https://github.com/LaplaceYoung/dsh-qq2006). This layout includes them for non-commercial display. Tencent holds the original copyrights.
 - The 8 role avatars are new drawings made by [tools/role-avatars.py](tools/role-avatars.py), under the MIT License.

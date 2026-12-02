@@ -1,4 +1,4 @@
-// QQ 2000 / QQ 2003 / QQ 2006 drawing kit: authentic classic QQ sprites,
+// QQ 2006 drawing kit: authentic classic QQ sprites,
 // 40x40 original QQ avatars, classic metallic
 // blue-silver bevels, real QQ sound effects, and brief reading.
 
@@ -7,7 +7,7 @@ import { h_flex } from "gpui-base";
 import { settings, shared, setShared, playSound, openOverlay, closeOverlay, home } from "herdr";
 import { BASE, sizeOf, scaled } from "./size.js";
 
-export const MOD = "qq2000";
+export const MOD = "qq2006";
 export const ASSETS = `mods/${MOD}`;
 export const UI_FONT = "Fusion Pixel 12px Prop zh-Hans";
 export const MONO_FONT = "Fusion Pixel 12px Term zh-Hans";
@@ -15,7 +15,7 @@ export const MONO_FONT = "Fusion Pixel 12px Term zh-Hans";
 // ---- Text size of the QQ interface. The terminals keep the layout's own font_size.
 
 /** Shared: the text size the person picked in the main menu (one of size.js SIZES). Only the menu writes it. */
-export const SIZE_KEY = "qq2000.size";
+export const SIZE_KEY = "qq2006.size";
 
 let size = BASE;
 
@@ -194,15 +194,15 @@ export function userNick() {
 // ---- Sounds (real classic QQ MP3s!)
 
 export function isMuted() {
-  return shared("qq2000.mute") === true || settings()?.sounds?.enabled === false;
+  return shared("qq2006.mute") === true || settings()?.sounds?.enabled === false;
 }
 
 export function toggleMute() {
-  setShared("qq2000.mute", shared("qq2000.mute") !== true);
+  setShared("qq2006.mute", shared("qq2006.mute") !== true);
 }
 
-// Only the QQ layout (or a clone named qq2000-*) may make QQ sounds, or have its blocks resized.
-export const inQQ = () => /^qq2000(-|$)/.test(shared("layout") ?? "");
+// Only the QQ layout (or a clone named qq2006-*) may make QQ sounds, or have its blocks resized.
+export const inQQ = () => /^qq2006(-|$)/.test(shared("layout") ?? "");
 
 export function sfx(name, force = false) {
   if (!inQQ()) return;
@@ -410,7 +410,7 @@ export function qunIcons(ids) {
   return out;
 }
 
-// 24 curated original QQ 2000/2006 40x40 classic avatars!
+// 24 curated original QQ 2006 40x40 classic avatars!
 const AV_POOL = [54, 79, 36, 52, 17, 57, 11, 19, 26, 33, 41, 44, 46, 60, 100, 12, 28, 66, 80, 93, 96, 2, 3, 1];
 
 // Drawn by tools/role-avatars.py. Not in AV_POOL: a longer pool would move every hashed face.
@@ -436,7 +436,7 @@ const avatarMenuHeight = (scopes) =>
 
 // Chosen avatars (persisted): { term: {<address>: {id, born}}, role, model, kind: {<name>: id} }.
 // Only the picker writes it. A different shape needs a new key.
-const AV_CHOICES = "qq2000.avatars.v1";
+const AV_CHOICES = "qq2006.avatars.v1";
 
 const labelName = (v) => String(v ?? "").trim().toLowerCase();
 
@@ -593,7 +593,7 @@ export function menuHeight({ items = 0, titles = 0, seps = 0 }) {
 
 /** `extra.width` and `extra.height` are px on screen: scale them with `u` or count them with `menuHeight`. */
 export function openQQMenu(kind, at, extra = {}) {
-  const prev = shared("qq2000.menuOverlay");
+  const prev = shared("qq2006.menuOverlay");
   if (prev) closeOverlay(prev);
   const id = openOverlay({
     mod: MOD,
@@ -604,7 +604,7 @@ export function openQQMenu(kind, at, extra = {}) {
     height: extra.height ?? u(360),
     props: { role: "menu", kind, ...extra },
   });
-  setShared("qq2000.menuOverlay", id);
+  setShared("qq2006.menuOverlay", id);
   return id;
 }
 
@@ -614,7 +614,7 @@ export function openQQUpdate(latest) {
     mod: MOD,
     kind: "window",
     frame: "none",
-    key: "qq2000.update",
+    key: "qq2006.update",
     width: u(340),
     height: u(168),
     props: { role: "update", latest },

@@ -13,7 +13,7 @@ import { VERSION, REPO_URL, newerTag } from "./version.js";
  */
 function upgradeTask(tag) {
   return (
-    `Upgrade the qq2000 layout of Herdr Desktop on this computer to release ${tag} of ${REPO_URL}. ` +
+    `Upgrade the qq2006 layout of Herdr Desktop on this computer to release ${tag} of ${REPO_URL}. ` +
     `Follow the "Upgrade" section of that release's README.md. ` +
     `Replace the copy installed in ${appHome()} in place, delete the files the release no longer has, ` +
     `and do not install a second copy under another name.`

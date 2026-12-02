@@ -6,9 +6,9 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { sizeOf, scaled, LayoutFit } from "../mods/qq2000/size.js";
+import { sizeOf, scaled, LayoutFit } from "../mods/qq2006/size.js";
 
-const LAYOUT = JSON.parse(readFileSync(new URL("../layouts/qq2000.json", import.meta.url), "utf8"));
+const LAYOUT = JSON.parse(readFileSync(new URL("../layouts/qq2006.json", import.meta.url), "utf8"));
 const copy = (tree) => JSON.parse(JSON.stringify(tree));
 
 function find(tree, id) {
@@ -102,13 +102,13 @@ const LIVES = [
   ["a buddy list held at the layout's max counts as standard, and comes back", [[18, S12, [360, 51, 102, 39]], [12, [360, 51, 102, 39], S12]], NARROW],
 ];
 
-test("layouts/qq2000.json is the 12px drawing the table below starts from", () => {
+test("layouts/qq2006.json is the 12px drawing the table below starts from", () => {
   assert.deepEqual(blocks(LAYOUT), S12);
 });
 
 for (const [name, draws, base = LAYOUT] of LIVES) {
   test(`LayoutFit: ${name}`, () => {
-    const fit = new LayoutFit("qq2000");
+    const fit = new LayoutFit("qq2006");
     draws.forEach(([size, shown, want], i) => {
       const tree = withBlocks(base, shown);
       const got = fit.next(size, () => tree);

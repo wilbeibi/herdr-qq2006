@@ -36,7 +36,7 @@ for (const c of CASES) {
       return <Text>engine</Text>
     })
     const ui = await $.ui.mount({
-      plugin: 'qq2000-chat',
+      plugin: 'qq2006-chat',
       component: 'UserMessage',
       surface,
       props: { text, origin, isExpanded },
@@ -50,7 +50,7 @@ for (const c of CASES) {
 test('a set nick replaces the login name', { options: { nick: '小企鹅' } }, async ($, on) => {
   on('env.get', (_, e) => ({ value: HERDR[e.name as keyof typeof HERDR] }))
   const ui = await $.ui.mount({
-    plugin: 'qq2000-chat',
+    plugin: 'qq2006-chat',
     component: 'UserMessage',
     surface: 'terminal',
     props: { text: TEXT, origin: MINE[0], isExpanded: false },

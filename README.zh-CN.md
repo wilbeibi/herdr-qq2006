@@ -1,4 +1,4 @@
-# herdr-qq2000
+# herdr-qq2006
 
 [English](README.md) | **简体中文**
 
@@ -8,11 +8,11 @@
 
 ## 安装方式
 
-[发布版 v0.5.0](https://github.com/wilbeibi/herdr-qq2000/releases/tag/v0.5.0) 已在 macOS 上用 Herdr 桌面版 0.1.18 验证。
+[发布版 v0.6.0](https://github.com/wilbeibi/herdr-qq2006/releases/tag/v0.6.0) 已在 macOS 上用 Herdr 桌面版 0.1.18 验证。
 
 把下面这句话发给你的编程 Agent。
 
-> 从 `https://github.com/wilbeibi/herdr-qq2000` 安装 `v0.5.0`，然后把 Herdr 桌面版切换到 `qq2000` 布局。
+> 从 `https://github.com/wilbeibi/herdr-qq2006` 安装 `v0.6.0`，然后把 Herdr 桌面版切换到 `qq2006` 布局。
 
 <details>
 <summary>手动安装</summary>
@@ -20,13 +20,13 @@
 先打开一次 Herdr 桌面版，让它创建配置目录。然后运行以下命令。
 
 ```sh
-qq_checkout=$(mktemp -d "${TMPDIR:-/tmp}/herdr-qq2000.XXXXXX")
-git clone --depth 1 --branch v0.5.0 https://github.com/wilbeibi/herdr-qq2000.git "$qq_checkout"
-cp "$qq_checkout/layouts/qq2000.json" "$qq_checkout/layouts/qq2000.svg" ~/.config/herdr-app/layouts/
-cp "$qq_checkout/themes/qq2000.json" ~/.config/herdr-app/themes/
-rsync -a --delete "$qq_checkout/mods/qq2000/" ~/.config/herdr-app/mods/qq2000/
-herdr-app check ~/.config/herdr-app/mods/qq2000
-herdr-app do layout.switch '{"name":"qq2000"}'
+qq_checkout=$(mktemp -d "${TMPDIR:-/tmp}/herdr-qq2006.XXXXXX")
+git clone --depth 1 --branch v0.6.0 https://github.com/wilbeibi/herdr-qq2006.git "$qq_checkout"
+cp "$qq_checkout/layouts/qq2006.json" "$qq_checkout/layouts/qq2006.svg" ~/.config/herdr-app/layouts/
+cp "$qq_checkout/themes/qq2006.json" ~/.config/herdr-app/themes/
+rsync -a --delete "$qq_checkout/mods/qq2006/" ~/.config/herdr-app/mods/qq2006/
+herdr-app check ~/.config/herdr-app/mods/qq2006
+herdr-app do layout.switch '{"name":"qq2006"}'
 ```
 
 </details>
@@ -35,9 +35,9 @@ herdr-app do layout.switch '{"name":"qq2000"}'
 
 把下面这句话发给你的编程 Agent。
 
-> 把 Herdr 桌面版的 `qq2000` 布局升级到 `https://github.com/wilbeibi/herdr-qq2000` 的最新发布版，按该版本 README 的“升级方式”一节操作。
+> 把 Herdr 桌面版的 `qq2006` 布局升级到 `https://github.com/wilbeibi/herdr-qq2006` 的最新发布版，按该版本 README 的“升级方式”一节操作。
 
-手动升级：把“手动安装”里的命令再运行一遍。这些命令会原地替换已安装的文件，并删掉新版本不再包含的文件。不要用别的名字再装一份。头像选择、声音方案和界面字号会保留，因为 Herdr 把它们存在布局的目录之外。
+手动升级：把“手动安装”里的命令再运行一遍。这些命令会原地替换已安装的文件，并删掉新版本不再包含的文件。不要用别的名字再装一份。头像选择、声音方案和界面字号会保留，因为 Herdr 把它们存在布局的目录之外。如果你从旧版 `qq2000` 升级，安装并切换到 `qq2006` 后可删掉 `~/.config/herdr-app/{layouts,themes,mods}/` 下的旧 `qq2000` 文件。
 
 有新版本时，布局会提醒你。
 
@@ -81,8 +81,8 @@ herdr-app do layout.switch '{"name":"qq2000"}'
 {
   "sounds": {
     "enabled": true,
-    "done": "mods/qq2000/sounds/msg.mp3",
-    "blocked": "mods/qq2000/sounds/cough.mp3"
+    "done": "mods/qq2006/sounds/msg.mp3",
+    "blocked": "mods/qq2006/sounds/cough.mp3"
   }
 }
 ```
@@ -92,10 +92,10 @@ herdr-app do layout.switch '{"name":"qq2000"}'
 <details>
 <summary>让 Claude Code 里你发的消息像老 QQ（可选）</summary>
 
-插件 `qq2000-chat` 会在你发的每条消息上方用绿字写出你的名字，消息本身用浅绿底。需要 Claude Code 2.1.333 或更新版本。每台运行 Claude Code 的机器都要单独安装。
+插件 `qq2006-chat` 会在你发的每条消息上方用绿字写出你的名字，消息本身用浅绿底。需要 Claude Code 2.1.333 或更新版本。每台运行 Claude Code 的机器都要单独安装。
 
 ```
-/plugin install qq2000-chat --marketplace wilbeibi/herdr-qq2000
+/plugin install qq2006-chat --marketplace wilbeibi/herdr-qq2006
 ```
 
 - 名字默认是登录名。要换的话，在 `/config` 里改 `Your name`。
@@ -108,10 +108,10 @@ herdr-app do layout.switch '{"name":"qq2000"}'
 <details>
 <summary>显示 Claude Code 当前用的模型（可选）</summary>
 
-底部状态栏显示当前 Agent 的 logo 和名字。要让 Claude Code 显示模型名，在每台运行 Claude Code 的机器上安装插件 `qq2000-model`。需要 Claude Code 2.1.333 或更新版本，并且 PATH 里有 `hc`。
+底部状态栏显示当前 Agent 的 logo 和名字。要让 Claude Code 显示模型名，在每台运行 Claude Code 的机器上安装插件 `qq2006-model`。需要 Claude Code 2.1.333 或更新版本，并且 PATH 里有 `hc`。
 
 ```
-/plugin install qq2000-model --marketplace wilbeibi/herdr-qq2000
+/plugin install qq2006-model --marketplace wilbeibi/herdr-qq2006
 ```
 
 - 在 Herdr 里，会话开始和换模型时，它运行 `hc label <终端> claude_model=<模型>`；退出时删掉这个标签。它不改别的东西。
@@ -125,6 +125,6 @@ herdr-app do layout.switch '{"name":"qq2000"}'
 ## 致谢与声明
 
 - 布局和 mod 代码采用 [MIT 协议](LICENSE)。
-- 内置的 [Fusion Pixel 12px 字体](https://github.com/TakWolf/fusion-pixel-font)采用 [SIL Open Font License](mods/qq2000/fonts/OFL.txt)。
+- 内置的 [Fusion Pixel 12px 字体](https://github.com/TakWolf/fusion-pixel-font)采用 [SIL Open Font License](mods/qq2006/fonts/OFL.txt)。
 - QQ 2006 头像、界面切图和音效来自 [mengkunsoft/QQ2006](https://github.com/mengkunsoft/QQ2006) 和 [LaplaceYoung/dsh-qq2006](https://github.com/LaplaceYoung/dsh-qq2006)。素材仅用于非商业怀旧展示，原素材版权归腾讯所有。
 - 8 个角色头像是新画的，由 [tools/role-avatars.py](tools/role-avatars.py) 生成，采用 MIT 协议。

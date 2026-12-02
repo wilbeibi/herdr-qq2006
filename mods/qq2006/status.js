@@ -42,7 +42,7 @@ import { LATEST_URL, UpdateWatch, newerTag } from "./version.js";
 import { LayoutFit } from "./size.js";
 
 // When GitHub last answered. Stored, because this copy restarts on every layout switch and saved file.
-const CHECKED_KEY = "qq2000.updateCheckedAt";
+const CHECKED_KEY = "qq2006.updateCheckedAt";
 
 function clockText(d) {
   const h = String(d.getHours()).padStart(2, "0");
@@ -72,7 +72,7 @@ export default class QQStatus {
       let tag;
       try {
         const res = await fetch(LATEST_URL, {
-          headers: { "User-Agent": "herdr-qq2000", Accept: "application/vnd.github+json" },
+          headers: { "User-Agent": "herdr-qq2006", Accept: "application/vnd.github+json" },
         });
         tag = res.ok ? (await res.json())?.tag_name : null;
       } catch (_e) {

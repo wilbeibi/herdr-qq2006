@@ -23,5 +23,5 @@ SOFTWARE.
 ---
 
 Third-party assets notice:
-- mods/qq2000/fonts/*.ttf are Fusion Pixel Font 12px, licensed under SIL OFL 1.1 (see mods/qq2000/fonts/OFL.txt).
-- mods/qq2000/avatars/, mods/qq2000/img/, and mods/qq2000/sounds/ contain classic QQ 2000/2006 nostalgic assets preserved by community tribute repositories; original rights remain with Tencent.
+- mods/qq2006/fonts/*.ttf are Fusion Pixel Font 12px, licensed under SIL OFL 1.1 (see mods/qq2006/fonts/OFL.txt).
+- mods/qq2006/avatars/, mods/qq2006/img/, and mods/qq2006/sounds/ contain classic QQ 2006 nostalgic assets preserved by community tribute repositories; original rights remain with Tencent.
