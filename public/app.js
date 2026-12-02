@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  // 来自 mods/qq2000/kit.js 的原版防骗语录
+  // 来自 mods/qq2006/kit.js 的原版防骗语录
   const SAFETY_TIPS = [
     "交谈中请勿轻信汇款、中奖信息，谨防 Agent 删库跑路",
     "对方说\"You're absolutely right!\"，不代表你真的对",
@@ -916,7 +916,7 @@
     });
 
     // 动态读取 GitHub 最新 Release 标签（失败时静默保留静态「最新版」文案）
-    fetch("https://api.github.com/repos/wilbeibi/herdr-qq2000/releases/latest", {
+    fetch("https://api.github.com/repos/wilbeibi/herdr-qq2006/releases/latest", {
       headers: { Accept: "application/vnd.github+json" },
     })
       .then((res) => (res.ok ? res.json() : null))

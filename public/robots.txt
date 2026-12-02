@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://herdr-qq2000.pages.dev/sitemap.xml
+Sitemap: https://herdr-qq2006.pages.dev/sitemap.xml

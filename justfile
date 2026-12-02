@@ -8,8 +8,8 @@ serve port="8790":
 
 # deploy the site branch to Cloudflare Pages
 deploy:
-    with-cred CLOUDFLARE_API_TOKEN -- wrangler pages deploy public --project-name=herdr-qq2000 --branch=site
+    with-cred CLOUDFLARE_API_TOKEN -- wrangler pages deploy public --project-name=herdr-qq2006 --branch=site
 
 # print the live Pages URL
 url:
-    @echo "https://herdr-qq2000.pages.dev/"
+    @echo "https://herdr-qq2006.pages.dev/"
