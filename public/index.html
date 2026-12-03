@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>QQ 2006 for Herdr · Herdr 桌面版经典布局</title>
+  <title>给 Herdr 的 QQ 2006 经典皮肤</title>
   <meta name="description" content="给 Herdr 桌面版换上 QQ 2006 风格。左边好友列表看清哪些 Agent 在等你，右边终端装进经典 QQ 聊天窗口，带头像跳动、多机状态和原版提示音。">
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
   <meta name="theme-color" content="#1c4a82">
@@ -11,13 +11,13 @@
   <link rel="icon" type="image/png" href="/assets/img/qq.png">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="zh_CN">
-  <meta property="og:title" content="QQ 2006 for Herdr · Herdr 桌面版经典布局">
+  <meta property="og:title" content="给 Herdr 的 QQ 2006 经典皮肤">
   <meta property="og:description" content="左边好友列表一眼看清哪些 Agent 在等你，右边在经典 QQ 聊天窗口里用终端，附带「滴滴滴滴」「咳咳」「咚咚咚」原版提示音。">
   <meta property="og:url" content="https://herdr-qq2006.pages.dev/">
   <meta property="og:image" content="https://herdr-qq2006.pages.dev/preview.png">
-  <meta property="og:image:alt" content="Herdr 桌面版运行 QQ 2006 布局：左侧为 QQ 2006 好友列表，右侧为经典聊天窗口样式的终端。">
+  <meta property="og:image:alt" content="Herdr 桌面版的 QQ 2006 聊天窗口与默认 16 px 终端文字。">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="QQ 2006 for Herdr · Herdr 桌面版经典布局">
+  <meta name="twitter:title" content="给 Herdr 的 QQ 2006 经典皮肤">
   <meta name="twitter:description" content="给 Herdr 桌面版换上 QQ 2006 风格：左边看哪些 Agent 在等你，右边在聊天窗口里用终端。">
   <meta name="twitter:image" content="https://herdr-qq2006.pages.dev/preview.png">
   <script type="application/ld+json">
@@ -67,9 +67,9 @@
       <div class="container">
         <div class="hero-head">
           <div class="hero-copy">
-            <h1>给你的编程 Agent 换上 QQ 2006。</h1>
+            <h1>给 Herdr 的 QQ 2006 经典皮肤</h1>
             <p class="hero-lead">
-              左边金属蓝银好友列表一眼看清谁在等你回复，右边终端装进经典 QQ 聊天窗口；头像跳动、跨机状态和「滴滴滴滴 / 咳咳」提示音全回来了。
+              左边看谁在等你回复，右边在 QQ 聊天窗口里用终端。点头像换个好友，或听听熟悉的「滴滴滴滴」。
             </p>
           </div>
           <div class="hero-actions">
@@ -216,6 +216,9 @@
                   <img src="/assets/img/qzone.png" alt="" width="14" height="14" class="pixel-art">
                   <span data-preset-label="quiet">极简: 仅等待回复时咳咳</span>
                 </button>
+                <div class="qq-menu-sep"></div>
+                <label class="qq-menu-item">界面字号 <select id="qq-ui-size"><option value="12">12 px</option><option value="14">14 px</option><option value="16">16 px</option><option value="18">18 px</option></select></label>
+                <button type="button" class="qq-menu-item" data-menu-action="layouts" role="menuitem">切换皮肤 / 布局</button>
               </div>
             </div>
           </aside>
@@ -282,6 +285,7 @@
                 <img src="/assets/img/qq.png" alt="" width="13" height="13" class="pixel-art">
                 <span id="qq-status-count-text">2 位等待回复 · 1 位输入中</span>
               </button>
+              <span class="qq-well qq-well-program"><img id="qq-status-program-icon" src="/assets/icons/claude.svg" width="13" height="13" alt=""><span id="qq-status-program">Claude Code</span></span>
               <div class="qq-well qq-well-place" id="qq-status-place">
                 当前群: my-app · ~/Projects/my-app [main]
               </div>
@@ -336,7 +340,7 @@
         <div class="section-header">
           <h2>不用抬头，听声就知道谁找你</h2>
           <p class="section-desc">
-            以下音效全部随布局打包内置，切换到 QQ 2006 布局后，Agent 状态变化会自动触发对应提示音，无需改动 Herdr 配置。
+            任务完成、等待回复时会有提示音。点下面的按钮试听经典 QQ 音效。
           </p>
         </div>
 
@@ -490,7 +494,7 @@
               </div>
               <div class="spec-row">
                 <dt>像素字体与可调字号</dt>
-                <dd>内置缝合像素 12px 比例 UI 与等宽终端字体，并在「菜单 → 界面字号」提供 12 / 14 / 16 / 18 px 四档缩放。</dd>
+                <dd>「菜单 → 界面字号」可选 12、14、16 或 18 px。终端文字默认 16 px；在 Herdr 桌面版 0.1.19 或更新版本的「设置 → Look → 终端字号」可选 12、16 或 24 px。</dd>
               </div>
             </dl>
             <p class="recipe-link-line">
@@ -505,10 +509,10 @@
               <button type="button" class="shot-zoom-btn" id="open-lightbox">查看大图</button>
             </div>
             <button type="button" class="real-shot-trigger" id="shot-trigger" aria-label="打开全尺寸实机截图">
-              <img src="/preview.png" alt="macOS 上 Herdr 桌面版运行 QQ 2006 布局的真实截屏：左边是 QQ 2006 好友列表，右边是聊天窗口里的终端" width="1280" height="800" loading="lazy">
+              <img src="/preview.png" alt="Herdr 桌面版运行 v0.6.3 的聊天窗口，终端使用默认 16 px 字号" width="1248" height="425" loading="lazy">
             </button>
             <figcaption>
-              macOS 上 Herdr 桌面版运行 QQ 2006 布局的真实截屏，使用内置缝合像素 12px 字体。
+              v0.6.3 实机截图（聊天窗口局部），终端文字使用默认的 16 px。
             </figcaption>
           </figure>
         </div>

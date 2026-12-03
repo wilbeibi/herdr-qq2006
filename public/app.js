@@ -26,7 +26,7 @@
     { id: "planner", label: "planner" },
   ];
 
-  const CLASSIC_AVATARS = ["1", "11", "17", "19", "26", "33", "36", "41", "52", "54", "57", "79"];
+  const CLASSIC_AVATARS = ["1", "2", "3", "11", "12", "17", "19", "26", "28", "33", "36", "41", "44", "46", "52", "54", "57", "60", "66", "79", "80", "93", "96", "100"];
 
   function makeInitialState() {
     return {
@@ -419,6 +419,10 @@
       waitingCount > 0
         ? `${waitingCount} 位等待回复 · ${workingCount} 位输入中`
         : `${workingCount} 位好友正在输入...`;
+    const programIcon = document.getElementById("qq-status-program-icon");
+    programIcon.hidden = ag.id === "aider";
+    if (!programIcon.hidden) programIcon.src = `/assets/icons/${ag.id}.svg`;
+    document.getElementById("qq-status-program").textContent = ag.program;
     document.getElementById("qq-status-place").textContent = `当前群: ${sp ? sp.name : ""} · ${placeOf(ag)}`;
   }
 
@@ -741,6 +745,12 @@
       toggleMenu();
     });
 
+    document.getElementById("qq-ui-size").addEventListener("change", (e) => {
+      document.getElementById("qq-desktop").style.setProperty("--demo-ui-size", e.target.value + "px");
+      toggleMenu(false);
+      document.getElementById("qq-menu-btn").focus();
+    });
+
     document.getElementById("qq-popup-menu").addEventListener("click", (e) => {
       const sfxItem = e.target.closest("[data-menu-sfx]");
       if (sfxItem) {
@@ -757,6 +767,11 @@
         return;
       }
       const actItem = e.target.closest("[data-menu-action]");
+      if (actItem?.dataset.menuAction === "layouts") {
+        toggleMenu(false);
+        showToast("切换皮肤 / 布局", "在 Herdr 中，这里会列出你已安装的布局。");
+        return;
+      }
       if (actItem) {
         playSfx("global");
         toggleMenu(false);
