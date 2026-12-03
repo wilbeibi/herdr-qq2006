@@ -1,6 +1,23 @@
 {
   "id": "root",
   "type": "row",
+  "options": {
+    "terminal_size": {
+      "kind": "choice",
+      "label": "终端字号 Terminal text",
+      "description": "12 and 24 are pixel-exact; 16 is easier to read but slightly soft.",
+      "default": "16",
+      "choices": [
+        { "value": "12", "label": "12 px" },
+        { "value": "16", "label": "16 px" },
+        { "value": "24", "label": "24 px" }
+      ],
+      "set": {
+        "12": { "root": { "font_size": 12, "terminal_line_height": 1.35 } },
+        "24": { "root": { "font_size": 24, "terminal_line_height": 1.375 } }
+      }
+    }
+  },
   "children": [
     {
       "id": "sidebar",

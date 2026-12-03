@@ -8,7 +8,7 @@ See which agents need you in a QQ 2006-style buddy list. In Herdr Desktop, your 
 
 ## Install
 
-[Release v0.6.2](https://github.com/wilbeibi/herdr-qq2006/releases/tag/v0.6.2). Tested with Herdr Desktop 0.1.18 on macOS.
+[Release v0.6.2](https://github.com/wilbeibi/herdr-qq2006/releases/tag/v0.6.2). Tested with Herdr Desktop 0.1.19 on macOS.
 
 Give your coding agent this instruction.
 
@@ -37,7 +37,7 @@ Give your coding agent this instruction.
 
 > Upgrade the `qq2006` layout of Herdr Desktop to the latest release of `https://github.com/wilbeibi/herdr-qq2006`. Follow the "Upgrade" section of that release's README.
 
-To upgrade by hand, run the commands under "Install manually" again. They replace the installed files in place and delete the files the release no longer has. Do not install a second copy under another name. Your avatar choices, sound preset, mute and text size stay, because Herdr stores them outside the layout's folders.
+To upgrade by hand, run the commands under "Install manually" again. They replace the installed files in place and delete the files the release no longer has. Do not install a second copy under another name. Your avatar choices, sound preset, mute, text size and terminal text size stay, because Herdr stores them outside the layout's folders.
 
 **From `qq2000`.** Before the rename the layout was called `qq2000`. This one upgrade installs the new release beside it under the name `qq2006`, then removes the old one.
 
@@ -64,7 +64,8 @@ The layout tells you when a newer release exists.
 - **See who is in a group.** Click a space to open it and list its agents; click it again to fold the list. The arrow folds or unfolds without switching.
 - **Change an avatar.** Right-click an agent's avatar, choose whose avatar to change, then pick one. `恢复默认` undoes it. Label an agent's terminal with a role (`hc label t7 role=review`) and it shows that role's avatar: coder, reviewer, tester, researcher, writer, ops, designer or planner.
 - **Try the QQ sounds.** Open `菜单` to preview sounds or pick a preset. Click the speaker button to mute them.
-- **Make the text bigger.** Open `菜单` → `界面字号` and pick 12, 14, 16 or 18 px. The QQ interface grows with it. Terminal text and notifications keep their size.
+- **Make the text bigger.** Open `菜单` → `界面字号` and pick 12, 14, 16 or 18 px. The QQ interface grows with it. Notifications keep their size.
+- **Change the terminal text size.** Open Herdr's Settings → Look and pick 12, 16 or 24 px under `终端字号 Terminal text`. 16 px is the default. 12 and 24 px are pixel-exact; 16 px is easier to read but slightly soft. This needs Herdr Desktop 0.1.19 or later.
 - **Switch layouts.** Open `菜单` → `切换皮肤 / 布局` and select a layout by name.
 
 ### Make agents readable on the white background
