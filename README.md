@@ -4,7 +4,7 @@
 
 See which agents need you in a QQ 2006-style buddy list. In Herdr Desktop, your terminals look like chat windows.
 
-![Herdr Desktop with a QQ buddy list on the left and a terminal in a chat window on the right](preview.png)
+![Herdr Desktop showing the QQ 2006 chat window at the default 16 px terminal text size](preview.png)
 
 ## Install
 
