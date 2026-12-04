@@ -1,0 +1,26 @@
+mods/qq2006/children.js
+  s_2400f736499564::t_f8f4845dd1a093 18
+  s_2400f736499564::t_0292268a070eeb 1-17,19-27
+mods/qq2006/panel.js
+  s_2400f736499564::t_6c5143ea5463d8 12,53,85,228-279,448-449,607-611,788,803
+  s_2400f736499564::t_7ae6d7adb61bbd 789
+  s_2400f736499564::t_d89dbd006a6d66 304,398
+tools/children.test.mjs
+  s_2400f736499564::t_0d84cd36ca3a05 1-28
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "698fe97e13f45edbfc03ef0496032148175164b0",
+  "prompts": {},
+  "sessions": {
+    "s_2400f736499564": {
+      "agent_id": {
+        "tool": "pi",
+        "id": "01a2434a-d094-7455-91f7-85b530e5b31a",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "Hongyi Shen <wilbeibi@gmail.com>"
+    }
+  }
+}
