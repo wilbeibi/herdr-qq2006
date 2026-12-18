@@ -3,7 +3,7 @@
 //   tabs   top QQ merged chat window tab strip
 //   chat   pane header ("与 xxx 聊天中" + QQ 黄色安全提示/Brief 条)
 //   status bottom QQ 3D sunken status bar
-//   dock   the right sidebar's page strip (QQ秀 / 群共享 / 传文件)
+//   dock   the right sidebar's page strip (QQ秀 / 群共享 / 改动)
 //   show   the QQ 秀 page of that sidebar
 //   files  the 群共享 page: the focused chat's folder, with an editor
 //   menu   classic QQ vertical-blue-banner popup menu (音效试听 / 新建 / 字号 / 换肤)

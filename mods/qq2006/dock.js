@@ -1,11 +1,11 @@
 // The right sidebar's page strip, like the tabs on the side of a QQ 2006 chat window:
 //   QQ秀    the QQ Show cards (role "show")
 //   群共享  the focused pane's folder, with an editor (role "files", files.js)
-//   传文件  the folder's uncommitted Git changes: Herdr's own `changes` panel
+//   改动    the folder's uncommitted Git changes: Herdr's own `changes` panel
 
 import { div } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { layout, run } from "herdr";
+import { layout, run, settings, shared } from "herdr";
 import { C, u, qqRoot, gradLayer, qqImg, qqIcon, winCtrl, sfx } from "./kit.js";
 
 const SIDE = "qq-show";
@@ -14,10 +14,11 @@ export const PAGE = { show: "qq-dock-show", files: "qq-dock-files", changes: "qq
 const PAGES = [
   { id: PAGE.show, icon: () => qqImg("show.png", 16), label: "QQ秀", tip: "对方和我的 QQ 秀" },
   { id: PAGE.files, icon: () => qqIcon("folder-open", 16), label: "群共享", tip: "当前目录的文件" },
-  { id: PAGE.changes, icon: () => qqImg("tb-sendfile.png", 16), label: "传文件", tip: "还没提交的 Git 改动" },
+  { id: PAGE.changes, icon: () => qqImg("tb-sendfile.png", 16), label: "改动", tip: "查看和提交 Git 改动" },
 ];
 // The file tree and the diff need room: a narrower sidebar widens to this when one of them opens.
 const WIDE = 340;
+let expansion = null;
 
 function find(node, id) {
   if (!node || typeof node !== "object") return null;
@@ -33,16 +34,31 @@ function find(node, id) {
 export function dockState() {
   const tree = layout();
   const side = find(tree, SIDE);
-  const stack = find(tree, STACK);
-  return { present: Boolean(side), shown: Boolean(side && !side.hidden), page: stack?.active ?? PAGE.show, width: side?.size?.px };
+  const stack = find(side, STACK);
+  return {
+    present: Boolean(side),
+    shown: Boolean(side && !side.hidden),
+    pages: stack?.children?.map((child) => child.id) ?? [],
+    page: stack?.active ?? PAGE.show,
+    width: side?.size?.px,
+  };
 }
 
 /** Shows the sidebar on `page`. */
 export function openDock(page) {
-  const { width } = dockState();
+  const { present, pages, width } = dockState();
+  if (!present || (page !== PAGE.show && !pages.includes(page))) return;
+  const name = shared("layout");
+  if (expansion && (expansion.name !== name || width !== WIDE)) expansion = null;
   run("layout.show", { id: SIDE });
-  run("layout.select", { stack: STACK, child: page });
-  if (page !== PAGE.show && typeof width === "number" && width < WIDE) run("layout.resize", { id: SIDE, px: WIDE });
+  if (pages.includes(page)) run("layout.select", { stack: STACK, child: page });
+  if (page === PAGE.show && expansion) {
+    run("layout.resize", { id: SIDE, px: expansion.width });
+    expansion = null;
+  } else if (page !== PAGE.show && typeof width === "number" && width < WIDE) {
+    expansion = { name, width };
+    run("layout.resize", { id: SIDE, px: WIDE });
+  }
 }
 
 /** Hides the sidebar when it already shows `page`, otherwise shows it there. */
@@ -52,7 +68,7 @@ export function toggleDock(page) {
   else openDock(page);
 }
 
-function pageTab(p, active) {
+function pageTab(p, active, icon, label) {
   return h_flex()
     .id(`qq-dock-tab-${p.id}`)
     .h(u(21))
@@ -66,7 +82,7 @@ function pageTab(p, active) {
     .border_b(active ? 0 : 1)
     .border_color(active ? C.frameOuter : C.drawerBorder)
     .cursor_pointer()
-    .tooltip(p.tip)
+    .tooltip(`${p.label} · ${p.tip}`)
     .on_mouse_down("left", (_e, cx) => cx.stop_propagation())
     .on_click(() => {
       if (active) return;
@@ -81,16 +97,25 @@ function pageTab(p, active) {
         .px(u(5))
         .gap(u(3))
         .items_center()
-        .child(p.icon())
-        .child(div().whitespace_nowrap().text_color(active ? C.frameOuter : C.text).child(p.label)),
+        .when(icon, (el) => el.child(p.icon()))
+        .when(label, (el) => el.child(div().whitespace_nowrap().text_color(active ? C.frameOuter : C.text).child(p.label))),
     );
 }
 
 export default class QQDock {
   render(_cx) {
-    const { page } = dockState();
+    const { page, pages, width } = dockState();
+    const drawnWidth = (this.width ?? Infinity) / (settings()?.zoom || 1);
+    const available = Math.min(drawnWidth, width ?? Infinity);
+    const full = available >= u(222);
+    const label = available >= u(152);
     return qqRoot(
       h_flex()
+        .id("qq-dock-bar")
+        .on_size_change(({ width }, cx) => {
+          this.width = width;
+          cx.notify();
+        })
         .relative()
         .size_full()
         .overflow_hidden()
@@ -105,7 +130,7 @@ export default class QQDock {
             .pr(u(5))
             .gap(u(2))
             .items_end()
-            .children(PAGES.map((p) => pageTab(p, p.id === page)))
+            .children(PAGES.filter((p) => pages.includes(p.id)).map((p) => pageTab(p, p.id === page, full || !label, label)))
             .child(div().flex_1())
             .child(
               h_flex()
