@@ -8,11 +8,11 @@ See which agents need you in a QQ 2006-style buddy list. In Herdr Desktop, your 
 
 ## Install
 
-[Release v0.8.0](https://github.com/wilbeibi/herdr-qq2006/releases/tag/v0.8.0). Passed the mod loading check with Herdr Desktop 0.1.21 on macOS.
+[Release v0.9.0](https://github.com/wilbeibi/herdr-qq2006/releases/tag/v0.9.0). Passed the mod loading check with Herdr Desktop 0.1.21 on macOS.
 
 Give your coding agent this instruction.
 
-> Install `v0.8.0` from `https://github.com/wilbeibi/herdr-qq2006` and switch Herdr Desktop to the `qq2006` layout.
+> Install `v0.9.0` from `https://github.com/wilbeibi/herdr-qq2006` and switch Herdr Desktop to the `qq2006` layout.
 
 <details>
 <summary>Install manually</summary>
@@ -21,11 +21,11 @@ Open Herdr Desktop once to create its configuration folders. Then run these comm
 
 ```sh
 qq_checkout=$(mktemp -d "${TMPDIR:-/tmp}/herdr-qq2006.XXXXXX")
-git clone --depth 1 --branch v0.8.0 https://github.com/wilbeibi/herdr-qq2006.git "$qq_checkout"
-cp "$qq_checkout/layouts/qq2006.json" "$qq_checkout/layouts/qq2006.svg" ~/.config/herdr-app/layouts/
+git clone --depth 1 --branch v0.9.0 https://github.com/wilbeibi/herdr-qq2006.git "$qq_checkout"
 cp "$qq_checkout/themes/qq2006.json" ~/.config/herdr-app/themes/
 rsync -a --delete "$qq_checkout/mods/qq2006/" ~/.config/herdr-app/mods/qq2006/
 herdr-app check ~/.config/herdr-app/mods/qq2006
+cp "$qq_checkout/layouts/qq2006.json" "$qq_checkout/layouts/qq2006.svg" ~/.config/herdr-app/layouts/
 herdr-app do layout.switch '{"name":"qq2006"}'
 ```
 

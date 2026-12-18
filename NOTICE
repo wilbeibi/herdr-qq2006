@@ -1,6 +1,9 @@
 herdr-qq2006
 
-The layout and mod code are under the MIT License (see LICENSE).
+Original layout and mod code are under the MIT License (see LICENSE).
+
+Third-party code:
+- mods/qq2006/changes.js is adapted from Herdr Desktop v0.1.21 (https://github.com/herdrdev/herdr-app), licensed under Apache-2.0 (see mods/qq2006/licenses/herdr-app-APACHE-2.0.txt).
 
 Third-party assets:
 - mods/qq2006/fonts/*.ttf are Fusion Pixel Font 12px, licensed under SIL OFL 1.1 (see mods/qq2006/fonts/OFL.txt).

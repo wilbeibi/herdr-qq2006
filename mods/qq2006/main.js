@@ -6,6 +6,7 @@
 //   dock   the right sidebar's page strip (QQ秀 / 群共享 / 改动)
 //   show   the QQ 秀 page of that sidebar
 //   files  the 群共享 page: the focused chat's folder, with an editor
+//   changes  the 改动 page: compact Git diff and commit
 //   menu   classic QQ vertical-blue-banner popup menu (音效试听 / 新建 / 字号 / 换肤)
 //   toast  classic QQ bottom-right system message popup (also default when Herdr invokes toast)
 
@@ -19,6 +20,7 @@ import QQStatus from "./status.js";
 import QQShow from "./show.js";
 import QQDock from "./dock.js";
 import QQFiles from "./files.js";
+import QQChanges from "./changes.js";
 import QQMenu from "./menu.js";
 import QQToast from "./toast.js";
 import QQUpdate from "./update.js";
@@ -31,6 +33,7 @@ const ROLES = {
   show: QQShow,
   dock: QQDock,
   files: QQFiles,
+  changes: QQChanges,
   menu: QQMenu,
   toast: QQToast,
   update: QQUpdate,

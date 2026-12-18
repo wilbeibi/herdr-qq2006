@@ -8,11 +8,11 @@
 
 ## 安装方式
 
-[发布版 v0.8.0](https://github.com/wilbeibi/herdr-qq2006/releases/tag/v0.8.0) 已通过 macOS 上 Herdr 桌面版 0.1.21 的加载检查。
+[发布版 v0.9.0](https://github.com/wilbeibi/herdr-qq2006/releases/tag/v0.9.0) 已通过 macOS 上 Herdr 桌面版 0.1.21 的加载检查。
 
 把下面这句话发给你的编程 Agent。
 
-> 从 `https://github.com/wilbeibi/herdr-qq2006` 安装 `v0.8.0`，然后把 Herdr 桌面版切换到 `qq2006` 布局。
+> 从 `https://github.com/wilbeibi/herdr-qq2006` 安装 `v0.9.0`，然后把 Herdr 桌面版切换到 `qq2006` 布局。
 
 <details>
 <summary>手动安装</summary>
@@ -21,11 +21,11 @@
 
 ```sh
 qq_checkout=$(mktemp -d "${TMPDIR:-/tmp}/herdr-qq2006.XXXXXX")
-git clone --depth 1 --branch v0.8.0 https://github.com/wilbeibi/herdr-qq2006.git "$qq_checkout"
-cp "$qq_checkout/layouts/qq2006.json" "$qq_checkout/layouts/qq2006.svg" ~/.config/herdr-app/layouts/
+git clone --depth 1 --branch v0.9.0 https://github.com/wilbeibi/herdr-qq2006.git "$qq_checkout"
 cp "$qq_checkout/themes/qq2006.json" ~/.config/herdr-app/themes/
 rsync -a --delete "$qq_checkout/mods/qq2006/" ~/.config/herdr-app/mods/qq2006/
 herdr-app check ~/.config/herdr-app/mods/qq2006
+cp "$qq_checkout/layouts/qq2006.json" "$qq_checkout/layouts/qq2006.svg" ~/.config/herdr-app/layouts/
 herdr-app do layout.switch '{"name":"qq2006"}'
 ```
 

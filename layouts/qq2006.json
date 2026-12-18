@@ -148,8 +148,8 @@
               "type": "block",
               "background": "#f5faff",
               "content": {
-                "mod": "changes",
-                "props": { "bare": true }
+                "mod": "qq2006",
+                "props": { "role": "changes" }
               }
             }
           ]
